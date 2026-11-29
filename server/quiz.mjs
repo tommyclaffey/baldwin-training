@@ -86,12 +86,15 @@ export function startQuiz(db, store, id, userId = null, { fresh = false } = {}) 
   const pool = id === PRE_SHIFT ? all.filter((q) => !barOnly(q)) : all;
   const deck = id !== REVIEW && userId ? rotation(db, store, userId, id, fresh) : null;
   // Picks n from a list, questions not yet seen this round first; a short round is topped up from the next one.
-  const draw = (list, n) => {
-    if (!deck) return pick(list, n);
+  // Nov 28 (Tommy: "there are a lot of repeat answers for the quizzes"): every draw goes through varied(), so one quiz
+  // doesn't give an answer away twice or ask the same four choices twice.
+  // A quiz of up to 20 would rather be a little shorter than give an answer away (down to SHORT_OK); a final keeps its length.
+  const draw = (list, n, start = []) => {
+    const opts = { fill: n > 20 ? n : SHORT_OK };
+    if (!deck) return varied(pick(list, list.length), n, start, opts);
     const unseen = list.filter((q) => !deck.seen.has(q.ref));
-    if (unseen.length >= n) return pick(unseen, n);
-    deck.reset();
-    return [...pick(unseen, unseen.length), ...pick(list.filter((q) => !unseen.includes(q)), n - unseen.length)];
+    if (unseen.length < n) deck.reset();
+    return varied([...pick(unseen, unseen.length), ...pick(list.filter((q) => !unseen.includes(q)), list.length)], n, start, opts);
   };
   let qs;
   if (id === REVIEW) {
@@ -103,11 +106,12 @@ export function startQuiz(db, store, id, userId = null, { fresh = false } = {}) 
     const recipes = listEntries(db, 'recipe', store);
     const focus = recipes.find((e) => e.data.signature) || recipes.find((e) => e.data.course === 'Mains') || recipes[0];
     const mine = focus ? draw(pool.filter((q) => q.ref.endsWith(':' + focus.id) && q.topics.some((t) => t.startsWith('course:'))), 2) : [];
-    qs = [...mine, ...draw(pool.filter((q) => !mine.includes(q)), PRE_SHIFT_LEN - mine.length)];
+    qs = [...mine, ...draw(pool.filter((q) => !mine.includes(q)), PRE_SHIFT_LEN - mine.length, mine)];
     qs = pick(qs, qs.length);
   } else {
     const list = forTopics(pool, def.topics);
     const even = def.topics.length === 1 && LEVELS.some((L) => L.final === def.topics[0] && L.spread);
+    // every question in the topic (a Study Guide's cards, "All"): all of them, as before
     qs = def.count >= list.length ? pick(list, list.length) : even ? spread(list, def.count, deck) : draw(list, def.count);
   }
   if (!qs.length) return null;
@@ -123,10 +127,36 @@ function spread(list, n, deck) {
   const by = new Map();
   for (const q of list) { const k = q.topics[0]; if (!by.has(k)) by.set(k, []); by.get(k).push(q); }
   const queues = pick([...by.values()], by.size).map((g) => { const s = pick(g, g.length); return deck ? [...s.filter((q) => !deck.seen.has(q.ref)), ...s.filter((q) => deck.seen.has(q.ref))] : s; });
-  const out = [];
-  for (let i = 0; out.length < n && queues.some((x) => x.length); i++) { const x = queues[i % queues.length]; if (x.length) out.push(x.shift()); }
+  // every question in turn, lesson by lesson; varied() keeps the even spread while skipping a repeat answer
+  const order = [];
+  for (let i = 0; queues.some((x) => x.length); i++) { const x = queues[i % queues.length]; if (x.length) order.push(x.shift()); }
+  const out = varied(order, n);
   return pick(out, out.length);
 }
+
+/* ---- variety inside one quiz (Nov 28) ----
+   Tommy: "there are a lot of repeat answers for the quizzes". Measured on The Baldwin's real book (600 quizzes): 43% had
+   the same right answer twice (one question gave another away: "Which dish is this?" and "Which dish lists dairy?" both
+   Scallops Rock), and 27% asked the same four choices twice (Shaken / Stirred / Built / Blended is 70 questions).
+   Two questions clash when they share a right answer or 3 or more of their 4 choices. */
+const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9%$.]+/g, ' ').trim();
+const rightOf = (q) => norm(q.options[q.answer]);
+function clash(a, b) {
+  if (rightOf(a) === rightOf(b)) return true; // (the same wording is fine: "A guest has a dairy allergy…" for two dishes)
+  const A = new Set(a.options.map(norm));
+  return b.options.filter((o) => A.has(norm(o))).length >= 3;
+}
+/** n questions from an ordered list, in its order, skipping any that clash with one already in (start counts too).
+ *  Only when the list runs out of clash-free questions does it fill up with the rest, so a quiz is never short. */
+export function varied(ordered, n, start = [], { fill = n } = {}) {
+  const out = [], all = [...start];
+  for (const q of ordered) { if (out.length >= n) break; if (!all.some((x) => x === q || clash(x, q))) { out.push(q); all.push(q); } }
+  for (const q of ordered) { if (out.length >= Math.min(n, fill)) break; if (!all.includes(q)) { out.push(q); all.push(q); } }
+  return out;
+}
+/** A quiz of up to 20 drops the questions that would give another away, down to this many; below it, the rest come back
+ *  so the quiz isn't too short to be worth taking. */
+const SHORT_OK = 5;
 
 function rotation(db, store, userId, quiz, fresh) {
   const clear = () => db.prepare('DELETE FROM quiz_seen WHERE user_id = ? AND store_id = ? AND quiz = ?').run(userId, store, quiz);
