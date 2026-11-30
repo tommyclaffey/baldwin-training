@@ -32,7 +32,7 @@ export function OwedToStaffPage() {
       <div className="tip-stats three">
         <div className="tip-stat dark"><span>Owed now</span><Money c={data.owedNow} className="lg" /><small>{data.count} {data.count === 1 ? 'item' : 'items'} · {data.people} {data.people === 1 ? 'person' : 'people'}</small></div>
         <div className="tip-stat"><span>Oldest</span>{data.oldest ? <><b className="tip-money lg">{dayShort(data.oldest.day)}</b><small>{data.oldest.name} · {money(data.oldest.remaining)} left</small></> : <><b className="tip-money lg">None</b><small>Nothing owed right now</small></>}</div>
-        <div className="tip-stat"><span>Settled this pay period</span><Money c={data.settledThisPeriod.amount} className="lg" /><small>{data.settledThisPeriod.count} {data.settledThisPeriod.count === 1 ? 'item' : 'items'}</small></div>
+        <div className="tip-stat"><span>Settled this month</span><Money c={data.settledThisMonth.amount} className="lg" /><small>{data.settledThisMonth.count} {data.settledThisMonth.count === 1 ? 'item' : 'items'}</small></div>
       </div>
       {empty ? <p className="tip-card tip-none">Nothing owed to anyone. When someone adds money the house owes them on their Tips page, it shows here.</p> : wide ? (
         <div className="tip-card tip-tablewrap">
@@ -65,7 +65,7 @@ export function OwedToStaffPage() {
               <span className="tip-staffend">{owedCell(o)}<StatusPill status="settled" /></span></li>))}</ul></>}
         </>
       )}
-      <p className="tip-foot">When you mark an item settled, the person sees “Settled by {data.you}” and the date on their own Tips page. {FOOTNOTE.split('.')[0]}.</p>
+      <p className="tip-foot">When you mark an item settled, the person sees “Settled by {data.you}” and the date on their own Tips page. {FOOTNOTE}</p>
       {settle && <SettleSheet item={settle} who={settle.person.name} today={today} url={`/api/tips/team/${settle.id}/settle`} onClose={() => setSettle(null)}
         onDone={(m) => { setSettle(null); setToast(m); void load(); }} />}
       {toast && <Toast text={toast} onDone={() => setToast('')} />}

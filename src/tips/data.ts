@@ -11,16 +11,16 @@ export type ShiftOwed = { id: number; label: string; amount: number; remaining: 
 export type Shift = { id: number; day: string; part: 'lunch' | 'dinner'; position: string; cash: number; card: number; tipout: number; net: number; minutes: number | null; note: string; owed: ShiftOwed[] };
 export type Totals = { count: number; cash: number; card: number; tipout: number; net: number; minutes: number; hourly: number | null };
 export type TipsPageData = {
-  today: string; view: 'week' | 'period'; from: string; to: string; label: string; current: boolean; prev: string | null; next: string | null;
+  today: string; view: 'week' | 'month'; from: string; to: string; label: string; current: boolean; last: boolean; prev: string | null; next: string | null;
   shifts: Shift[]; totals: Totals; anyShifts: boolean; owed: { remaining: number; count: number; oldest: string | null };
-  positions: string[]; position: string; payDays: number;
+  positions: string[]; position: string;
 };
 export type OwedList = { remaining: number; open: Owed[]; settled: Owed[]; settledCount: number };
 export type StaffOwed = Owed & { person: { id: number; name: string; job: string } };
 export type TeamOwed = {
   store: string; you: string; owedNow: number; count: number; people: number;
   oldest: { day: string; name: string; remaining: number } | null;
-  settledThisPeriod: { amount: number; count: number; from: string };
+  settledThisMonth: { amount: number; count: number; from: string };
   open: StaffOwed[]; recent: StaffOwed[];
 };
 
@@ -28,7 +28,7 @@ export type Reason = 'cash' | 'card' | 'drawer' | 'other';
 /** The Why chips (Log a Shift, Add Owed Money) and the title each one gives the item. */
 export const REASONS: { key: Reason; chip: string; title: string }[] = [
   { key: 'cash', chip: 'Cash tips not paid out', title: 'Cash tips not paid out' },
-  { key: 'card', chip: 'Card tips paid later', title: 'Card tips paid later' },
+  { key: 'card', chip: 'Card tips not paid out', title: 'Card tips not paid out' },
   { key: 'drawer', chip: 'Drawer short', title: 'Drawer short at close' },
   { key: 'other', chip: 'Other', title: '' },
 ];
@@ -73,6 +73,8 @@ export function rangeWords(from: string, to: string, year = false) {
   const a = monthDay(from), b = from.slice(0, 7) === to.slice(0, 7) ? dom(to) : monthDay(to);
   return `${a}–${b}${year ? ', ' + to.slice(0, 4) : ''}`;
 }
+/** "November", or "November 2026" when asked: a month view's name. */
+export const monthWords = (from: string, year = false) => fmt(from, { month: 'long', ...(year ? { year: 'numeric' } : {}) });
 /** The Detroit date right now (the server's day for shifts). */
 export const todayIso = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Detroit' });
 /** Lunch before 4 pm, dinner after (restaurant time). */
@@ -80,4 +82,7 @@ export const partNow = (): 'lunch' | 'dinner' => (Number(new Date().toLocaleTime
 
 export const STATUS_WORD: Record<Status, string> = { owed: 'Owed', part: 'Part Settled', settled: 'Settled' };
 export const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
-export const FOOTNOTE = 'A personal record, not payroll. Your pay stub is the official number.';
+// Nov 30, Tommy: "the tip tracker is not a payroll thing, it's for tips received outside of paychecks."
+export const FOOTNOTE = 'A personal record, not payroll.';
+/** What Tips is for, in a line under the title. */
+export const WHAT_FOR = 'Tips you take home outside your paycheck.';

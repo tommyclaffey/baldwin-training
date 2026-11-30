@@ -1,5 +1,5 @@
 // Tip Tracker (Nov 25; Tommy approved Figma 09 · Idea Board → 52, 1041:4459). A private tip log: log a shift at the end of
-// the night, see the week and the pay period, and keep a list of money the restaurant still owes you until it's settled.
+// the night, see this week and this month (Nov 30, Tommy: tips taken home outside the paycheck, not payroll), and keep a list of money the restaurant still owes you until it's settled.
 //   /tips              Tips home (phone 1044:4605, empty 1044:4460, full week 1044:4817; desktop 1048:4845)
 //   /tips/owed         Owed to You (phone 1046:4673; desktop 1050:4864, with the selected item on the right)
 //   /tips/owed/:id     an owed item (phone 1046:5067); on desktop the same Owed page with that item selected
@@ -11,7 +11,7 @@ import { api } from '../lib/api';
 import { pageTitle, roleStyle } from '../prep/data';
 import { Toast, useLoad } from '../prep/ui';
 import {
-  centsInput, dayShort, dom, dow, FOOTNOTE, fromLine, hoursInput, hoursOf, money, monthDay, partNow, partWord, rangeWords, REASONS, short, toCents,
+  centsInput, dayShort, dom, dow, FOOTNOTE, fromLine, hoursInput, hoursOf, money, monthDay, monthWords, partNow, partWord, rangeWords, REASONS, short, toCents, WHAT_FOR,
   type Owed, type OwedList, type Reason, type Shift, type TipsPageData,
 } from './data';
 import { Chips, DateField, DemoData, ErrorBox, HoursField, Ico, Loading, Money, MoneyField, PrivacyPill, SettleForm, Sheet, StatusPill, Switch, TextField, useWide } from './ui';
@@ -48,7 +48,7 @@ const closedError = (e: string) => /private to|signed in as someone|for people o
 /* ------------------------------------------------------------------ Tips home */
 function TipsHome() {
   const [sp, setSp] = useSearchParams();
-  const view = sp.get('view') === 'period' ? 'period' : 'week';
+  const view = sp.get('view') === 'month' ? 'month' : 'week';
   const at = sp.get('at') || '';
   const { data, error, load } = useLoad<TipsPageData>(`/api/tips?view=${view}${at ? '&at=' + at : ''}`);
   const wide = useWide();
@@ -58,18 +58,24 @@ function TipsHome() {
   if (!data) return <div className="tip"><Loading /></div>;
   const go = (next: { view?: string; at?: string | null }) => {
     const q = new URLSearchParams();
-    const v = next.view ?? view; if (v === 'period') q.set('view', 'period');
+    const v = next.view ?? view; if (v === 'month') q.set('view', 'month');
     const a = next.at === undefined ? at : next.at; if (a) q.set('at', a);
     setSp(q, { replace: true });
   };
   const done = (msg: string) => { setSheet(null); setToast(msg); void load(); };
   const t = data.totals;
-  const period = view === 'period';
-  const range = rangeWords(data.from, data.to);
+  const month = view === 'month';
+  const unit = month ? 'month' : 'week';
+  const Unit = month ? 'Month' : 'Week';
+  // Week: "Nov 30–Dec 6". Month: "November" (with the year on desktop, and on the phone when it isn't this year).
+  const range = month ? monthWords(data.from, data.from.slice(0, 4) !== data.today.slice(0, 4)) : rangeWords(data.from, data.to);
   const thisOne = data.current;
-  const lastOne = !thisOne && data.next && (period ? data.to >= addDaysIso(data.today, -14) : data.to >= addDaysIso(data.today, -7));
-  const which = period ? (thisOne ? 'this pay period' : lastOne ? 'last pay period' : 'pay period') : (thisOne ? 'this week' : lastOne ? 'last week' : 'week of');
-  const listHead = thisOne ? `Shifts ${which} · ${t.count}` : `${which} · ${range} · ${t.count} ${t.count === 1 ? 'shift' : 'shifts'}`;
+  const lastOne = !thisOne && data.last;
+  const which = thisOne ? `this ${unit}` : lastOne ? `last ${unit}` : '';
+  // "This week · Nov 30–Dec 6", "Last month · October", "Week of Nov 9–15", "September"
+  const head = which ? `${which[0].toUpperCase() + which.slice(1)} · ${range}` : month ? range : `Week of ${range}`;
+  const listHead = thisOne ? `Shifts ${which} · ${t.count}` : `${head} · ${t.count} ${t.count === 1 ? 'shift' : 'shifts'}`;
+  const noShifts = `No shifts ${which || 'that ' + unit}.${thisOne ? ' Log one at the end of the night.' : ''}`;
   const sheets = <>
     {sheet?.kind === 'log' && <LogShift data={data} onClose={() => setSheet(null)} onDone={done} />}
     {sheet?.kind === 'edit' && <EditShift id={sheet.id} onClose={() => setSheet(null)} onDone={done} />}
@@ -78,15 +84,15 @@ function TipsHome() {
   const logBtn = (cls = '') => <button type="button" className={'tip-btn primary ' + cls} onClick={() => setSheet({ kind: 'log' })}>{Ico.plus}Log a Shift</button>;
   const toggles = (
     <div className="tip-toggles" role="group" aria-label="Show">
-      <button type="button" className={'tip-chip' + (!period ? ' on' : '')} aria-pressed={!period} onClick={() => go({ view: 'week', at: null })}>Week</button>
-      <button type="button" className={'tip-chip' + (period ? ' on' : '')} aria-pressed={period} onClick={() => go({ view: 'period', at: null })}>Pay Period</button>
+      <button type="button" className={'tip-chip' + (!month ? ' on' : '')} aria-pressed={!month} onClick={() => go({ view: 'week', at: null })}>Week</button>
+      <button type="button" className={'tip-chip' + (month ? ' on' : '')} aria-pressed={month} onClick={() => go({ view: 'month', at: null })}>Month</button>
     </div>
   );
   const steps = (label?: ReactNode) => (
     <div className="tip-steps">
-      <button type="button" className="tip-round" aria-label={period ? 'Earlier pay period' : 'Earlier week'} disabled={!data.prev} onClick={() => data.prev && go({ at: data.prev })}>{Ico.left}</button>
+      <button type="button" className="tip-round" aria-label={`Earlier ${unit}`} disabled={!data.prev} onClick={() => data.prev && go({ at: data.prev })}>{Ico.left}</button>
       {label}
-      <button type="button" className="tip-round" aria-label={period ? 'Later pay period' : 'Later week'} disabled={!data.next} onClick={() => data.next && go({ at: data.next })}>{Ico.right}</button>
+      <button type="button" className="tip-round" aria-label={`Later ${unit}`} disabled={!data.next} onClick={() => data.next && go({ at: data.next })}>{Ico.right}</button>
     </div>
   );
   const owedLine = data.owed.count ? `${data.owed.count} ${data.owed.count === 1 ? 'item' : 'items'}${data.owed.oldest ? ' · oldest ' + monthDay(data.owed.oldest) : ''}` : 'Nothing owed right now';
@@ -95,11 +101,12 @@ function TipsHome() {
     <div className="tip">
       <Crumbs parts={[['Private'], ['Tips']]} />
       <div className="tip-titlerow"><Title>Tips</Title><span className="tip-pills"><DemoData /><PrivacyPill /></span></div>
+      <p className="tip-subline tip-what">{WHAT_FOR}</p>
       <div className="tip-empty-grid">
         <section className="tip-card tip-first">
           <p className="tip-label">No shifts yet</p>
           <h2 className="tip-serif">Log your first shift</h2>
-          <p>At the end of the night, take 20 seconds: cash tips, card tips and what you tipped out. Mise adds it up by week and by pay period.</p>
+          <p>At the end of the night, take 20 seconds: cash tips, card tips and what you tipped out. Mise adds it up by week and by month.</p>
           <ol>
             <li><span>1</span>Cash and card, kept apart</li>
             <li><span>2</span>Tip-out comes off, so you see what you take home</li>
@@ -122,10 +129,10 @@ function TipsHome() {
     <div className="tip">
       <Crumbs parts={[['Private'], ['Tips']]} />
       <div className="tip-titlerow">
-        <div><Title>Tips</Title><p className="tip-lockline">{Ico.lock(15)}Only you can see this page. Not your manager, not the owner.</p></div>
+        <div><Title>Tips</Title><p className="tip-subline">{WHAT_FOR}</p><p className="tip-lockline">{Ico.lock(15)}Only you can see this page. Not your manager, not the owner.</p></div>
         <div className="tip-tools"><DemoData /><Link to="/tips/owed" className="tip-btn">Owed to You</Link>{logBtn()}</div>
       </div>
-      <div className="tip-controls">{toggles}{steps(<span className="tip-range">{rangeWords(data.from, data.to, true)}{period ? ' · every two weeks' : ''}</span>)}</div>
+      <div className="tip-controls">{toggles}{steps(<span className="tip-range">{month ? monthWords(data.from, true) : rangeWords(data.from, data.to, true)}</span>)}</div>
       <div className="tip-stats">
         <Stat label="Cash tips" c={t.cash} sub={`${t.count} ${t.count === 1 ? 'shift' : 'shifts'}`} />
         <Stat label="Card tips" c={t.card} sub={`${t.count} ${t.count === 1 ? 'shift' : 'shifts'}`} />
@@ -147,10 +154,10 @@ function TipsHome() {
                 <td className="r">{s.owed.length > 0 && <StatusPill status={rowStatus(s)} />}</td>
               </tr>
             ))}
-            {!data.shifts.length && <tr><td colSpan={8} className="tip-none">No shifts {which === 'week of' ? 'this week' : which}. {thisOne ? 'Log one at the end of the night.' : ''}</td></tr>}
+            {!data.shifts.length && <tr><td colSpan={8} className="tip-none">{noShifts}</td></tr>}
           </tbody>
           {data.shifts.length > 0 && <tfoot><tr>
-            <th scope="row">{period ? 'Pay period' : 'Week'}</th><td>{t.count} {t.count === 1 ? 'shift' : 'shifts'}</td>
+            <th scope="row">{Unit}</th><td>{t.count} {t.count === 1 ? 'shift' : 'shifts'}</td>
             <td className="r tip-money">{t.minutes ? hoursOf(t.minutes).replace(' h', ' h') : ''}</td>
             <td className="r"><Money c={t.cash} /></td><td className="r"><Money c={t.card} /></td><td className="r"><Money c={-t.tipout} /></td><td className="r"><Money c={t.net} /></td><td />
           </tr></tfoot>}
@@ -165,9 +172,10 @@ function TipsHome() {
     <div className="tip">
       <Crumbs parts={[['Private'], ['Tips']]} />
       <div className="tip-titlerow"><Title>Tips</Title><span className="tip-pills"><DemoData /><PrivacyPill /></span></div>
+      <p className="tip-subline tip-what">{WHAT_FOR}</p>
       <div className="tip-controls">{toggles}{steps()}</div>
       <section className="tip-card tip-totals" aria-label={`Totals, ${range}`}>
-        <p className="tip-label">Net {which === 'week of' ? 'week of' : which} · {range}</p>
+        <p className="tip-label">{which ? `Net ${which} · ${range}` : `Net · ${month ? range : 'week of ' + range}`}</p>
         <div className="tip-netrow">
           <Money c={t.net} className="xxl" />
           {t.minutes > 0 && <div className="tip-hourly"><small>{hoursOf(t.minutes)} logged</small><span className="tip-money">{money(t.hourly!)} / h</span></div>}
@@ -197,10 +205,10 @@ function TipsHome() {
             </li>
           ))}
         </ul>
-      ) : <p className="tip-card tip-none">No shifts {thisOne ? which : 'that ' + (period ? 'pay period' : 'week')}.{thisOne ? ' Log one at the end of the night.' : ''}</p>}
+      ) : <p className="tip-card tip-none">{noShifts}</p>}
       {data.shifts.length > 0 && (
-        <section className="tip-card tip-weektotal" aria-label={`${period ? 'Pay period' : 'Week'} total`}>
-          <p className="tip-label">{period ? 'Pay period' : 'Week'} total · {range}</p>
+        <section className="tip-card tip-weektotal" aria-label={`${Unit} total`}>
+          <p className="tip-label">{Unit} total · {range}</p>
           <dl>
             <div><dt>Cash tips</dt><dd><Money c={t.cash} /></dd></div>
             <div><dt>Card tips</dt><dd><Money c={t.card} /></dd></div>
@@ -216,7 +224,6 @@ function TipsHome() {
     </div>
   );
 }
-const addDaysIso = (iso: string, n: number) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const rowStatus = (s: Shift) => (s.owed.some((o) => o.status === 'owed') ? 'owed' : s.owed.some((o) => o.status === 'part') ? 'part' : 'settled');
 function Stat({ label, c, sub }: { label: string; c: number; sub: string }) {
   return <div className="tip-stat"><span>{label}</span><Money c={c} className="lg" /><small>{sub}</small></div>;
@@ -266,13 +273,14 @@ function LogShift({ data, onClose, onDone }: { data: TipsPageData; onClose: () =
           <MoneyField big label="Cash tips" name="cash" value={cash} onChange={setCash} />
           <MoneyField big label="Card tips" name="card" value={card} onChange={setCard} />
         </div>
+        <p className="tip-hint">Card tips paid out to you in cash. Not paid yet? Add them below as owed.</p>
         <div className="tip-grid3">
           <MoneyField label="Tip-out given (optional)" name="tipout" value={tipout} onChange={setTipout} />
           <HoursField value={hours} onChange={setHours} />
           <TextField label="Note (optional)" name="note" value={note} onChange={setNote} placeholder="Anything to remember" />
         </div>
         <section className={'tip-owedbox' + (owedOn ? ' on' : '')}>
-          <Switch on={owedOn} onChange={setOwedOn} label="The house still owes me money" sub="Cash not paid out, card tips paid later, a short drawer" />
+          <Switch on={owedOn} onChange={setOwedOn} label="The house still owes me money" sub="Tips not paid out yet, or a short drawer" />
           {owedOn && <>
             <div className="tip-grid2 owed">
               <MoneyField big label="How much" name="owedAmount" value={owedAmount} onChange={setOwedAmount} />
@@ -328,7 +336,7 @@ function EditShift({ id, onClose, onDone }: { id: number; onClose: () => void; o
           {confirm ? (
             <section className="tip-confirm" aria-labelledby="del-h">
               <h3 id="del-h">Delete this shift?</h3>
-              <p>Its {money(data.net)} comes off this {'week'}’s total.{owedLeft > 0 ? ` The ${money(owedLeft)} the house owes you stays on your Owed list.` : data.owed.length ? ' What the house owed you from it stays on your Owed list.' : ''}</p>
+              <p>Its {money(data.net)} comes off your totals.{owedLeft > 0 ? ` The ${money(owedLeft)} the house owes you stays on your Owed list.` : data.owed.length ? ' What the house owed you from it stays on your Owed list.' : ''}</p>
               <div className="tip-btnrow"><button type="button" className="tip-btn" onClick={() => setConfirm(false)}>Keep It</button><button type="button" className="tip-btn primary" disabled={busy} onClick={() => void del()}>Delete Shift</button></div>
             </section>
           ) : <button type="button" className="tip-btn ghost danger" onClick={() => setConfirm(true)}>Delete Shift</button>}

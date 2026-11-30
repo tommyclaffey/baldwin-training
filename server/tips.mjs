@@ -1,11 +1,12 @@
-// Tip Tracker (Nov 25, Tommy approved Idea Board section 52, 1041:4459: "approved", with Claude's defaults: manager view yes,
-// pay period every two weeks). Tommy: "I want a tip tracker so people can track their tips, as well as put in if they are
+// Tip Tracker (Nov 25, Tommy approved Idea Board section 52, 1041:4459: "approved", with Claude's default: manager view yes).
+// Nov 30, Tommy: "the tip tracker is not a payroll thing, it's for tips received outside of paychecks." So no pay period:
+// totals are by calendar week (Monday to Sunday) and calendar month, in the store's own day. Tommy: "I want a tip tracker so people can track their tips, as well as put in if they are
 // still owed cash from the restaurant and if that cash has been settled."
 //
 // What it holds (all money in whole cents, never floats):
 //   tip_shifts    one shift someone logged: day (the store's Detroit date), lunch or dinner, position, cash tips, card tips,
 //                 tip-out given, minutes worked (optional) and a note (optional). Net = cash + card − tip-out.
-//   tip_owed      money the restaurant still owes the person: why (cash tips not paid out, card tips paid later, drawer short,
+//   tip_owed      money the restaurant still owes the person: why (cash tips not paid out, card tips not paid out, drawer short,
 //                 other), how much, the day and shift it's from (kept here too, so deleting the shift leaves it on the list).
 //   tip_payments  each time some or all of an owed item was paid: how much, the day it was paid, and who marked it (the
 //                 person, or a manager or owner of that store). Status comes from the payments: Owed (none), Part Settled,
@@ -80,17 +81,18 @@ function validDay(v, what = 'the date', today = dayOf()) {
 }
 const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-/* ------------------------------------------------------------------ weeks and pay periods */
-// Pay period: every two weeks (Tommy, Nov 25, the default offered), Monday to the Sunday after next, counted from Monday
-// Nov 16, 2026 (the period on the approved screens: Nov 16–29). One place to change it if a store's payroll differs.
-export const PAY_ANCHOR = '2026-11-16';
-export const PAY_DAYS = 14;
-export const periodStart = (day) => addDays(PAY_ANCHOR, Math.floor(daysBetween(PAY_ANCHOR, day) / PAY_DAYS) * PAY_DAYS);
-/** The range a view covers: { from, to } for 'week' (Mon–Sun) or 'period' (two weeks) holding `day`. */
+/* ------------------------------------------------------------------ weeks and months */
+// Nov 30 (Tommy: not a payroll thing): This Week is Monday to Sunday, This Month is the calendar month. Days are the store's
+// Detroit date (dayOf), like the rest of the app, so a shift logged at 11:30 pm on the 31st counts in that month.
+export const monthStart = (day) => day.slice(0, 8) + '01';
+export const monthEnd = (day) => { const [y, m] = day.split('-').map(Number); return addDays(`${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, '0')}-01`, -1); };
+/** The range a view covers: { from, to } for 'week' (Mon–Sun) or 'month' (the calendar month) holding `day`. */
 export function rangeOf(view, day) {
-  const from = view === 'period' ? periodStart(day) : weekStart(day);
-  return { from, to: addDays(from, (view === 'period' ? PAY_DAYS : 7) - 1) };
+  if (view === 'month') return { from: monthStart(day), to: monthEnd(day) };
+  const from = weekStart(day);
+  return { from, to: addDays(from, 6) };
 }
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /* ------------------------------------------------------------------ who */
 const MANAGES = new Set(['owner', 'manager']);
@@ -112,7 +114,7 @@ export function needManagerView(u, storeRow) {
 }
 
 /* ------------------------------------------------------------------ owed items */
-export const REASONS = { cash: 'Cash tips not paid out', card: 'Card tips paid later', drawer: 'Drawer short at close', other: '' };
+export const REASONS = { cash: 'Cash tips not paid out', card: 'Card tips not paid out', drawer: 'Drawer short at close', other: '' };
 const statusOf = (amount, paid) => (paid <= 0 ? 'owed' : paid >= amount ? 'settled' : 'part');
 function paymentsOf(db, ids) {
   const map = new Map(ids.map((id) => [id, []]));
@@ -281,10 +283,10 @@ export function totalsOf(shifts) {
   return t;
 }
 
-/** The Tips page: one week (Mon–Sun) or one pay period, with its shifts and totals, and the Owed to You summary. */
+/** The Tips page: one week (Mon–Sun) or one calendar month, with its shifts and totals, and the Owed to You summary. */
 export function tipsPage(db, u, q = {}) {
   const today = dayOf();
-  const view = q.view === 'period' ? 'period' : 'week';
+  const view = q.view === 'month' ? 'month' : 'week';
   const at = ISO.test(String(q.at || '')) && q.at <= today ? q.at : today;
   const { from, to } = rangeOf(view, at);
   const rows = db.prepare('SELECT * FROM tip_shifts WHERE user_id = ? AND company_id = ? AND day BETWEEN ? AND ? ORDER BY day DESC, part = \'lunch\', id DESC').all(u.id, u.company_id, from, to);
@@ -298,11 +300,12 @@ export function tipsPage(db, u, q = {}) {
   const first = db.prepare('SELECT MIN(day) d FROM tip_shifts WHERE user_id = ?').get(u.id).d;
   const pos = positionsFor(u);
   return {
-    today, view, from, to, label: rangeLabel(from, to), current: to >= today,
+    today, view, from, to, label: view === 'month' ? `${MONTH_NAMES[+from.slice(5, 7) - 1]} ${from.slice(0, 4)}` : rangeLabel(from, to), current: to >= today,
+    last: rangeOf(view, addDays(rangeOf(view, today).from, -1)).from === from, // last week / last month
     prev: first && first < from ? prevAt : null, next: nextAt <= today ? nextAt : null,
     shifts, totals: totalsOf(shifts), anyShifts: !!first,
     owed: { remaining: owed.remaining, count: owed.open.length, oldest: owed.open[0]?.day ?? null },
-    positions: pos.list, position: pos.mine, payDays: PAY_DAYS,
+    positions: pos.list, position: pos.mine,
   };
 }
 
@@ -317,15 +320,15 @@ export function teamOwed(db, u, storeRow) {
   const all = rows.map(item);
   const open = all.filter((x) => x.status !== 'settled');
   const today = dayOf();
-  const { from } = rangeOf('period', today);
-  const settledThisPeriod = all.filter((x) => x.status === 'settled' && x.settledOn >= from);
+  const from = monthStart(today);
+  const settledThisMonth = all.filter((x) => x.status === 'settled' && x.settledOn >= from);
   const recent = all.filter((x) => x.status === 'settled' && x.settledOn >= addDays(today, -30)).sort((a, b) => b.settledOn.localeCompare(a.settledOn) || b.id - a.id).slice(0, 20);
   const oldest = open[0] || null;
   return {
     store: storeRow.name, you: u.name,
     owedNow: open.reduce((s, x) => s + x.remaining, 0), count: open.length, people: new Set(open.map((x) => x.person.id)).size,
     oldest: oldest && { day: oldest.day, name: oldest.person.name, remaining: oldest.remaining },
-    settledThisPeriod: { amount: settledThisPeriod.reduce((s, x) => s + x.amount, 0), count: settledThisPeriod.length, from },
+    settledThisMonth: { amount: settledThisMonth.reduce((s, x) => s + x.amount, 0), count: settledThisMonth.length, from },
     open, recent,
   };
 }
@@ -339,10 +342,11 @@ export function settleForTeam(db, u, storeRow, id, b) {
 }
 
 /* ------------------------------------------------------------------ the demo (Fig & Fire cast, the approved screens' numbers) */
-// Marisol Vega's last two pay periods as drawn (Nov 16–25 on the screens; here counted back from the demo's own day), so
-// Tips, the week, the pay period and Owed to You are full. In the employee demo tonight's dinner isn't logged yet: the
-// visitor logs it (the screens' Log a Shift). In the manager demo it is, with the $40 cash the house still owes her.
-// Dorian, Teddy and Quinn have the owed items the manager view shows. Example data, shown as Demo data on screen.
+// Marisol Vega's last nine weeks (the approved screens' numbers for the first three, counted back from the demo's own day;
+// the weeks before follow the same pattern), so This Week, This Month, the weeks and month before, and Owed to You are all
+// full. In the employee demo tonight's dinner isn't logged yet: the visitor logs it (the screens' Log a Shift). In the
+// manager demo it is, with the $40 cash the house still owes her. Dorian, Teddy and Quinn have the owed items the manager
+// view shows. Example data, shown as Demo data on screen.
 const MARISOL = [ // [days ago, part, hours, cash, card, tip-out, note]
   [0, 'lunch', 5, 34, 96, 13], [1, 'dinner', 6.5, 86, 214, 30, 'Patio full, two big tables'], [2, 'dinner', 6, 52, 168, 22], [3, 'dinner', 6, 64, 182, 25],
   [4, 'dinner', 7.5, 118, 296, 41], [5, 'dinner', 7, 97, 251, 35], [6, 'dinner', 6, 41, 139, 18], [8, 'lunch', 5, 22, 88, 11],
@@ -350,6 +354,16 @@ const MARISOL = [ // [days ago, part, hours, cash, card, tip-out, note]
   [12, 'dinner', 6, 58, 176, 24], [10, 'dinner', 7, 104, 268, 37], [11, 'dinner', 7.5, 121, 301, 42], [13, 'dinner', 6, 47, 152, 20],
   [14, 'lunch', 4.5, 19, 74, 9], [16, 'dinner', 6, 61, 170, 23], [17, 'dinner', 7, 96, 244, 34], [18, 'dinner', 7.5, 112, 289, 40], [20, 'dinner', 5.5, 38, 131, 17],
 ];
+// The six weeks before that: five dinners a week (two nights off), the same week's pattern with small changes, so a month
+// earlier in the year looks like a real month, not a copy.
+const WEEK = [[6, 58, 176, 24], [7, 104, 268, 37], [7.5, 121, 301, 42], [6, 47, 152, 20], [5.5, 38, 131, 17]];
+for (let n = 21; n < 63; n++) {
+  const k = (n - 21) % 7;
+  if (k === 2 || k === 5) continue; // nights off
+  const [h, cash, card, out] = WEEK[[0, 1, 0, 2, 3, 0, 4][k]];
+  const w = Math.floor((n - 21) / 7), bump = [0, 6, -4, 9, -7, 3][w];
+  MARISOL.push([n, 'dinner', h, cash + bump, card + bump * 2, out + Math.round(bump / 3)]);
+}
 export function seedDemoTips(db, { company, store, employeeDemo }) {
   const today = dayOf();
   const ago = (n) => addDays(today, -n);
