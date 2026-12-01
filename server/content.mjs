@@ -732,8 +732,8 @@ function assembleRaw(db, file) {
   // book with no account version of the page: a fresh install, the tests) gets its own name in the scripts.
   if (!isGeneric() && !accountPageFor(file)) storeLines(page, SCOPE.row);
   // wine regions and countries in the approved layout (Nov 1, Figma 377:2): photo, what they make, style dots, profile
-  // REGION_V2: on (Nov 2, research in). REGION_V2=0 switches back to the old layout.
-  if (process.env.REGION_V2 !== '0' && regionData(slug) && wineKind(slug)) { const v2 = regionPage(basePage(regionData(slug).isGrape ? '111-4' : '377-2'), page, slug, { video: wineVideos(db).get(slug) }); if (v2) page = v2; }
+  // (Dec 1: the REGION_V2=0 switch back to the Nov 1 design export is gone; nobody used it.)
+  if (regionData(slug) && wineKind(slug)) { const v2 = regionPage(basePage(regionData(slug).isGrape ? '111-4' : '377-2'), page, slug, { video: wineVideos(db).get(slug) }); if (v2) page = v2; }
   // the Sommelier Program, video first (Nov 1): the Study Guide index is now the Level 1 course
   if (slug === HUB) {
     // Nov 19: the hub's finals band shows each level's certificate, and Level 4 (by invitation) stays locked until invited
