@@ -14,3 +14,6 @@ content/research/court/*
 !content/research/court/BRIEF-L2.md
 !content/research/court/BRIEF-L3.md
 !content/research/court/BRIEF-L4.md
+
+# TypeScript build cache (changes on every build)
+*.tsbuildinfo
