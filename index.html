@@ -9,6 +9,10 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/icons/mise-48.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/mise-192.png" />
     <link rel="apple-touch-icon" href="/icons/mise-180.png" />
+    <!-- Dec 1: installable on phones (Add to Home Screen opens it like an app). Mise's name and icon; iOS uses the
+         apple-touch-icon above, which favicon.ts swaps for a store's own. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Mise" />
     <!-- Link previews (Messages, Slack, Facebook, LinkedIn, X), Nov 19: the Mise Academy card (Figma 850:1377). The server
          swaps this block for each address (server/links.mjs): an account's link (miseacademy.app/<account>) gets its own
          card on Custom Brand, every other address this one. Keep the share:start / share:end markers. -->

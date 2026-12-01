@@ -1,0 +1,14 @@
+{
+  "name": "Mise Academy",
+  "short_name": "Mise",
+  "description": "Menus, specs, prep, team chat and training for restaurant teams.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1E1C1A",
+  "theme_color": "#1E1C1A",
+  "icons": [
+    { "src": "/icons/mise-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/mise-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -70,7 +70,7 @@ test('every app address is reserved: the book’s pages, programs, levels, admin
   for (const s of firsts) assert.ok(R.has(s), `book page /${s}`);
   for (const P of PROGRAMS) assert.ok(R.has(P.slug.split('/')[0]), `program /${P.slug}`);
   for (const L of LEVELS) assert.ok(R.has(L.slug.split('/')[0]), `level /${L.slug}`);
-  for (const s of ['admin', 'api', 'demo', 'privacy', 'terms', 'help', 'img', 'icons', 'assets', 'media', 'content', 'import', 'prep', 'my-path', 'team-chat', 'certificate', 'share.jpg', 'favicon.ico', 'classic', 'signature', 'recipe', 'shelf', 'wine-list', 'beer-list', 'sommelier-program', 'cocktail-program', 'beer-program', 'hospitality-program', 'sign-in', 'join'])
+  for (const s of ['admin', 'api', 'demo', 'privacy', 'terms', 'help', 'img', 'icons', 'assets', 'media', 'content', 'import', 'prep', 'my-path', 'team-chat', 'certificate', 'share.jpg', 'favicon.ico', 'manifest.webmanifest', 'classic', 'signature', 'recipe', 'shelf', 'wine-list', 'beer-list', 'sommelier-program', 'cocktail-program', 'beer-program', 'hospitality-program', 'sign-in', 'join'])
     assert.ok(R.has(s), `/${s}`);
   for (const f of fs.readdirSync(path.join(root, 'public'))) assert.ok(R.has(f.toLowerCase()), `public/${f}`);
   if (fs.existsSync(path.join(root, 'dist'))) for (const f of fs.readdirSync(path.join(root, 'dist'))) assert.ok(R.has(f.toLowerCase()), `dist/${f}`);
