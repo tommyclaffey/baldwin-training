@@ -337,7 +337,7 @@ export function spinPhoto(token, i, buffer, box, { owner = null, demo = false, m
       const cut = await cutBottle(models, sc.base, sc.W, sc.H, box);
       const k = Math.min(1, 1100 / cut.h), w = Math.max(1, Math.round(cut.w * k)), h = Math.max(1, Math.round(cut.h * k));
       const png = await sharp(cut.rgba, { raw: { width: cut.w, height: cut.h, channels: 4 } }).resize(w, h).png({ compressionLevel: 6 }).toBuffer();
-      piece = { png, w, h, cx: cut.cx * k };
+      piece = { png, w, h, cx: cut.cx * k, sig: await shapeSig(png, w, h, cut.cx * k) };
     }
     if (piece) {
       if (!st) {
@@ -379,7 +379,7 @@ export function spinPhoto(token, i, buffer, box, { owner = null, demo = false, m
       sets.set(token, st);
     }
     st.at = Date.now();
-    st.cuts[idx] = { png, w, h, cx: cx * k };
+    st.cuts[idx] = { png, w, h, cx: cx * k, sig: await shapeSig(png, w, h, cx * k) };
     st.frames = null; // lined up again after any change
     const thumb = await onBeigeThumb(png, w, h, 260);
     return { token, i: idx, thumb, taken: st.cuts.filter(Boolean).length };
@@ -421,13 +421,67 @@ export function spinAlign(token, owner = null) {
     return st.frames;
   });
 }
+/* Nov 30 (Tommy: "yes" to a retake check that catches background junk). A real spin showed photos with chunks of a bike
+ * and a window passing the old check, which only compared height ÷ width. Now each cut-out also leaves a small shape
+ * (SIG × SIG, scaled to the bottle's height and centred on its body, the way spinAlign lines them up), and each photo is
+ * compared with the shape most of the 12 share (widths evened out first: flat bottles really are wider from the front):
+ * a photo with a lot outside that shape (background stuck to the bottle), or that overlaps it too little (a leaning
+ * bottle, a piece missing), is flagged. Tested on two real phone videos
+ * (Google Objectron): it caught every photo with junk, and no clean photo. Notes: Tommy's vault,
+ * Apps/The Baldwin Training Book/(C) Mise — Bottle Scanner Change Log (Nov 30 2026).md */
+const SIG = 128;
+const ODD_EXTRA = 0.15; // share of the usual bottle's area sticking out
+const ODD_OVERLAP = 0.78; // overlap with the usual shape (intersection ÷ union)
+const ODD_WOBBLE = 1.3, ODD_WOBBLE_MIN = 100; // edge wobble: × the set's usual, and at least this (px at SIG)
+async function shapeSig(png, w, h, cx) {
+  const { sharp } = libs;
+  const k = SIG / h, sw = Math.max(1, Math.round(w * k));
+  const a = await sharp(png).resize(sw, SIG, { fit: 'fill' }).ensureAlpha().extractChannel(3).raw().toBuffer();
+  const sig = new Uint8Array(SIG * SIG), left = Math.round(SIG / 2 - cx * k);
+  for (let y = 0; y < SIG; y++) for (let x = 0; x < sw; x++) { const tx = x + left; if (tx >= 0 && tx < SIG && a[y * sw + x] > 127) sig[y * SIG + tx] = 1; }
+  return sig;
+}
+/** The photos (indexes) whose shape doesn't match the shape most of the set shares. `sigs`: SIG × SIG 0/1 masks. */
+export function oddByShape(raw) {
+  // A flat bottle (a flask, a square Tennessee whiskey) really is wider from the front than the side, so widths are
+  // evened out first: each shape is stretched sideways round its centre to the set's usual body width. What's left to
+  // differ is the shape itself: background stuck on, a lean, a missing piece.
+  const bodyW = (m) => { const ws = []; for (let y = Math.round(SIG * 0.55); y < Math.round(SIG * 0.95); y++) { let c = 0; for (let x = 0; x < SIG; x++) c += m[y * SIG + x]; if (c) ws.push(c); } ws.sort((a, b) => a - b); return ws.length ? ws[ws.length >> 1] : 0; };
+  const widths = raw.map(bodyW), usual = [...widths].sort((a, b) => a - b)[widths.length >> 1];
+  const sigs = raw.map((m, i) => {
+    const f = widths[i] && usual ? usual / widths[i] : 1;
+    if (Math.abs(f - 1) < 0.02) return m;
+    const o = new Uint8Array(SIG * SIG), c = SIG / 2;
+    for (let y = 0; y < SIG; y++) for (let x = 0; x < SIG; x++) { const sx = Math.round(c + (x - c) / f); if (sx >= 0 && sx < SIG) o[y * SIG + x] = m[y * SIG + sx]; }
+    return o;
+  });
+  const n = sigs.length, cons = new Uint8Array(SIG * SIG);
+  for (let k = 0; k < cons.length; k++) { let s = 0; for (const m of sigs) s += m[k]; cons[k] = s * 2 >= n ? 1 : 0; }
+  let area = 0; for (const v of cons) area += v;
+  if (!area) return [];
+  const out = [];
+  sigs.forEach((m, i) => {
+    let inter = 0, uni = 0, extra = 0;
+    for (let k = 0; k < cons.length; k++) { const a = m[k], b = cons[k]; inter += a & b; uni += a | b; if (a && !b) extra++; }
+    if (extra / area > ODD_EXTRA || (uni && inter / uni < ODD_OVERLAP)) out.push(i);
+  });
+  // A box of background round the bottle can keep the usual width; its outline gives it away: a bottle's edges narrow
+  // once (the shoulder), a cut with background stuck on steps in and out. Edge wobble well above the set's usual is flagged.
+  const wob = raw.map((m) => { let L = null, R = null, t = 0; for (let y = 0; y < SIG; y++) { let l = -1, r = -1; for (let x = 0; x < SIG; x++) if (m[y * SIG + x]) { if (l < 0) l = x; r = x; } if (l < 0) continue; if (L !== null) t += Math.abs(l - L) + Math.abs(r - R); L = l; R = r; } return t; });
+  const usualWob = [...wob].sort((a, b) => a - b)[wob.length >> 1];
+  wob.forEach((w, i) => { if (w > usualWob * ODD_WOBBLE && w > ODD_WOBBLE_MIN && !out.includes(i)) out.push(i); });
+  return out.sort((a, b) => a - b);
+}
 /** Photos whose cut-out doesn't look like the others (a different shape: the scanner caught only the label, or a hand,
- *  or two bottles). Compared on height ÷ width against the middle of the set; the review asks to retake them. */
+ *  or two bottles, or background stuck to the bottle). Compared on height ÷ width against the middle of the set, and
+ *  (Nov 30) on shape against the shape most of the set shares; the review asks to retake them. */
 export function spinOdd(token, owner = null) {
   const st = mySet(token, owner);
   if (!st || st.cuts.some((c) => !c)) return [];
   const r = st.cuts.map((c) => c.h / c.w), mid = [...r].sort((a, b) => a - b)[r.length >> 1];
-  return r.map((v, i) => (Math.abs(v / mid - 1) > 0.3 ? i : -1)).filter((i) => i >= 0);
+  const odd = new Set(r.map((v, i) => (Math.abs(v / mid - 1) > 0.3 ? i : -1)).filter((i) => i >= 0));
+  if (st.cuts.every((c) => c.sig)) for (const i of oddByShape(st.cuts.map((c) => c.sig))) odd.add(i);
+  return [...odd].sort((a, b) => a - b);
 }
 /** One lined-up frame (for the review screen). */
 export const spinAligned = (token, i, owner = null) => mySet(token, owner)?.frames?.[i] || null;
