@@ -363,7 +363,8 @@ function cleanEdges(rgb, a, w, h) {
 /* ---------------------------------- the cut ---------------------------------- */
 /**
  * Cut the bottle in `box` ([x0, y0, x1, y1], fractions) out of `base` (an upright JPEG/PNG, W × H).
- * models: { sharp, ort, sam: { enc, dec }, matte?: session, matteKind?: 'birefnet' | 'isnet' | 'u2net' }
+ * models: { sharp, ort, sam: { enc, dec }, matte?: session, matteKind?: 'birefnet' | 'isnet' | 'u2net',
+ *           remote?: (rgb, w, h) => Promise<Float32Array|null>, remoteKind?: string }
  * opts: { shape = true, straighten = true, refine = true, select = 'sam' | 'matte', photoMask = false, work = WORK }
  * Returns { rgba, w, h, cx, tilt, shaped, ms } — rgba cropped to the bottle (straightened), cx = the body's centre.
  */
@@ -391,10 +392,19 @@ export async function cutBottle(models, base, W, H, box, opts = {}) {
   //    model draws the edge near SAM's piece. 'matte': the cut-out model alone, its piece under the box centre (one model
   //    run instead of two; a glass touching the bottle is left to the bottle-shape step).
   const select = opts.select || 'sam';
-  let fine = null, sel = null;
-  if (models.matte) {
+  let fine = null, sel = null, matteBy = null;
+  // Nov 30: a hosted cut-out model first when it's switched on (models.remote, BiRefNet on fal's GPUs; null otherwise);
+  // any failure falls back to the local model, so a scan never fails because the hosted one did.
+  if (models.remote) {
+    const t1 = Date.now();
+    try { fine = await models.remote(rgb, cw, ch); if (fine) matteBy = models.remoteKind || 'remote'; }
+    catch (e) { ms.remoteError = String(e.message).slice(0, 200); }
+    ms.remote = Date.now() - t1;
+  }
+  if (!fine && models.matte) {
     const t1 = Date.now();
     fine = await matteMask(models, rgb, cw, ch);
+    matteBy = models.matteKind;
     ms.matte = Date.now() - t1;
   }
   if (select === 'sam' || !fine) {
@@ -494,7 +504,7 @@ export async function cutBottle(models, base, W, H, box, opts = {}) {
   }
   ms.total = Date.now() - t0;
   // `at`: where the cut sits in the photo (only meaningful when it wasn't straightened).
-  return { rgba, w: ow, h: oh, cx: n ? sum / n : ow / 2, tilt, shaped, ms, photoMask, at: tilt ? null : { x: cx0 + x0 / sc, y: cy0 + y0 / sc, scale: sc } };
+  return { rgba, w: ow, h: oh, cx: n ? sum / n : ow / 2, tilt, shaped, ms, matteBy, photoMask, at: tilt ? null : { x: cx0 + x0 / sc, y: cy0 + y0 / sc, scale: sc } };
 }
 
 /** The transparent master (PNG). */

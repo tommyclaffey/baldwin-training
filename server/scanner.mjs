@@ -12,6 +12,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { DATA_DIR } from './db.mjs';
 import { cutBottle, onBeige, png as pngOf, MATTES } from './cutout.mjs';
+import { falMatte, remoteMatteOn } from './remotematte.mjs';
 
 const REV = '0d3b403339b4674a82493d5e97964dd78089ddc8'; // pinned Hugging Face revision
 const SAM_URL = (f) => `https://huggingface.co/Acly/MobileSAM/resolve/${REV}/${f}`;
@@ -99,7 +100,13 @@ const expired = (msg = 'That photo has expired. Take it again.') => { const e = 
 /** Prepare a photo: upright, at most 2400 px tall, encoded once so each new box is quick.
  *  `maxPixels` (demos): a bigger photo is refused before it's decoded. */
 /** The cut-out models for v2 (null in the test stub or on v1). */
-const v2Models = (eng) => (ENGINE === 'v2' && !eng.stub ? { sharp: libs.sharp, ort: libs.ort, sam: { enc: eng.enc, dec: eng.dec }, matte: eng.matte, matteKind: MATTE } : null);
+// Nov 30: with FAL_KEY on Railway, BiRefNet on fal's GPUs draws the edge first; IS-Net here is the fallback (remotematte.mjs).
+const remote = () => (remoteMatteOn() ? { remote: (rgb, w, h) => falMatte(libs, rgb, w, h), remoteKind: 'birefnet-fal' } : {});
+const v2Models = (eng) => (ENGINE === 'v2' && !eng.stub ? { sharp: libs.sharp, ort: libs.ort, sam: { enc: eng.enc, dec: eng.dec }, matte: eng.matte, matteKind: MATTE, ...remote() } : null);
+/** Where a hosted cut that fell back to IS-Net is reported (index.mjs points it at the Error Log). */
+let reportFallback = (msg) => console.error('Bottle scanner · BiRefNet (fal) fell back to IS-Net:', msg);
+export const onScannerFallback = (fn) => { reportFallback = fn; };
+const noteFallback = (cut) => { if (cut?.ms?.remoteError) reportFallback(cut.ms.remoteError); return cut; };
 async function prepare(buffer, { maxPixels, encode } = {}) {
   const eng = await engine();
   encode ??= !v2Models(eng); // v2 runs MobileSAM on the bottle's own crop, at cut time
@@ -236,7 +243,7 @@ export async function cutScan(token, box, owner = null) {
   if (models) {
     // v2: one cut at a time server-wide (the cut-out model's working memory), like Photo by Photo.
     return inTurn(async () => {
-      const cut = await cutBottle(models, sc.base, sc.W, sc.H, box, { photoMask: true });
+      const cut = noteFallback(await cutBottle(models, sc.base, sc.W, sc.H, box, { photoMask: true }));
       sc.mask = cut.photoMask; sc.crop = null; // the turntable spin reuses this outline on every frame
       sc.result = await onBeige(models, cut, { height: 1800 });
       sc.png = await pngOf(models, cut); // the transparent master, kept beside the JPG
@@ -334,7 +341,7 @@ export function spinPhoto(token, i, buffer, box, { owner = null, demo = false, m
     let piece = null;
     if (models) {
       // v2: the cut-out comes back straightened and cropped to the bottle; only its size and centre line are needed here.
-      const cut = await cutBottle(models, sc.base, sc.W, sc.H, box);
+      const cut = noteFallback(await cutBottle(models, sc.base, sc.W, sc.H, box));
       const k = Math.min(1, 1100 / cut.h), w = Math.max(1, Math.round(cut.w * k)), h = Math.max(1, Math.round(cut.h * k));
       const png = await sharp(cut.rgba, { raw: { width: cut.w, height: cut.h, channels: 4 } }).resize(w, h).png({ compressionLevel: 6 }).toBuffer();
       piece = { png, w, h, cx: cut.cx * k, sig: await shapeSig(png, w, h, cut.cx * k) };

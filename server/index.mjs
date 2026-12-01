@@ -16,7 +16,7 @@ import { archivedList, ARCHIVE_GROUPS } from './archive.mjs';
 import { wineTargets, wineVideos, setWineVideo, seedWineVideos } from './wine.mjs';
 import { COLLECTIONS, SHARED, LOCAL_KEYS, BASE_COURSES, BASE_SECTIONS, publicSchemas, seed, listEntries, listArchived, getEntry, createEntry, updateEntry, archiveEntry, restoreEntry, moveEntry, libraryList, sharedWith } from './cms.mjs';
 import { slugify } from './templates.mjs';
-import { startScan, cutScan, lastCut, lastCutPng, warmScanner, warmOnStart, spinFrame, spinFrames, spinPhoto, spinAlign, spinAligned, spinOdd, dropSpinSet, SPIN_PHOTOS } from './scanner.mjs';
+import { startScan, cutScan, lastCut, lastCutPng, warmScanner, warmOnStart, spinFrame, spinFrames, spinPhoto, spinAlign, spinAligned, spinOdd, dropSpinSet, SPIN_PHOTOS, onScannerFallback } from './scanner.mjs';
 import { personPath, personSummary, isPathSignoff, validJobs, JOBS, leadCanSign, leadJobsOf } from './paths.mjs';
 import { pathCtxFor, teamRows, signoffQueue, quizWeek, newCertificates, lastEdits, bookTiles, reminderText, addNote, pathSteps, personRow, todayIso, addDays } from './team.mjs';
 import { lockedTopics, isInviteKey } from './invite.mjs';
@@ -64,6 +64,8 @@ fixAccountSlugs(db); // Nov 19: an account's link can never be an app address (a
 try { const n = cleanOrphans(db); if (n) console.log(`Removed ${n} quiz history rows of people who no longer exist`); } catch (e) { console.error('orphan cleanup', e); }
 // Nov 14: last week's prep summary posts to each store's #Bar on Monday mornings (server/prep.mjs, postWeekly)
 prep.startWeekly(db, (e) => logError(db, 'server', 'weekly prep post', e));
+// Nov 30: a bottle cut that couldn't use BiRefNet on fal (and used IS-Net here) shows in the Error Log and the nightly email.
+onScannerFallback((msg) => logError(db, 'server', 'bottle scanner · BiRefNet (fal) → IS-Net', new Error(msg)));
 setInterval(() => { try { purgeDemos(db); } catch { /* next hour */ } }, 3600e3).unref();
 try { warmContent(db); } catch (e) { console.error('warm-up', e); } // before listening: the first visitor doesn't wait for it
 // Nov 15 (audit 19): fresh demo starts are limited per address; switching employee ↔ manager inside a demo isn't a new
