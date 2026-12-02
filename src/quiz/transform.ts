@@ -2,6 +2,7 @@
 import type { FNode } from '../components/FigmaNode';
 import { QUIZZES, nextQuiz, passFor, statusOf, type Status, useQuiz } from './store';
 import svgs from '../content/svgs.json';
+import { theme, color } from '../lib/theme';
 
 /** The Beer Program's sidebar icon (Nov 8): a mug in the same 17 px, 1.8 stroke line style as the design's icons. */
 const BEER_ICON = 'mise_beer';
@@ -88,6 +89,9 @@ export function quizPage(main: FNode, s: State): FNode {
         p.c = (p.c || []).filter((c) => c.n !== 'Column' || (c.c || []).length); // no empty card beside a one-quiz group
         p.n = 'Columns · ' + g;
         const head: FNode = { t: 'T', n: 'Group · ' + g, s: g.toUpperCase(), ff: 'Archivo', fs: 'Bold', z: 12, ls: '12%', f: [{ c: '#8A5A3A' }], ar: 'W', sh: 'H', sv: 'H' } as FNode;
+        // Dec 2 (Espresso Glass): this label is added after the page is painted, so Mise's is set here: its label face, muted
+        const th = theme();
+        if (th.glass) Object.assign(head, { ff: th.type.label.ff, fs: th.type.label.fs, f: [{ c: color(th, 'inkMuted') }] });
         return [head, p];
       });
       holder.c = holder.c!.flatMap((c) => (c === pair ? blocks : [c]));

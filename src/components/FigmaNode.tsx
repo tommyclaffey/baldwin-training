@@ -54,6 +54,9 @@ export type FNode = {
   ed?: EdBind; edc?: 1; eo?: 1; edk?: 1;
   /** Nov 21 (Mise A2): the screen's one main action, painted as the look's primary button (lib/theme.ts markPrimary). */
   pri?: 1;
+  /** Dec 2 (Espresso Glass, Mise): a glass surface (1 card, 2 button, 3 chip), drawn by styles.css `.glass`; the page's
+   *  title (1 the moment title, 2 a page title), sized for phones by styles.css. Set by lib/theme.ts. */
+  gl?: 1 | 2 | 3 | 4; mt?: 1 | 2; // gl 4: an allergen pill (red glass, styles.css .gl-allergen)
 };
 
 const TBL_ROLE = { table: 'table', row: 'row', ch: 'columnheader', rh: 'rowheader', cell: 'cell' } as const;
@@ -204,6 +207,7 @@ function boxStyle(node: FNode, parentLm: 'H' | 'V' | undefined, parentH?: number
 function textNode(node: FNode, parentLm: 'H' | 'V' | undefined, key?: number) {
   const { st, cls } = boxStyle(node, parentLm);
   cls.push('ftext');
+  if (node.mt) cls.push(node.mt === 1 ? 'mt-moment' : 'mt-title');
   st.fontFamily = fontCss(node.ff);
   st.fontWeight = WEIGHT[node.fs || 'Regular'] ?? 400;
   if ((node.fs || '').includes('Italic')) st.fontStyle = 'italic';
@@ -571,6 +575,8 @@ function Node({ node: drawn, parentLm, parentH, rootStyle }: { node: FNode; pare
   if (m?.cls && live) { const c = m.cls[1][String(live.get(m.cls[0], ''))]; if (c) cls.push(c); }
   if (ctl) cls.push('is-ctl');
   if (node.pri) cls.push('is-primary');
+  if (node.gl === 4) cls.push('gl-allergen');
+  else if (node.gl) cls.push('glass', ...(node.gl === 2 ? ['gl-btn'] : node.gl === 3 ? ['gl-chip'] : []));
   // Floor Plan: the area card holding the table someone looked up.
   const table = String(live?.get('table', '') || '');
   if (m?.range && table && Number(table) >= m.range[0] && Number(table) <= m.range[1] && (m.range[0] < 100) === (Number(table) < 100)) cls.push('area-hit');

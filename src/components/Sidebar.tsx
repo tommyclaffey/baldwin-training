@@ -139,10 +139,10 @@ function forStore(n: FNode, name: string): FNode {
 // Nov 11: in the Mise demo the logo is Mise Academy's own, so the line names the workspace (the restaurant), like Growth's
 // "Copperline · DEMO", and the tag is tinted in Mise's accent (deep fig) with light fig text: 10.5:1 on its tint.
 // Nov 17: the tag's paint is the look's (theme.ts demoPill), so any look that's demoed draws it in its own accent.
-type PillLook = { label: string; tint: string; tintO: number; ink: string; muted: string };
+type PillLook = { label: string; tint: string; tintO: number; ink: string; muted: string; face?: string }; // face: Dec 2, Mise's Geist (else Archivo, as drawn)
 function withDemoPill(n: FNode, look: PillLook): FNode {
-  const tag: FNode = { t: 'F', n: 'Pill', lm: 'H', pa: 'C', ca: 'C', sh: 'H', sv: 'H', r: 6, pd: [3, 7, 3, 7], f: [{ c: look.tint, o: look.tintO }], c: [{ t: 'T', n: 'DEMO', s: 'DEMO', ff: 'Archivo', fs: 'Bold', z: 11, ls: '8%', f: [{ c: look.ink }], ar: 'W', sh: 'H', sv: 'H' } as FNode] } as FNode;
-  const pill: FNode = { t: 'F', n: 'Demo pill', lm: 'H', gap: 8, ca: 'C', sh: 'H', sv: 'H', c: [{ t: 'T', n: 'Product', s: look.label, ff: 'Archivo', fs: 'Medium', z: 14, f: [{ c: look.muted }], ar: 'W', sh: 'H', sv: 'H' } as FNode, tag] } as FNode;
+  const tag: FNode = { t: 'F', n: 'Pill', lm: 'H', pa: 'C', ca: 'C', sh: 'H', sv: 'H', r: 6, pd: [3, 7, 3, 7], f: [{ c: look.tint, o: look.tintO }], c: [{ t: 'T', n: 'DEMO', s: 'DEMO', ff: look.face || 'Archivo', fs: 'Bold', z: 11, ls: '8%', f: [{ c: look.ink }], ar: 'W', sh: 'H', sv: 'H' } as FNode] } as FNode;
+  const pill: FNode = { t: 'F', n: 'Demo pill', lm: 'H', gap: 8, ca: 'C', sh: 'H', sv: 'H', c: [{ t: 'T', n: 'Product', s: look.label, ff: look.face || 'Archivo', fs: 'Medium', z: 14, f: [{ c: look.muted }], ar: 'W', sh: 'H', sv: 'H' } as FNode, tag] } as FNode;
   if (!n.c) return n;
   const at = n.c.findIndex((c) => c.n === 'Logo');
   if (at < 0) return { ...n, c: n.c.map((c) => withDemoPill(c, look)) };
@@ -194,7 +194,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     const named = generic && !user!.store!.ownLook ? forStore(drawn, user!.store!.name) : generic ? withoutBookCard(drawn) : drawn;
     const teamed = manager ? withTeam(named, signoffs, (user!.role === 'owner' || user!.role === 'manager') && !user!.impersonatedBy) : named;
     const mise = currentBrand() === 'mise';
-    const look: PillLook = { ...theme().demoPill, label: mise && sample ? user!.store?.name || ACADEMY_NAME : ACADEMY_NAME };
+    const look: PillLook = { ...theme().demoPill, ...(theme().glass ? { face: theme().type.body.ff } : {}), label: mise && sample ? user!.store?.name || ACADEMY_NAME : ACADEMY_NAME };
     const shown = user?.demo ? withDemoPill(teamed, look) : teamed;
     return themeSidebar(mentions > 0 && unread > 0 ? withMentionBadge(shown, mentions) : shown);
   }, [quiz, counts, generic, sample, user, mine, chat, unread, mentions, manager, signoffs]);

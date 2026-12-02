@@ -107,7 +107,9 @@ export type Colors = Record<ColorRole, string | string[]>;
 export type TypeRole = 'pageTitle' | 'cardTitle' | 'sectionHeading' | 'cardHeading' | 'smallHeading' | 'label' | 'body' | 'accent';
 /** `scale` (Nov 17): the drawn size times this (Bebas Neue is condensed, so Testa Barra's headings draw 1.26× bigger, as
  *  in its Figma Home 734:1085); used when `z` isn't set. `ls` replaces the drawn tracking. */
-export type TypeSpec = { ff: string; fs?: string; z?: number; scale?: number; lh?: string; ls?: string; case: 'upper' | 'title' | 'as-is' };
+export type TypeSpec = { ff: string; fs?: string; z?: number; scale?: number; lh?: string; ls?: string; case: 'upper' | 'title' | 'as-is';
+  /** Dec 2: the face's average letter width in em, for fitting a page title's longest word (unset: 0.5, DM Serif Display) */
+  em?: number };
 
 export type Theme = {
   brand: Brand;
@@ -166,6 +168,19 @@ export type Theme = {
    *  line is muted, not the accent (deep fig is for things that need attention). */
   photoTextLight: boolean;
   quietVideoCaptions: boolean;
+  /** Dec 2 (Espresso Glass, Mise only; spec "(C) Mise — Brand System · Espresso Glass (Dec 2 2026)", Figma app file
+   *  YEaa2NZIPbFqldCyUxrIEi 1111:155 + 1108:127): the look is light first and its surfaces are frosted glass. Drawn cards,
+   *  buttons and chips are marked `gl` (styles.css `.glass`), and the dark panels the pages were drawn with turn into light
+   *  glass with ink type, except where a photo sits behind the words (the dish, drink, wine and lesson heroes, Home's
+   *  Tonight's focus), which stay dark with light type. `fill`: the glass's white over the page; `photo`: over a photo.
+   *  Unset: as drawn (every other look). */
+  glass?: { fill: number; photo: number; raised: string; chip: string };
+  /** Dec 2 (Espresso Glass): the "moment title", the name at the top of a dish, house cocktail, classic, wine, bottle or
+   *  lesson page, in its own face (Instrument Serif Italic). Unset: the page title (every other look). */
+  moment?: TypeSpec;
+  /** Dec 2 (Espresso Glass): numbers on their own (money, prices, counts, times, "5 of 116") in their own face (Geist
+   *  Mono). Unset: as drawn. */
+  numbers?: TypeSpec;
 };
 /** The artwork's box inside a logo file whose PNG carries transparent margins (Testa Barra's wordmark): [x, y, w, h] of
  *  the artwork and the file's own [w, h], in pixels. The file is never changed: CSS shows that box (uniform scale only). */
@@ -174,13 +189,13 @@ export type Crop = [number, number, number, number, number, number];
 /* ── 2. The brands ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 const ARCHIVO = 'Archivo';
-/** Mise's title face (Nov 18): DM Serif Display, Regular and Italic (Google Fonts, index.html). Was Instrument Serif. */
-const SERIF = 'DM Serif Display';
 /** The plain mise lockup for dark backgrounds (Figma Lockup/Mise, Theme=Dark) and its artwork box: the file keeps the
  *  component's clear space above and below (255 × 148), the art is 240.7 × 65.3 inside it. */
 export const MISE_ON_DARK = '/img/mise-brand/mise-dark.svg';
 export const MISE_ON_LIGHT = '/img/mise-brand/mise-light.svg';
 export const MISE_CROP: Crop = [0, 41.3, 240.7, 65.4, 255, 148];
+/** The Mise Academy lockup for light backgrounds (Lockup/Mise Academy, Theme=Light; 295 × 152) and its artwork box. */
+export const MISE_ACADEMY_LIGHT_CROP: Crop = [0, 23, 270.6, 83.3, 295, 152]; // measured like the dark one (its art 263.1 × 80.9 from y 25)
 /** Testa Barra's and J.Baldwin's accent-line face, a stand-in for TAN Grandeur (see FONTS). One place to swap it. */
 const ACCENT_FACE = 'Gilda Display';
 export const THEMES: Record<Brand, Theme> = {
@@ -225,64 +240,70 @@ export const THEMES: Record<Brand, Theme> = {
     photoTextLight: false,
     quietVideoCaptions: false,
   },
-  /* Mise: light first (Bone page, Paper cards, Char panels), one red (deep fig) used sparingly, olive for "new",
-   * DM Serif Display only from 40 px up (Nov 18 rebrand, Tommy: "Sold. This is our branding."): page titles and heroes in
-   * its italic (Figma Mise/Page title, 64, 100%, −0.5%), card titles upright; Archivo SemiBold headings, DM Mono labels,
-   * one taped note per screen. Logo: plain "mise" (Tommy's garlic + fig, Sauce TM outlined) in the nav and anywhere small;
-   * the Mise Academy lockup ("academy" on blue tape) for big moments only. Figma YEaa2NZIPbFqldCyUxrIEi, 02 · Design system:
-   * Lockup/Mise 508:31, Lockup/Mise Academy 508:52; the files are its exports, as they are (public/img/mise-brand/,
-   * "-dark" = Theme=Dark, cream for dark backgrounds). The crops show the artwork inside each file at uniform scale. */
+  /* Mise: Espresso Glass (Dec 2, Tommy: "yes that is what i was looking for" + "Do it."; spec "(C) Mise — Brand System ·
+   * Espresso Glass (Dec 2 2026)", Figma app file YEaa2NZIPbFqldCyUxrIEi: brand guide 1111:155, components 1108:127, variables
+   * `Espresso · Color` Light). Light first: a daylight page, frosted white glass for cards, bars and controls, one action
+   * colour (fig #B0372F, the screen's main button and active states) and one progress colour (signal #2F6DB0: progress,
+   * live, links, "new"). Type: Geist to read fast (titles, headings, names, body, buttons), Instrument Serif Italic only for
+   * the moment title (a dish, drink, wine, bottle or lesson page's name), Geist Mono for labels and numbers, Reenie Beanie
+   * for the one hand-written note. Replaces the Nov 18 type (DM Serif Display, Archivo, DM Mono) and the Nov 21 A2 colours.
+   * The dark panel roles below are for photo moments only (heroes with a photo, where the type sits on a dark scrim); every
+   * other drawn dark panel becomes light glass (`glass`, see walk). Logo: plain "mise" (Tommy's garlic + fig, Sauce TM
+   * outlined), its light-background version now the bars are light; the Mise Academy lockup for big moments. */
   mise: {
     brand: 'mise',
     colors: {
-      page: '#EDE6DA', card: '#FBF8F2', wash: '#F4EFE0', line: '#D9CFBF',
-      ink: '#121110', inkMuted: '#4A443E', accentText: '#8E2A26',
-      // Nov 21 (A2, Tommy: "A2"; Figma 940:1522): the panel is a warm charcoal, softer than the ink; what sits on it is
-      // raised #3A302B, its chips #3D332E, its lines #4A3F39; labels on it #A8A097 (5.7:1 on the panel, 5.0:1 raised).
-      // The second raised step is the track a progress bar runs on, the panel itself (the A2 card: "on track #2E2622").
-      inverse: '#2E2622', inverseRaised: ['#3A302B', '#2E2622'], inverseChip: '#3D332E', inverseLine: '#4A3F39',
-      onInverse: '#EDE6DA', onInverseMuted: '#D9D4CB', onInverseLabel: '#A8A097', accentOnDark: '#A8A097',
-      accent: '#8E2A26', onAccent: '#FFFFFF', danger: '#8E2A26', onDanger: '#FFFFFF',
-      edgeStrong: '#121110', edgeMuted: '#4A443E', edgeSoft: '#9A928A', outlineOnDark: '#7F776F',
-      button: '#121110', onButton: '#EDE6DA', buttonOnDark: '#EDE6DA', onButtonOnDark: '#121110',
-      // A2: "new" is the tape blue, with ink type (7.3:1); it was olive with white type
-      new: '#7BA5CB', onNew: '#121110', tape: '#7BA5CB', onTape: '#121110',
-      // Prep reports (Nov 12): char-grey for used, a lighter fig for wasted (fig is Mise's "needs attention").
-      // ΔE 21.0 normal vision, 9.5 protan, both ≥ 3:1 against Paper.
-      dataUsed: '#4A443E', dataWasted: '#B8463F',
-      // Focus ring (Nov 12): deep fig with a bone band. Fig is 6.8:1 on Bone and 7.9:1 on Paper but 1.8:1 on the panel, where
-      // the bone band is 11.9:1 (A2; 15.2:1 on Char), so one tone passes 3:1 on the sidebar, dark buttons and light cards alike.
-      focus: '#8E2A26', focusBand: '#EDE6DA',
-      accentOnLight: '#8E2A26', onAccentOnLight: '#FFFFFF', // = accent, onAccent
-      placeholder: '#E7DECF', // (as drawn, as before)
+      page: '#F4F1ED', card: '#FFFFFF', wash: '#EFECE8', line: '#E2DFDB', // line = ink 8% on the page
+      ink: '#151211', inkMuted: '#6B625A', accentText: '#2F6DB0', // muted 5.3:1 on the page; links and "live" in signal (4.7:1)
+      // Photo moments (the heroes): the espresso dark, its raised step, chips and lines; light type on it
+      inverse: '#121011', inverseRaised: ['#1E1A18', '#121011'], inverseChip: '#2A2522', inverseLine: '#3A3430',
+      onInverse: '#F5F1EC', onInverseMuted: '#C9C0B7', onInverseLabel: '#C9C0B7', accentOnDark: '#C9C0B7',
+      accent: '#B0372F', onAccent: '#FFFFFF',
+      // Allergens (Dec 2, Tommy: "allergens must always be clearly visible", "Do a glassy red"): a deep red pill (88 % red
+      // glass, solid without transparency), white capitals (6.2:1 or better on any light surface), kept apart from the fig
+      danger: '#8E2F24', onDanger: '#FFFFFF',
+      edgeStrong: '#151211', edgeMuted: '#6B625A', edgeSoft: '#A39A92', outlineOnDark: '#8A8179',
+      // other filled buttons are Glass (white, ink label; styles.css draws the frost); on a photo moment, light glass
+      button: '#FFFFFF', onButton: '#151211', buttonOnDark: '#F5F1EC', onButtonOnDark: '#151211',
+      // "new" is signal, white type (5.1:1)
+      new: '#2F6DB0', onNew: '#FFFFFF', tape: '#7BA5CB', onTape: '#151211', // the hand-written note keeps its torn blue tape
+      // Prep reports: muted ink for used, fig for wasted (both ≥ 3:1 on white)
+      dataUsed: '#5F574F', dataWasted: '#B0372F',
+      // Focus ring: signal (Figma Button State=Focus: 2 px #2F6DB0) with a white band, 3:1 on glass, the page and photos
+      focus: '#2F6DB0', focusBand: '#FFFFFF',
+      accentOnLight: '#B0372F', onAccentOnLight: '#FFFFFF', // = accent, onAccent
+      placeholder: '#E9E5E0',
     },
     type: {
-      pageTitle: { ff: SERIF, fs: 'Italic', z: 64, lh: '100%', ls: '-0.5%', case: 'title' },
-      cardTitle: { ff: SERIF, fs: 'Regular', z: 32, lh: '100%', ls: '-0.5%', case: 'title' },
-      sectionHeading: { ff: ARCHIVO, fs: 'SemiBold', z: 26, lh: '125%', ls: '-1%', case: 'title' },
-      cardHeading: { ff: ARCHIVO, fs: 'SemiBold', z: 20, lh: '125%', ls: '-1%', case: 'title' },
-      smallHeading: { ff: ARCHIVO, fs: 'Bold', case: 'title' },
-      label: { ff: 'DM Mono', fs: 'Medium', ls: '12%', case: 'as-is' },
-      body: { ff: ARCHIVO, case: 'as-is' },
+      pageTitle: { ff: 'Geist', fs: 'Medium', z: 60, lh: '100%', ls: '-3%', case: 'title', em: 0.56 },
+      cardTitle: { ff: 'Geist', fs: 'SemiBold', z: 30, lh: '110%', ls: '-2%', case: 'title' },
+      sectionHeading: { ff: 'Geist', fs: 'SemiBold', z: 24, lh: '120%', ls: '-1.5%', case: 'title' },
+      cardHeading: { ff: 'Geist', fs: 'SemiBold', z: 19, lh: '125%', ls: '-1%', case: 'title' },
+      smallHeading: { ff: 'Geist', fs: 'SemiBold', case: 'title' },
+      label: { ff: 'Geist Mono', fs: 'Medium', ls: '12%', case: 'as-is' },
+      body: { ff: 'Geist', case: 'as-is' },
       accent: { ff: 'Reenie Beanie', fs: 'Regular', z: 26, lh: '100%', case: 'as-is' },
     },
+    moment: { ff: 'Instrument Serif', fs: 'Italic', z: 72, lh: '100%', ls: '-1%', case: 'title', em: 0.4 },
+    numbers: { ff: 'Geist Mono', case: 'as-is' },
+    glass: { fill: 0.62, photo: 0.74, raised: '#F4F1ED', chip: '#ECE8E4' },
     accentLine: 'tape',
-    logo: { src: MISE_ON_DARK, alt: 'Mise', w: 136, h: 37, phoneH: 28, crop: MISE_CROP },
-    mark: { src: MISE_ON_DARK, alt: 'Mise', barH: 28, crop: MISE_CROP },
-    hero: { src: '/img/mise-brand/mise-academy-dark.svg', alt: 'Mise Academy', crop: [0, 25, 263.3, 81, 289, 150] },
-    signIn: { logo: { src: MISE_ON_DARK, alt: 'Mise' } },
+    logo: { src: MISE_ON_LIGHT, alt: 'Mise', w: 136, h: 37, phoneH: 28, crop: MISE_CROP },
+    mark: { src: MISE_ON_LIGHT, alt: 'Mise', barH: 28, crop: MISE_CROP },
+    hero: { src: '/img/mise-brand/mise-academy-light.svg', alt: 'Mise Academy', crop: MISE_ACADEMY_LIGHT_CROP },
+    signIn: { logo: { src: MISE_ON_DARK, alt: 'Mise' } }, // the sign-in title card sits on the photo
     icon: 'mise',
-    demoPill: { tint: '#8E2A26', tintO: .42, ink: '#F6D3CE', muted: '#A8A097' }, // A2: the product name #A8A097 (5.7:1)
+    // the DEMO tag: fig at 14% on the glass bar, deep fig type
+    demoPill: { tint: '#B0372F', tintO: .14, ink: '#8E2C26', muted: '#6B625A' },
     coded: 'mise',
-    // A2: the active item is fig at 34% over the panel (#4F2723 solid; its Bone label 10.3:1) with a 3 px solid fig bar
-    // flush left. Tint 1.2:1 and bar 1.8:1 against the panel are decoration: the label and icon carry the state.
+    // the active item: a fig pill at 14% (Figma Tab item Active=Yes), ink label; no bar
     activeNav: 'bar',
-    navActive: { tint: '#8E2A26', tintO: .34, bar: '#8E2A26' },
-    // A2: one solid fig button per screen, Bone label (6.7:1), pressed #6E1F1C (9.0:1); other filled buttons stay Ink
-    primary: { fill: '#8E2A26', ink: '#EDE6DA', pressed: '#6E1F1C' },
-    progress: { onLight: '#3F6E99', onDark: '#7BA5CB' }, // 5.1:1 on Paper (track #D9CFBF), 5.7:1 on the panel
-    control: '#121110',
-    sidebarCounts: { chip: '#3D332E', unread: '#7BA5CB', onUnread: '#121110' },
+    navActive: { tint: '#B0372F', tintO: .14, bar: 'transparent' },
+    // one solid fig button per screen, white label (5.9:1), pressed = fig with 14% black (Figma State=Pressed)
+    primary: { fill: '#B0372F', ink: '#FFFFFF', pressed: '#972F28' },
+    progress: { onLight: '#2F6DB0', onDark: '#8FB8E3' }, // signal; the light signal on a photo moment (9.1:1 on espresso)
+    control: '#151211', // a selected chip or small dark control is Ink (Figma: the selected "Mains" filter)
+    sidebarCounts: { chip: '#EFECE8', unread: '#2F6DB0', onUnread: '#FFFFFF' },
     newTags: true,
     photoTextLight: true,
     quietVideoCaptions: true,
@@ -493,6 +514,9 @@ export const FONTS: Record<string, { css: string; google?: string; data?: boolea
   Cinzel: { css: "'Cinzel', Georgia, serif", google: 'Cinzel:wght@400;600;700' },
   Montserrat: { css: "'Montserrat', system-ui, sans-serif", google: 'Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400' },
   'Gilda Display': { css: "'Gilda Display', Georgia, serif", google: 'Gilda+Display' },
+  // Dec 2 (Espresso Glass, Mise): loaded with the app (index.html), like Mise's faces before them
+  Geist: { css: "'Geist', system-ui, sans-serif" }, 'Geist Mono': { css: "'Geist Mono', ui-monospace, monospace" },
+  'Instrument Serif': { css: "'Instrument Serif', Georgia, serif" },
 };
 const FONT_CSS: Record<string, string> = Object.fromEntries(Object.entries(FONTS).map(([k, v]) => [k, v.css]));
 /** The CSS stack for a face (FigmaNode uses it for drawn text). */
@@ -538,6 +562,10 @@ export function themeVars(t: Theme): Record<string, string> {
   if (t.progress) Object.assign(out, { '--c-progress': t.progress.onLight, '--c-progress-on-dark': t.progress.onDark });
   if (t.control) out['--c-control'] = t.control;
   if (t.sidebarCounts) Object.assign(out, { '--c-count-chip': t.sidebarCounts.chip, '--c-unread': t.sidebarCounts.unread, '--c-on-unread': t.sidebarCounts.onUnread });
+  // Dec 2 (Espresso Glass): the moment title's and the numbers' faces, and the glass (styles.css .brand-mise)
+  if (t.moment) out['--font-moment'] = FONT_CSS[t.moment.ff];
+  if (t.numbers) out['--font-numbers'] = FONT_CSS[t.numbers.ff];
+  if (t.glass) Object.assign(out, { '--glass-fill': `rgb(255 255 255 / ${t.glass.fill})`, '--glass-photo': `rgb(255 255 255 / ${t.glass.photo})` });
   return out;
 }
 const hexRgb = (hex: string) => { const n = parseInt(hex.slice(1, 7), 16); return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`; };
@@ -652,7 +680,10 @@ export function brandTitle(s: string, t: Theme = theme()) { return t.type.pageTi
  *   a big title inside a card (program levels, hub tiles)        → cardTitle
  *   a small bold heading (a lesson's "01" badge)                 → smallHeading
  *   a section heading ("Your Path", "Start Here"), 26 px and up  → sectionHeading; smaller ones → cardHeading */
-type Ctx = { title: FNode | null; card: number | null; outline?: boolean };
+type Ctx = { title: FNode | null; card: number | null; outline?: boolean;
+  /** Dec 2 (Espresso Glass): `moment`: this page's title is the moment title; `flip`: inside a dark panel that became light
+   *  glass (its drawn light type turns to ink); `keep`: inside a photo moment that stays dark; `inGlass`: inside a glass card. */
+  moment?: boolean; flip?: boolean; keep?: boolean; inGlass?: boolean; link?: boolean };
 /** The page's own title: the biggest ExtraBold text in the hero; with no hero, the first ExtraBold text of 40 px or more. */
 function pageTitle(main: FNode): FNode | null {
   const heavy = (t: FNode) => t.t === 'T' && t.ff === 'Archivo' && t.fs === 'ExtraBold';
@@ -689,8 +720,16 @@ function themeText(th: Theme, t: FNode, bg: string | undefined, drawnBg: string 
   if (t.ed) t.ed = { ...t.ed, ...(th.type.pageTitle.case === 'title' ? { u: undefined } : {}), ...(dark ? { dk: 1 as const } : {}) };
   // colour: what the drawn colour is, on what it sits
   const c = up(solid(t));
-  const p = paint(th, isDark(bg) ? 'textOnDark' : 'textOnLight', c);
+  // Dec 2 (Espresso Glass): type drawn for a dark panel that is now light glass: its light roles become their ink roles
+  const flipped = !!ctx.flip && isDark(drawnBg) && !isDark(bg) && bg !== ON_PHOTO;
+  const p = flipped ? flipText(th, c, t) : paint(th, isDark(bg) ? 'textOnDark' : 'textOnLight', c);
   if (p) t.f = [{ c: p }];
+  // Dec 2 (Espresso Glass: one action colour, one progress/link colour): the drawn accent type on light is signal only
+  // where it's a link; a heading drawn in the accent (the Three-Line Drop's "Side") is ink, a small capitals label muted
+  if (th.glass && p && up(p) === up(color(th, 'accentText')) && !ctx.link && !t.to && !/[→←]/.test(t.s || '')) {
+    const label = (t.z || 14) <= 13 && (t.s || '') === (t.s || '').toUpperCase() && /[A-Z]/.test(t.s || '');
+    if (label) t.f = [{ c: color(th, 'inkMuted') }]; else if ((t.z || 14) >= 17) t.f = [{ c: color(th, 'ink') }];
+  }
   if (th.photoTextLight && bg === ON_PHOTO && t.f?.[0]?.c && ![color(th, 'onInverse'), color(th, 'onInverseMuted'), '#FFFFFF'].includes(up(t.f[0].c))) t.f = [{ c: color(th, 'onInverseMuted') }];
   // on a filled accent or warning (a pill, a badge, a count): the brand's ink for that fill. Nov 17: an accent fill that sits
   // on light was painted in the look's accent for light (its deep accent), so the ink is the one for that fill
@@ -700,12 +739,16 @@ function themeText(th: Theme, t: FNode, bg: string | undefined, drawnBg: string 
     const onLightFill = up(bg) === up(color(th, 'accentOnLight', step)) && up(bg) !== up(color(th, 'accent', step));
     const ref = DRAWN.textOnAccent[up(c)];
     t.f = [{ c: onLightFill ? color(th, 'onAccentOnLight', ref ? Number(ref.split('.')[1] || 0) : 0) : paint(th, 'textOnAccent', c) || color(th, 'onAccent') }];
-  } else if (under === 'danger') t.f = [{ c: color(th, 'onDanger') }];
+  } else if (under === 'danger') {
+    t.f = [{ c: color(th, 'onDanger') }];
+    // Dec 2 (Espresso Glass, Tommy: allergens always clearly visible): Geist SemiBold 11, capitals, a little tracking
+    if (th.glass) { Object.assign(t, { ff: th.type.body.ff, fs: 'SemiBold', z: 11, ls: '8%', s: (t.s || '').toUpperCase() }); return; }
+  }
   // type
   const z = t.z || 14;
   // Nov 17: a look whose body or accent line is another face (J.Baldwin's Montserrat; Gilda Display for the script line).
   // The Baldwin's and Mise's are the drawn faces, so their text is left as drawn.
-  if (role === 'body') { if (spec.ff !== t.ff && t.ff === ARCHIVO) t.ff = spec.ff; return; }
+  if (role === 'body') { if (spec.ff !== t.ff && t.ff === ARCHIVO) t.ff = spec.ff; numeric(th, t); return; }
   if (role === 'accent') {
     if (spec.ff !== t.ff && th.accentLine === 'script') { t.ff = spec.ff; if (spec.fs) t.fs = spec.fs; if (spec.scale) t.z = scaled(z, spec.scale); if (spec.ls) t.ls = spec.ls; if (spec.lh) t.lh = spec.lh; }
     return;
@@ -723,8 +766,13 @@ function themeText(th: Theme, t: FNode, bg: string | undefined, drawnBg: string 
     // Nov 18: DM Serif Display is wider than Instrument Serif was, so a title whose longest word is known (the hero titles,
     // wine and bottle names) comes down from the role's size just enough for that word to fit its box (about 0.5 em a
     // letter in the italic; measured 0.47 on average, 0.54 at most). Never shortened, never cut.
-    const fit = t.lw && t.w ? Math.floor(t.w / (t.lw * 0.5)) : Infinity;
-    Object.assign(t, { ff: spec.ff, fs: spec.fs, z: Math.min(spec.z, Math.max(34, fit)), lh: spec.lh, ls: spec.ls }); delete t.lw;
+    // Dec 2 (Espresso Glass): the moment title (a dish, drink, wine, bottle or lesson page) is its own face; each face
+    // has its own letter width (`em`)
+    const sp = ctx.moment && th.moment ? th.moment : spec;
+    const z0 = sp.z ?? spec.z;
+    const fit = t.lw && t.w ? Math.floor(t.w / (t.lw * (sp.em ?? 0.5))) : Infinity;
+    Object.assign(t, { ff: sp.ff, fs: sp.fs, z: Math.min(z0, Math.max(34, fit)), lh: sp.lh, ls: sp.ls }); delete t.lw;
+    if (th.moment) t.mt = ctx.moment ? 1 : 2; // styles.css sizes each on phones (.ftext.mt-moment / .mt-title)
   }
   else if (role === 'cardTitle') {
     // a big title in a card: wrapping inside the card (never one long line that the card cuts off)
@@ -735,7 +783,37 @@ function themeText(th: Theme, t: FNode, bg: string | undefined, drawnBg: string 
     const h = role === 'sectionHeading' || (role === 'cardHeading' && z >= 26) ? th.type.sectionHeading : th.type.cardHeading;
     Object.assign(t, { ff: h.ff, fs: h.fs, z: h.z, lh: h.lh, ls: h.ls, tb: 1 }); delete t.lw;
   }
+  if (role !== 'pageTitle') numeric(th, t);
 }
+/** Dec 2 (Espresso Glass, Tommy likes it): a number on its own, money, a price, a count, a time, a score, "5 of 116", is in
+ *  the look's number face (Geist Mono), at a weight it has (500 for anything bolder), with even figures. */
+const NUMERIC = /^[\s$€£#@+\-−–~]*\d[\d.,:/%\s×x-]*(?:\s?(?:am|pm|%|oz|ml|min|mins|hr|hrs|days?|°f|°c))?$|^\d+(?:\.\d+)? of \d+\b/i;
+function numeric(th: Theme, t: FNode) {
+  if (!th.numbers || !t.s || t.s.length > 40 || !NUMERIC.test(t.s.trim())) return;
+  t.ff = th.numbers.ff; if (/Bold|ExtraBold|SemiBold/.test(t.fs || '')) t.fs = 'Medium';
+  t.ls = '0%';
+}
+/** Dec 2 (Espresso Glass): a button's label in the look's button face (Geist SemiBold), drawn size kept. Other looks: as
+ *  drawn (their button labels were never repainted). */
+function buttonFace(th: Theme, t: FNode) {
+  if (!th.glass || t.ff !== ARCHIVO) return;
+  t.ff = th.type.body.ff; t.fs = 'SemiBold';
+}
+/** A drawn type colour on a dark panel that is now light glass: the light role's ink twin (Dec 2, Espresso Glass). */
+const FLIP: Partial<Record<ColorRole, ColorRole>> = { onInverse: 'ink', onInverseMuted: 'inkMuted', onInverseLabel: 'inkMuted' };
+function flipText(th: Theme, hex: string, t: FNode): string | undefined {
+  const ref = DRAWN.textOnDark[hex];
+  if (!ref) return paint(th, 'textOnLight', hex);
+  const [role, step] = ref.split('.') as [ColorRole, string?];
+  if (role === 'onInverse' && step === '2') return color(th, 'ink'); // dark type a drawing left on a dark chip
+  // the accent on dark (copper): a small capitals label is a muted label (Figma Espresso/Label, Tone=Muted), anything
+  // bigger (the Three-Line Drop's "Main") is a heading, in ink
+  if (role === 'accentOnDark') return color(th, (t.z || 14) <= 13 && (t.s || '') === (t.s || '').toUpperCase() ? 'inkMuted' : 'ink');
+  return color(th, FLIP[role] || role);
+}
+/** Dec 2 (Espresso Glass): a dark panel that stays dark because a photo (or a video, a drawn glass of wine, a bottle) sits
+ *  behind or beside its words: the cinematic heroes and Home's Tonight's focus. */
+const photoPanel = (n: FNode) => /^Hero\b/.test(n.n || '') && (n.c || []).some((c) => /^(Hero photo|Video slot|IMG\/|Photo$|Liquid$|Bottle$)/.test(c.n || '') || !!c.f?.some((f) => f.img));
 
 /** Nov 21 (Mise A2): a control, not a surface: a button, or something button-sized (a chip, a filter, a step number).
  *  Cards, bands and heroes drawn in the same dark colour stay the panel. */
@@ -758,6 +836,57 @@ function markPrimary(page: { name?: string }, main: FNode) {
   if (hit) hit.pri = 1;
 }
 
+/** Dec 2 (Espresso Glass, Mise): one node's glass. Returns the context its children are walked in.
+ *   - a dark panel with a photo behind its words (photoPanel) stays dark: everything inside it is kept as painted
+ *   - any other dark panel (The Selling Line, Good to Know, the sidebar, a dark button) becomes light glass, and what it
+ *     holds is "flipped": its type turns to ink (themeText), raised boxes and chips inside it to light tints
+ *   - a light card, band or chip (card, page and wash fills, rounded) becomes glass; a card holds no second glass card
+ *   - every button is a capsule (Figma: Button Fig / Glass / Ghost, radius 999), a card's corners 24 (16 under 240 wide) */
+const LIGHT_FILLS = new Set<ColorRole>(['card', 'page', 'wash', 'placeholder']);
+function glassUp(th: Theme, G: NonNullable<Theme['glass']>, n: FNode, own: string | undefined, bg: string | undefined, light: boolean, ctx: Ctx, inPill: boolean): Ctx {
+  const role = roleOf('fill', own);
+  const btn = (n.n || '').startsWith('Button');
+  const glassFill = (o: number) => [{ c: '#FFFFFF', o }];
+  const keepImgs = (fills: FNode['f']) => (fills || []).filter((f) => f.img || f.g);
+  if (btn) n.r = 999;
+  // an allergen pill (Dec 2, Tommy: allergens always clearly visible, then "Do a glassy red"): deep red #8E2F24 at 88 %, its own
+  // red glass (styles.css .gl-allergen), white capitals, a capsule. Never white glass, never a tint
+  if (role === 'danger' && !btn) { n.r = 999; n.f = [{ c: color(th, 'danger'), o: 0.88 }, ...keepImgs(n.f)]; n.gl = 4; return ctx; }
+  if (ctx.keep || bg === ON_PHOTO || n.n === 'Shade') return ctx;
+  const dark = role === 'inverse' || role === 'inverseRaised' || role === 'inverseChip';
+  if (dark && !ctx.flip && photoPanel(n)) return { ...ctx, keep: true };
+  // (strokes are already painted here: a dark panel's own outline colours become the light line)
+  const darkEdge = (st?: string) => !!st && [color(th, 'inverseLine'), color(th, 'inverseLine', 1), color(th, 'outlineOnDark'), color(th, 'inverseRaised')].map(up).includes(up(st));
+  // (a small dark box that holds buttons, a lesson's Mark Complete / Next Section, is a panel, not a control)
+  const panel = !isControl(n) || all(n, (x) => x !== n && (x.n || '').startsWith('Button')).length > 0;
+  if (dark && (btn || ctx.flip || panel)) {
+    if (darkEdge(n.st)) n.st = color(th, 'line');
+    if (btn) { n.f = [...glassFill(G.fill), ...keepImgs(n.f)]; n.gl = 2; return { ...ctx, flip: true }; }
+    if (!ctx.flip && !ctx.inGlass) {
+      n.f = [...glassFill(G.fill), ...keepImgs(n.f)]; n.gl = 1;
+      if ((n.r || 0) > 0) n.r = (n.w || 0) >= 240 ? Math.max(n.r || 0, 24) : Math.max(n.r || 0, 16);
+      return { ...ctx, flip: true, inGlass: true };
+    }
+    n.f = [{ c: role === 'inverseChip' || isControl(n) ? G.chip : G.raised }, ...keepImgs(n.f)];
+    return { ...ctx, flip: true };
+  }
+  if (ctx.flip && role === 'inverseLine') { n.f = [{ c: color(th, 'line') }]; return ctx; }
+  // a layout box painted the page colour (no corners): see-through, so the page's light runs behind its cards
+  if (role === 'page' && !(n.r || 0) && light) n.f = keepImgs(n.f);
+  if (ctx.flip && darkEdge(n.st)) n.st = color(th, 'line');
+  if (role && LIGHT_FILLS.has(role) && light && !n.tbl && !n.f?.some((f) => f.img)) {
+    const pill = inPill || ((n.h || 0) <= 36 && (n.w || 0) < 260 && n.r !== undefined && n.r >= (n.h || 0) / 2 - 1);
+    if (pill) { n.f = glassFill(G.fill); n.gl = 3; return ctx; }
+    if (btn) { n.f = glassFill(G.fill); n.gl = 2; return ctx; }
+    if (!ctx.inGlass && (n.r || 0) >= 6 && (n.w || 0) >= 120 && (n.h || 0) >= 44) {
+      n.f = glassFill(G.fill); n.gl = 1;
+      n.r = (n.w || 0) >= 240 ? Math.max(n.r || 0, 24) : Math.max(n.r || 0, 16);
+      return { ...ctx, inGlass: true };
+    }
+  }
+  return ctx;
+}
+
 /** Walks a page and paints it in the brand: every drawn colour by its role, every text by its type role. */
 function walk(th: Theme, n: FNode, bg: string | undefined, drawnBg: string | undefined, inPill: boolean, ctx: Ctx = { title: null, card: null }): FNode | null {
   if (n.t === 'T' && n.ff === 'Pinyon Script' && th.accentLine === 'tape') {
@@ -770,13 +899,20 @@ function walk(th: Theme, n: FNode, bg: string | undefined, drawnBg: string | und
     n.ed = { ...n.ed, u: undefined, ...(dark ? { dk: 1 as const } : {}) };
     return n;
   }
+  // Dec 2 (Espresso Glass): a control's drawn states (a filter ticked / not ticked, a tab on / off) are painted too
+  if (th.glass && n.meta && (n.meta.on || n.meta.off)) {
+    const m = n.meta as { on?: FNode; off?: FNode };
+    if (m.on) m.on = walk(th, structuredClone(m.on), bg, drawnBg, inPill, ctx) || m.on;
+    if (m.off) m.off = walk(th, structuredClone(m.off), bg, drawnBg, inPill, ctx) || m.off;
+  }
   const own = solid(n);
   const light = !isDark(bg) && bg !== ON_PHOTO; // what this node sits on
   // Nov 21 (Mise A2): the screen's one main action (marked by `markPrimary`) is the solid primary button
   if (n.pri && th.primary) {
     const P = th.primary;
     n.f = [{ c: P.fill }]; delete n.st;
-    const inkAll = (x: FNode) => { if (x.t === 'T') x.f = [{ c: P.ink }]; (x.c || []).forEach(inkAll); };
+    if (th.glass) n.r = 999; // Dec 2 (Espresso Glass): every button is a capsule
+    const inkAll = (x: FNode) => { if (x.t === 'T') { x.f = [{ c: P.ink }]; buttonFace(th, x); } (x.c || []).forEach(inkAll); };
     (n.c || []).forEach(inkAll);
     return n;
   }
@@ -797,6 +933,7 @@ function walk(th: Theme, n: FNode, bg: string | undefined, drawnBg: string | und
   if (n.f && n.t !== 'T') n.f = n.f.map((f) => { const p = f.c ? paint(th, 'fill', f.c, light) : undefined; return p ? { ...f, c: p } : f; });
   if (control) n.f = n.f!.map((f) => (f.c === color(th, 'inverse') ? { ...f, c: th.control! } : f));
   if (n.st) n.st = paint(th, 'stroke', n.st, light) || n.st;
+  const gctx = th.glass && n.t !== 'T' ? glassUp(th, th.glass, n, own, bg, light, ctx, inPill) : ctx;
   const photoBg = n.t !== 'T' && !own && n.f?.some((f) => f.img) && (n.c || []).some((c) => c.n === 'Shade');
   const here = photoBg ? ON_PHOTO : n.t !== 'T' && own ? (n.f?.find((f) => f.c)?.c || bg) : bg;
   const drawnHere = photoBg ? ON_PHOTO : n.t !== 'T' && own ? own : drawnBg;
@@ -806,8 +943,9 @@ function walk(th: Theme, n: FNode, bg: string | undefined, drawnBg: string | und
     const onDark = isDark(bg);
     n.f = [{ c: color(th, onDark ? 'buttonOnDark' : 'button') }];
     const ink = color(th, onDark ? 'onButtonOnDark' : 'onButton');
-    const inkAll = (x: FNode) => { if (x.t === 'T') x.f = [{ c: ink }]; (x.c || []).forEach(inkAll); };
+    const inkAll = (x: FNode) => { if (x.t === 'T') { x.f = [{ c: ink }]; buttonFace(th, x); } (x.c || []).forEach(inkAll); };
     (n.c || []).forEach(inkAll);
+    if (th.glass) { n.r = 999; if (!onDark) { n.f = [{ c: '#FFFFFF', o: th.glass.fill }]; n.gl = 2; } } // Dec 2: a Glass button
     return n;
   }
   const pill = inPill || (n.t !== 'T' && (n.h || 0) <= 30 && (n.w || 0) < 260 && n.r !== undefined && n.r >= (n.h || 0) / 2 - 1);
@@ -816,7 +954,8 @@ function walk(th: Theme, n: FNode, bg: string | undefined, drawnBg: string | und
   if (n.ed && (isDark(here) || here === ON_PHOTO)) n.ed = { ...n.ed, dk: 1 };
   // a card: a rounded frame with its own fill or photo (not the hero, which holds the page title)
   const isCard = !pill && (n.r || 0) > 0 && (photoBg || !!own || n.f?.some((f) => f.img)) && !/^(Hero)\b/.test(n.n || '') && (n.w || 0) < 900;
-  const inner = isCard ? { ...ctx, card: (n.w || 0) - ((n.pd?.[1] || 0) + (n.pd?.[3] || 0)) } : ctx;
+  const lctx = th.glass && n.to && !gctx.link ? { ...gctx, link: true } : gctx;
+  const inner = isCard ? { ...lctx, card: (n.w || 0) - ((n.pd?.[1] || 0) + (n.pd?.[3] || 0)) } : lctx;
   if (n.c) n.c = n.c.map((c) => walk(th, c, here, drawnHere, pill, inner)).filter(Boolean) as FNode[];
   // A box holding a card title that's now in a wider face (the Sommelier levels' 172 px Copy): it spans the card, without
   // clipping, so the title wraps inside the card instead of being cut off (Nov 11, "Introdu", "Certifie")
@@ -1010,19 +1149,27 @@ function subjectPhoto(page: { name?: string }, main: FNode) {
   for (const p of photos) p.alt = name;
 }
 
+/** Dec 2 (Espresso Glass): the pages whose title is a moment, the name of one thing: a dish, a house cocktail, a classic,
+ *  a wine on the list, a bottle, a lesson (spec: "The name at the top of a dish, drink, wine or lesson page"). */
+const MOMENT_PAGES = /^(Recipe|Classic|Signature|Wine List|Bottle|Shelf) · /;
+const isLesson = (main: FNode) => !!main.c?.some((c) => c.n === 'Player' && c.c?.some((x) => x.n === 'Lesson'));
+
 /** True when the page draws its own h1 (else PageView adds a hidden one, so every page has exactly one). */
 export const hasPageTitle = (main: FNode) => !!find(main, (x) => x.t === 'T' && x.hd === 1);
 
 /** A page in the brand: the shared layouts first (in drawn colours), then the brand's paint and type. */
 export function themePage<P extends { main: FNode; bg?: string; name?: string }>(page: P, th: Theme = theme()): P {
   const main = structuredClone(page.main);
+  const moment = MOMENT_PAGES.test(page.name || '') || isLesson(main);
   cinematic(th, page, main);
   if (th.primary) markPrimary(page, main);
-  const out = walk(th, main, drawn('page'), drawn('page'), false, { title: pageTitle(main), card: null, outline: true }) || main;
+  const out = walk(th, main, drawn('page'), drawn('page'), false, { title: pageTitle(main), card: null, outline: true, moment }) || main;
   outlinePage(out);
   subjectPhoto(page, out);
   if (th.quietVideoCaptions) videoCaptions(th, out);
-  return { ...page, bg: paint(th, 'fill', page.bg) || page.bg || color(th, 'page'), main: out };
+  const bg = paint(th, 'fill', page.bg) || page.bg || color(th, 'page');
+  // Dec 2 (Espresso Glass): the page shows the look's light behind it (styles.css body), so its glass has something to show
+  return { ...page, bg: th.glass && up(bg) === up(color(th, 'page')) ? 'transparent' : bg, main: out };
 }
 
 /** The look's logo in the drawn slot. Nov 17: a look can size the slot to its logo (Testa Barra's wordmark is wider and
