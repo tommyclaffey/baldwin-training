@@ -24,6 +24,7 @@ import { AckPage } from './path/AckPage';
 import { theme, onLookChange } from './lib/theme';
 import { focusablesIn } from './lib/modal';
 import { LookLogo } from './components/LookLogo';
+import { TabBar } from './components/TabBar';
 
 // Mise skin (Nov 10): a Mise-brand company sees the app in Mise (Nov 11: the brand comes with the session, see lib/theme.ts);
 // The Baldwin's look is the default.
@@ -160,6 +161,8 @@ function Book() {
         {user.demo && <DemoTour />}
         <AddedToast />
       </div>
+      {/* Dec 2 (Espresso Glass): Mise's floating tab bar on phones (styles.css shows it under 700 px) */}
+      <TabBar />
     </NavContext.Provider>
     </EditModeProvider>
     </EditInPlaceProvider>
