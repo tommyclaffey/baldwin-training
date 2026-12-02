@@ -1,6 +1,9 @@
 // The Mise rebrand (Nov 18, Tommy: "Sold. This is our branding."; handoff "(C) Mise — Rebrand Handoff for the App"): the
 // Mise look serves the new logo files (Figma YEaa2NZIPbFqldCyUxrIEi exports, Tommy's garlic + fig unchanged inside them)
 // and DM Serif Display; the Custom Brand looks (The Baldwin, Testa Barra, J.Baldwin's) use none of it.
+// Dec 2 (Espresso Glass, test/espresso-glass.test.mjs): the logo files stay; the bars are light glass now, so the nav and
+// bars carry the light-background exports and the big-moment lockup is its light version; the type moved to Geist /
+// Geist Mono / Instrument Serif Italic (moment titles). The assertions below were updated to match.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -28,11 +31,12 @@ const files = (t) => [t.logo?.src, t.mark.src, t.hero?.src, t.drawnLogo?.src].fi
 
 test('the Mise look serves the new logo files: mise in the nav, Mise Academy for big moments, Tommy’s fig inside each', async () => {
   const m = T.THEMES.mise;
-  assert.equal(m.logo.src, '/img/mise-brand/mise-dark.svg'); assert.equal(m.mark.src, '/img/mise-brand/mise-dark.svg');
-  assert.equal(m.hero.src, '/img/mise-brand/mise-academy-dark.svg', 'big moments: the Mise Academy lockup');
+  // Dec 2 (Espresso Glass): light glass bars, so the light-background exports (black fig)
+  assert.equal(m.logo.src, '/img/mise-brand/mise-light.svg'); assert.equal(m.mark.src, '/img/mise-brand/mise-light.svg');
+  assert.equal(m.hero.src, '/img/mise-brand/mise-academy-light.svg', 'big moments: the Mise Academy lockup');
   assert.equal(m.logo.alt, 'Mise'); assert.equal(m.hero.alt, 'Mise Academy');
   assert.ok(m.logo.h >= 24 && m.mark.barH >= 24, 'mise is never under 24 px tall (brand guide 03 Logo)');
-  for (const [src, fig] of [[m.logo.src, FIG_CREAM], [m.hero.src, FIG_CREAM], [T.MISE_ON_LIGHT, FIG_BLACK]]) {
+  for (const [src, fig] of [[m.logo.src, FIG_BLACK], [m.hero.src, FIG_BLACK], [T.MISE_ON_DARK, FIG_CREAM], [m.signIn.logo.src, FIG_CREAM]]) {
     const res = await fetch(BASE + src);
     assert.equal(res.status, 200, src);
     assert.match(res.headers.get('content-type') || '', /image\/svg\+xml/, src);
@@ -63,15 +67,16 @@ test('the sign-in photo side is H8 “Ready for service.” on every look; Mise 
   assert.doesNotMatch(yl, />know the menu</);
 });
 
-test('the Mise look’s type: DM Serif Display, italic for page titles and heroes, upright for card titles; Instrument Serif is gone', async () => {
-  const ty = T.THEMES.mise.type;
-  assert.deepEqual([ty.pageTitle.ff, ty.pageTitle.fs, ty.pageTitle.z], ['DM Serif Display', 'Italic', 64]);
-  assert.deepEqual([ty.cardTitle.ff, ty.cardTitle.fs], ['DM Serif Display', 'Regular']);
-  assert.ok(T.FONTS['DM Serif Display']); assert.equal(T.FONTS['Instrument Serif'], undefined);
+test('the Mise look’s type (Dec 2, Espresso Glass): Geist titles and headings, Instrument Serif Italic only for the moment title', async () => {
+  const M = T.THEMES.mise; const ty = M.type;
+  assert.deepEqual([ty.pageTitle.ff, ty.pageTitle.fs, ty.pageTitle.z], ['Geist', 'Medium', 60]);
+  assert.deepEqual([ty.cardTitle.ff, ty.cardTitle.fs], ['Geist', 'SemiBold']);
+  assert.deepEqual([M.moment.ff, M.moment.fs, M.moment.z], ['Instrument Serif', 'Italic', 72]);
+  for (const [role, spec] of Object.entries(ty)) assert.ok(!/DM Serif|DM Mono|Archivo/.test(spec.ff), `Mise ${role}: ${spec.ff}`);
   const html = await (await fetch(BASE + '/')).text();
-  assert.match(html, /family=DM\+Serif\+Display:ital@0;1/); assert.doesNotMatch(html, /Instrument/);
-  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
-  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /Instrument Serif/);
+  assert.match(html, /family=Geist:wght@400;500;600;700&family=Geist\+Mono:wght@400;500&family=Instrument\+Serif:ital@0;1/);
+  // DM Serif Display still loads: shared screens (Your Look, HQ) and the other looks' tools still name it
+  assert.match(html, /family=DM\+Serif\+Display:ital@0;1/);
 });
 
 test('Custom Brand looks use none of it: no new logo file, no big-moment lockup, no DM Serif Display', () => {
@@ -109,7 +114,7 @@ const all = (n, f, out = []) => { if (f(n)) out.push(n); (n.c || []).forEach((c)
 test('title moments: Mise’s lesson opener gets one taped note (lowercase, −1.5°, torn tape), The Baldwin’s lesson stays as drawn', () => {
   const copy = (b) => T.themePage(page(lesson(), 'Lesson'), T.THEMES[b]).main.c[0].c[0];
   const m = copy('mise').c;
-  assert.deepEqual(m.map((c) => c.n === 'Taped note' ? 'tape' : c.ff), ['DM Mono', 'tape', 'DM Serif Display', 'Archivo'], 'label, one tape note, the italic title, one Archivo line');
+  assert.deepEqual(m.map((c) => c.n === 'Taped note' ? 'tape' : c.ff), ['Geist Mono', 'tape', 'Instrument Serif', 'Geist'], 'label, one tape note, the moment title, one Geist line (Dec 2)');
   const note = m[1];
   assert.equal(note.c[0].s, 'watch, then read'); assert.equal(note.rot, -1.5); assert.equal(note.f[0].img, '/img/mise-tape.svg');
   assert.equal(m[2].fs, 'Italic'); assert.equal(m[2].s, 'What Whiskey Is');
@@ -122,13 +127,13 @@ test('title moments: Mise’s lesson opener gets one taped note (lowercase, −1
   assert.equal(notes.length, 1); assert.equal(notes[0].c[0].s, 'the signature dish');
 });
 
-test('long dish names still fit: a Mise hero title comes down just enough for its longest word, never below 34', () => {
+test('long dish names still fit: a Mise moment title comes down just enough for its longest word, never below 34', () => {
   const title = (name) => all(T.themePage(page(dish(name), 'Recipe · ' + name), T.THEMES.mise).main, (x) => x.hd === 1)[0];
-  assert.equal(title('Seared Scallops').z, 64, 'a short word keeps the full 64');
+  assert.equal(title('Seared Scallops').z, 72, 'a short word keeps the full 72 (Dec 2: Instrument Serif Italic)');
   const long = title('Prosciutto-Wrapped Pork Tenderloin');
   const lw = 'Prosciutto-Wrapped'.length;
-  assert.ok(long.z < 64 && long.z >= 34, String(long.z));
-  assert.ok(lw * 0.5 * long.z <= long.w, `the longest word fits its ${long.w} px box at ${long.z} px`);
+  assert.ok(long.z < 72 && long.z >= 34, String(long.z));
+  assert.ok(lw * 0.4 * long.z <= long.w, `the longest word fits its ${long.w} px box at ${long.z} px`);
   assert.equal(long.s, 'Prosciutto-Wrapped Pork Tenderloin', 'never shortened');
 });
 
@@ -138,10 +143,9 @@ test('contrast on the rebranded pieces (body 4.5:1, large 3:1)', () => {
   const m = T.THEMES.mise; const c = (r) => T.color(m, r);
   for (const [what, fg, bg, need] of [
     ['tape note ink on tape', c('onTape'), c('tape'), 4.5],
-    ['handwriting (cream) on Char', '#FDFBEF', c('inverse'), 4.5],
-    ['"cold." (white) on Char', '#FFFFFF', c('inverse'), 3],
-    ['hero title on Char', c('onInverse'), c('inverse'), 3],
+    ['handwriting (cream) on the espresso hero', '#FDFBEF', c('inverse'), 4.5],
+    ['hero title on the espresso hero', c('onInverse'), c('inverse'), 3],
     ['sign-in title on the card', c('ink'), c('card'), 3],
-    ['page title on Bone', c('ink'), c('page'), 3],
+    ['page title on the daylight page', c('ink'), c('page'), 3],
   ]) assert.ok(ratio(fg, bg) >= need, `${what} ${fg} on ${bg} = ${ratio(fg, bg).toFixed(2)}`);
 });

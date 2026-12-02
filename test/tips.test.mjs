@@ -445,7 +445,7 @@ test('browser: the demo’s Tips, Log a Shift, Owed to You, Mark Settled and Owe
       assert.equal(c.title, 'Tips'); assert.match(c.text, /Only you can see this/); assert.match(c.text, /A personal record, not payroll\./);
       assert.match(c.text, /\$\d/); assert.doesNotMatch(c.text, /tax/i);
       // money is Archivo with tabular figures
-      assert.equal(await b.ev(`(()=>{const m=document.querySelector('.tip-money');const s=getComputedStyle(m);return s.fontVariantNumeric.includes('tabular-nums')&&/Archivo/.test(s.fontFamily)})()`), true);
+      assert.equal(await b.ev(`(()=>{const m=document.querySelector('.tip-money');const s=getComputedStyle(m);return s.fontVariantNumeric.includes('tabular-nums')&&/Geist Mono/.test(s.fontFamily)})()`), true); // Dec 2 (Espresso Glass): money in the Mise demo is Geist Mono
       assert.match(c.text, /Tips you take home outside your paycheck\./); assert.doesNotMatch(c.text, /pay ?period|payday|pay stub|every two weeks/i);
       await b.ev(click('Month')); await b.until(`/this month/i.test(document.querySelector('.tip').innerText)`);
       c = await look('2 tips · month', w);

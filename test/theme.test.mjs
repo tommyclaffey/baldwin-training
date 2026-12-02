@@ -30,9 +30,10 @@ test('a drawn page comes out unchanged in The Baldwin, repainted in Mise', () =>
   assert.deepEqual(paintOf(b), main);
   assert.equal(b.c[0].c[0].hd, 2, 'the section heading is an h2');
   const m = T.themePage(page(main), T.THEMES.mise).main.c[0];
-  assert.equal(m.f[0].c, '#FBF8F2'); assert.equal(m.st, '#D9CFBF');
-  assert.equal(m.c[0].s, 'Section'); assert.equal(m.c[0].fs, 'SemiBold');
-  assert.equal(m.c[2].ff, 'DM Mono');
+  // Dec 2 (Espresso Glass): the card is glass (white at 62 %, 24 corners), its line ink 8 %, Geist SemiBold, Geist Mono labels
+  assert.equal(m.f[0].c, '#FFFFFF'); assert.equal(m.f[0].o, 0.62); assert.equal(m.gl, 1); assert.equal(m.r, 24); assert.equal(m.st, '#E2DFDB');
+  assert.equal(m.c[0].s, 'Section'); assert.equal(m.c[0].fs, 'SemiBold'); assert.equal(m.c[0].ff, 'Geist');
+  assert.equal(m.c[2].ff, 'Geist Mono');
 });
 
 const cocktail = () => ({ t: 'F', n: 'Main', w: 1176, h: 900, lm: 'V', c: [
@@ -57,7 +58,8 @@ test('the cinematic hero is the same layout in every brand; only the paint and a
   const bal = T.themePage(page(cocktail(), 'Classic · Old Fashioned'), T.THEMES.baldwin).main.c[0].c[0].c;
   assert.equal(bal[1].ff, 'Pinyon Script'); assert.equal(bal[2].ff, 'Archivo'); assert.equal(bal[2].s, 'OLD FASHIONED');
   const mise = T.themePage(page(cocktail(), 'Classic · Old Fashioned'), T.THEMES.mise).main.c[0].c[0].c;
-  assert.equal(mise[1].n, 'Taped note'); assert.equal(mise[2].ff, 'DM Serif Display'); assert.equal(mise[2].fs, 'Italic'); assert.equal(mise[2].s, 'Old Fashioned');
+  // Dec 2 (Espresso Glass): the classic's name is the moment title, Instrument Serif Italic
+  assert.equal(mise[1].n, 'Taped note'); assert.equal(mise[2].ff, 'Instrument Serif'); assert.equal(mise[2].fs, 'Italic'); assert.equal(mise[2].s, 'Old Fashioned');
 });
 
 test('titleCase keeps short names in capitals: "ID", "USA", "ABV" (Nov 14: "Check ID" read "Check Id")', () => {

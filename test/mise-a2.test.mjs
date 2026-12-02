@@ -2,6 +2,10 @@
 // "A2 · for code" card 940:1522): a warm charcoal panel, one solid fig button per screen, a soft fig tint with a fig bar
 // on the active nav item, tape blue for "new" and progress. Only the Mise look changes; the Custom Brand looks (The
 // Baldwin, Testa Barra, J.Baldwin's) have none of it (their screens were compared pixel for pixel before and after).
+// Dec 2 (Espresso Glass): the same mechanisms (one primary per screen, the active nav tint, progress, controls, "new" tags)
+// now carry the Espresso Glass values: fig #B0372F with a white label, a 14 % fig pill and no bar, signal #2F6DB0 for
+// progress and "new", and the dark panel is the espresso photo moment; dark panels without a photo become light glass.
+// The values below were updated to the Dec 2 spec; the Custom Brand checks are unchanged.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,20 +15,21 @@ const M = T.THEMES.mise;
 const CUSTOM = ['baldwin', 'testabarra', 'jbaldwins'];
 const c = (role, i = 0) => T.color(M, role, i).toUpperCase();
 
-test('the Mise roles are the A2 card’s values', () => {
-  assert.equal(c('page'), '#EDE6DA'); assert.equal(c('card'), '#FBF8F2'); // Bone and Paper, unchanged
-  assert.equal(c('inverse'), '#2E2622', 'the panel');
-  assert.equal(c('inverseRaised'), '#3A302B'); assert.equal(c('inverseChip'), '#3D332E'); assert.equal(c('inverseLine'), '#4A3F39');
-  assert.equal(c('onInverse'), '#EDE6DA'); assert.equal(c('onInverseMuted'), '#D9D4CB'); assert.equal(c('onInverseLabel'), '#A8A097');
-  assert.equal(c('button'), '#121110', 'other filled buttons: Ink'); assert.equal(c('onButton'), '#EDE6DA');
-  assert.equal(c('buttonOnDark'), '#EDE6DA'); assert.equal(c('onButtonOnDark'), '#121110');
-  assert.equal(c('tape'), '#7BA5CB'); assert.equal(c('onTape'), '#121110'); assert.equal(c('new'), '#7BA5CB'); assert.equal(c('onNew'), '#121110');
-  assert.equal(c('focus'), '#8E2A26'); assert.equal(c('focusBand'), '#EDE6DA');
-  assert.deepEqual(M.primary, { fill: '#8E2A26', ink: '#EDE6DA', pressed: '#6E1F1C' });
-  assert.deepEqual(M.navActive, { tint: '#8E2A26', tintO: 0.34, bar: '#8E2A26' });
-  assert.deepEqual(M.progress, { onLight: '#3F6E99', onDark: '#7BA5CB' });
-  assert.equal(M.control, '#121110');
-  assert.deepEqual(M.demoPill, { tint: '#8E2A26', tintO: 0.42, ink: '#F6D3CE', muted: '#A8A097' });
+test('the Mise roles are the Espresso Glass values (Dec 2; were the A2 card’s)', () => {
+  assert.equal(c('page'), '#F4F1ED'); assert.equal(c('card'), '#FFFFFF'); // daylight, raised white
+  assert.equal(c('ink'), '#151211'); assert.equal(c('inkMuted'), '#6B625A');
+  assert.equal(c('inverse'), '#121011', 'the espresso photo moment');
+  assert.equal(c('inverseRaised'), '#1E1A18');
+  assert.equal(c('onInverse'), '#F5F1EC'); assert.equal(c('onInverseMuted'), '#C9C0B7');
+  assert.equal(c('button'), '#FFFFFF', 'other filled buttons: Glass'); assert.equal(c('onButton'), '#151211');
+  assert.equal(c('tape'), '#7BA5CB'); assert.equal(c('onTape'), '#151211'); assert.equal(c('new'), '#2F6DB0'); assert.equal(c('onNew'), '#FFFFFF');
+  assert.equal(c('focus'), '#2F6DB0'); assert.equal(c('focusBand'), '#FFFFFF');
+  assert.equal(c('danger'), '#8E2F24', 'allergens: deep red, apart from the fig');
+  assert.deepEqual(M.primary, { fill: '#B0372F', ink: '#FFFFFF', pressed: '#972F28' });
+  assert.deepEqual(M.navActive, { tint: '#B0372F', tintO: 0.14, bar: 'transparent' });
+  assert.deepEqual(M.progress, { onLight: '#2F6DB0', onDark: '#8FB8E3' });
+  assert.equal(M.control, '#151211');
+  assert.deepEqual(M.demoPill, { tint: '#B0372F', tintO: 0.14, ink: '#8E2C26', muted: '#6B625A' });
 });
 
 // WCAG 2 contrast
@@ -32,26 +37,23 @@ const lum = (hex) => { const n = parseInt(hex.slice(1, 7), 16); const ch = (v) =
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const over = (fg, bg, o) => '#' + [1, 3, 5].map((i) => Math.round(o * parseInt(fg.slice(i, i + 2), 16) + (1 - o) * parseInt(bg.slice(i, i + 2), 16)).toString(16).padStart(2, '0')).join('').toUpperCase();
 
-test('every changed pair passes: body 4.5:1, large text and UI 3:1 (two decorative pairs flagged)', () => {
-  const P = '#2E2622';
-  const tint = over(M.navActive.tint, P, M.navActive.tintO);
-  assert.equal(tint, '#4F2723', 'the active tint over the panel = #4F2723 solid (A2 card)');
+test('every changed pair passes on glass over the daylight page: body 4.5:1, large text and UI 3:1 (Dec 2)', () => {
+  const G = over('#FFFFFF', '#F4F1ED', 0.62); // the glass over the page
+  const tint = over(M.navActive.tint, G, M.navActive.tintO);
   const body = [
-    ['#EDE6DA', P, 'titles on the panel'], ['#D9D4CB', P, 'nav labels'], ['#A8A097', P, 'muted labels on the panel'],
-    ['#A8A097', '#3A302B', 'muted on raised'], ['#D9D4CB', '#3A302B', 'nav text on raised'], ['#EDE6DA', '#3D332E', 'counts on their chip'],
-    ['#EDE6DA', tint, 'the active item’s label'], [M.primary.ink, M.primary.fill, 'the primary button label'], [M.primary.ink, M.primary.pressed, 'pressed'],
-    ['#121110', '#7BA5CB', 'tape and new tags'], ['#EDE6DA', '#121110', 'Ink buttons'], ['#121110', '#EDE6DA', 'Bone buttons on the panel'],
-    [M.demoPill.ink, over(M.demoPill.tint, P, M.demoPill.tintO), 'the DEMO tag'], [M.demoPill.muted, P, 'the demo product name'],
+    ['#151211', G, 'ink on glass'], ['#6B625A', G, 'muted on glass'], ['#6B625A', '#F4F1ED', 'muted on the page'], ['#3D3733', G, 'nav labels'],
+    ['#151211', tint, 'the active item’s label on its fig pill'], [M.primary.ink, M.primary.fill, 'the primary button label'], [M.primary.ink, M.primary.pressed, 'pressed'],
+    ['#FFFFFF', '#2F6DB0', 'new tags and the unread count'], ['#2F6DB0', G, 'links on glass'], ['#FFFFFF', over('#8E2F24', G, 0.88), 'allergens'],
+    [M.demoPill.ink, over(M.demoPill.tint, G, M.demoPill.tintO), 'the DEMO tag'], [M.demoPill.muted, G, 'the demo product name'],
+    ['#F5F1EC', '#121011', 'titles on the espresso photo moment'], ['#C9C0B7', '#121011', 'muted on the photo moment'],
   ];
   for (const [fg, bg, what] of body) assert.ok(ratio(fg, bg) >= 4.5, `${what}: ${fg} on ${bg} = ${ratio(fg, bg).toFixed(2)}`);
   const ui = [
-    ['#3F6E99', '#FBF8F2', 'progress on Paper'], ['#3F6E99', '#D9CFBF', 'progress against its track'], ['#7BA5CB', P, 'progress on the panel'],
-    ['#7BA5CB', '#3A302B', 'progress on a raised card'], [M.primary.fill, '#EDE6DA', 'the fig button on Bone'], [M.primary.fill, '#FBF8F2', 'the fig button on Paper'],
-    ['#8E2A26', '#EDE6DA', 'the focus ring on Bone'], ['#EDE6DA', P, 'the focus band on the panel'], ['#7F776F', P, 'outlines on the panel'],
+    ['#2F6DB0', '#FFFFFF', 'progress on white'], ['#2F6DB0', over('#151211', '#FFFFFF', 0.08), 'progress against its track'], ['#8FB8E3', '#121011', 'progress on the photo moment'],
+    [M.primary.fill, '#F4F1ED', 'the fig button on the page'], [M.primary.fill, G, 'the fig button on glass'],
+    ['#2F6DB0', '#F4F1ED', 'the focus ring on the page'], ['#2F6DB0', G, 'the focus ring on glass'], ['#8A8179', '#F4F1ED', 'outlines on the page'],
   ];
   for (const [fg, bg, what] of ui) assert.ok(ratio(fg, bg) >= 3, `${what}: ${fg} on ${bg} = ${ratio(fg, bg).toFixed(2)}`);
-  // Flagged on the A2 card, decorative only (the Bone label carries the active state): the tint and the bar on the panel
-  assert.ok(ratio(tint, P) < 1.3 && ratio(M.navActive.bar, P) < 2, 'the flagged pairs are what the card says (1.2:1, 1.8:1)');
 });
 
 test('the Custom Brand looks have none of it', () => {
@@ -63,7 +65,7 @@ test('the Custom Brand looks have none of it', () => {
     for (const k of ['--c-primary', '--nav-active-tint', '--c-progress', '--c-control', '--c-unread']) assert.equal(vars[k], undefined, `${b} ${k}`);
   }
   const vars = T.themeVars(M);
-  assert.equal(vars['--c-primary'], '#8E2A26'); assert.equal(vars['--c-inverse'], '#2E2622'); assert.equal(vars['--nav-active-tint'], 'rgb(142 42 38 / 0.34)');
+  assert.equal(vars['--c-primary'], '#B0372F'); assert.equal(vars['--c-inverse'], '#121011'); assert.equal(vars['--nav-active-tint'], 'rgb(176 55 47 / 0.14)');
 });
 
 const load = (f) => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
@@ -77,7 +79,7 @@ const lessonPage = () => ({ id: 'x', name: 'Lesson · Gin styles', bg: '#F2EEE7'
   ] },
 ] } });
 
-test('one main action per drawn page in Mise (Home, a dish, a cocktail, a lesson), painted fig with a Bone label', () => {
+test('one main action per drawn page in Mise (Home, a dish, a cocktail, a lesson), painted fig with a white label (Dec 2)', () => {
   const cases = [
     [load('public/content/pages/4-2.json'), 'Button · Continue'], // Home: Your Training's Start Next Quiz
     [load('content/templates/9-2.json'), 'Button · Sign Off'], // a dish: Sign Off This Dish
@@ -89,21 +91,22 @@ test('one main action per drawn page in Mise (Home, a dish, a cocktail, a lesson
     const pri = all(out, (n) => n.pri === 1);
     assert.equal(pri.length, 1, `${page.name}: one primary`);
     assert.equal(pri[0].n, name, page.name);
-    assert.equal(pri[0].f[0].c, '#8E2A26', page.name);
-    for (const t of all(pri[0], (n) => n.t === 'T')) assert.equal(t.f[0].c, '#EDE6DA', `${page.name}: label`);
+    assert.equal(pri[0].f[0].c, '#B0372F', page.name); assert.equal(pri[0].r, 999, `${page.name}: a capsule`);
+    for (const t of all(pri[0], (n) => n.t === 'T')) assert.equal(t.f[0].c, '#FFFFFF', `${page.name}: label`);
     for (const b of CUSTOM) assert.equal(all(T.themePage(page, T.THEMES[b]).main, (n) => n.pri === 1).length, 0, `${b} ${page.name}`);
   }
 });
 
-test('a dark control on light is Ink; a dark card or band is the panel', () => {
+test('Dec 2: a dark button is a Glass button; a dark band without a photo is light glass with ink type (was: Ink / the panel)', () => {
   const main = { t: 'F', n: 'Main', w: 1176, h: 800, lm: 'V', c: [
     { t: 'F', n: 'Button · Pre-Shift Quiz', w: 150, h: 40, r: 12, f: [{ c: '#1E1C1A' }], c: [{ t: 'T', n: 'Quick Quiz', s: 'Quick Quiz', ff: 'Archivo', z: 14, w: 80, h: 18, f: [{ c: '#F2EEE7' }] }] },
     { t: 'F', n: 'Band', w: 1080, h: 300, r: 22, f: [{ c: '#1E1C1A' }], c: [{ t: 'T', n: 'Copy', s: 'Copy', ff: 'Archivo', z: 16, w: 80, h: 18, f: [{ c: '#F2EEE7' }] }] },
   ] };
   const out = T.themePage({ id: 'x', name: 'Some page', bg: '#F2EEE7', main }, M).main;
-  assert.equal(out.c[0].f[0].c, '#121110', 'the button: Ink');
-  assert.equal(out.c[1].f[0].c, '#2E2622', 'the band: the panel');
-  assert.equal(out.c[1].c[0].f[0].c, '#EDE6DA', 'its type: Bone');
+  assert.deepEqual([out.c[0].f[0].c, out.c[0].f[0].o, out.c[0].gl, out.c[0].r], ['#FFFFFF', 0.62, 2, 999], 'the button: Glass, a capsule');
+  assert.equal(out.c[0].c[0].f[0].c, '#151211', 'its label: ink');
+  assert.deepEqual([out.c[1].f[0].c, out.c[1].f[0].o, out.c[1].gl], ['#FFFFFF', 0.62, 1], 'the band: glass');
+  assert.equal(out.c[1].c[0].f[0].c, '#151211', 'its type: ink');
   for (const b of CUSTOM) { const o = T.themePage({ id: 'x', name: 'Some page', bg: '#F2EEE7', main }, T.THEMES[b]).main; assert.equal(o.c[0].f[0].c, o.c[1].f[0].c, `${b}: both the look’s panel, as drawn`); }
 });
 
@@ -111,10 +114,10 @@ test('progress is tape blue and "new" tags are filled tape in Mise; the Custom B
   const home = load('public/content/pages/4-2.json');
   const out = T.themePage(home, M).main;
   const bar = all(out, (n) => n.n === 'Progress')[0];
-  assert.equal(bar.c[0].f[0].c, '#3F6E99', 'Home’s Your Training bar, on a light card');
+  assert.equal(bar.c[0].f[0].c, '#2F6DB0', 'Home’s Your Training bar, on a light card (signal)');
   const tags = all(out, (n) => n.n === 'Tag' && (n.c || []).some((x) => /^NEW\b/.test(x.s || '')));
   assert.ok(tags.length >= 1);
-  for (const t of tags) { assert.equal(t.f[0].c, '#7BA5CB'); assert.equal(t.st, undefined); assert.equal(t.c.find((x) => x.t === 'T').f[0].c, '#121110'); }
+  for (const t of tags) { assert.equal(t.f[0].c, '#2F6DB0'); assert.equal(t.st, undefined); assert.equal(t.c.find((x) => x.t === 'T').f[0].c, '#FFFFFF'); }
   for (const b of CUSTOM) {
     const o = T.themePage(home, T.THEMES[b]).main;
     assert.equal(all(o, (n) => n.n === 'Progress')[0].c[0].f[0].c.toUpperCase(), T.color(T.THEMES[b], 'accentOnLight').toUpperCase(), b);
