@@ -67,15 +67,16 @@ test('the sign-in photo side is H8 “Ready for service.” on every look; Mise 
   assert.doesNotMatch(yl, />know the menu</);
 });
 
-test('the Mise look’s type (Dec 2, Espresso Glass): Geist titles and headings, Instrument Serif Italic only for the moment title', async () => {
+test('the Mise look’s type (Dec 2, Espresso Glass): one serif, Instrument Serif Italic, for page and moment titles; Geist for the rest', async () => {
   const M = T.THEMES.mise; const ty = M.type;
-  assert.deepEqual([ty.pageTitle.ff, ty.pageTitle.fs, ty.pageTitle.z], ['Geist', 'Medium', 60]);
+  assert.deepEqual([ty.pageTitle.ff, ty.pageTitle.fs, ty.pageTitle.z], ['Instrument Serif', 'Italic', 72]);
   assert.deepEqual([ty.cardTitle.ff, ty.cardTitle.fs], ['Geist', 'SemiBold']);
   assert.deepEqual([M.moment.ff, M.moment.fs, M.moment.z], ['Instrument Serif', 'Italic', 72]);
   for (const [role, spec] of Object.entries(ty)) assert.ok(!/DM Serif|DM Mono|Archivo/.test(spec.ff), `Mise ${role}: ${spec.ff}`);
   const html = await (await fetch(BASE + '/')).text();
   assert.match(html, /family=Geist:wght@400;500;600;700&family=Geist\+Mono:wght@400;500&family=Instrument\+Serif:ital@0;1/);
-  // DM Serif Display still loads: shared screens (Your Look, HQ) and the other looks' tools still name it
+  // the shared stylesheet still declares DM Serif Display for the other looks' tools (Your Look in a Custom Brand admin);
+  // nothing in the Mise look uses it, so its file is never fetched there (test/espresso-glass.test.mjs, in the browser)
   assert.match(html, /family=DM\+Serif\+Display:ital@0;1/);
 });
 

@@ -17,7 +17,7 @@ const txt = (s, o = {}) => ({ t: 'T', n: s, s, ff: 'Archivo', fs: 'Regular', z: 
 const page = (name, c) => ({ id: 'x', name, bg: '#F2EEE7', main: { t: 'F', n: 'Main', w: 1176, h: 900, lm: 'V', c } });
 
 test('the Mise look has the Espresso Glass type and glass; no other look does', () => {
-  assert.deepEqual([M.type.pageTitle.ff, M.type.pageTitle.fs, M.type.pageTitle.z, M.type.pageTitle.ls], ['Geist', 'Medium', 60, '-3%']);
+  assert.deepEqual([M.type.pageTitle.ff, M.type.pageTitle.fs, M.type.pageTitle.z, M.type.pageTitle.ls], ['Instrument Serif', 'Italic', 72, '-1%'], 'page titles: the one serif (Tommy, Dec 2)');
   assert.deepEqual([M.type.cardTitle.z, M.type.sectionHeading.z, M.type.cardHeading.z], [30, 24, 19]);
   assert.deepEqual([M.type.label.ff, M.type.label.fs, M.type.label.ls], ['Geist Mono', 'Medium', '12%']);
   assert.equal(M.type.body.ff, 'Geist'); assert.equal(M.type.accent.ff, 'Reenie Beanie');
@@ -30,14 +30,22 @@ test('the Mise look has the Espresso Glass type and glass; no other look does', 
   for (const id of CUSTOM) for (const k of ['--font-moment', '--font-numbers', '--glass-fill', '--glass-photo']) assert.equal(T.themeVars(T.THEMES[id])[k], undefined, `${id} ${k}`);
 });
 
-test('the moment title: Instrument Serif Italic on a dish, house cocktail, classic, wine, bottle and lesson page; Geist Medium elsewhere', () => {
+test('one serif: Instrument Serif Italic for the moment title (dish, drink, wine, bottle, lesson) and for every page title; nothing else', () => {
   const titled = (name) => all(T.themePage(page(name, [txt('SEARED SCALLOPS', { fs: 'ExtraBold', z: 52 })]), M).main, (x) => x.hd === 1)[0];
   for (const name of ['Recipe · Seared Scallops', 'Signature · Smoke Signal', 'Classic · Sidecar', 'Wine List · Caymus', 'Bottle · Green Chartreuse', 'Shelf · Willett Rye']) {
     const t = titled(name); assert.deepEqual([t.ff, t.fs, t.mt], ['Instrument Serif', 'Italic', 1], name);
   }
   for (const name of ['Food Matrix', 'Allergen Guide', 'Wine · Italy · Umbria', 'Spirit · Mezcal']) {
-    const t = titled(name); assert.deepEqual([t.ff, t.fs, t.z, t.mt], ['Geist', 'Medium', 60, 2], name);
+    const t = titled(name); assert.deepEqual([t.ff, t.fs, t.z, t.mt], ['Instrument Serif', 'Italic', 72, 2], name);
   }
+  // no DM Serif Display anywhere in the Mise look: its type roles, its moment face, its CSS
+  for (const [role, spec] of Object.entries({ ...M.type, moment: M.moment })) assert.notEqual(spec.ff, 'DM Serif Display', role);
+  const out = T.themePage(page('Some page', [txt('A HEADING', { fs: 'ExtraBold', z: 26 }), txt('Body copy'), txt('LABEL', { fs: 'Bold', z: 11 })]), M).main;
+  for (const t of all(out, (x) => x.t === 'T')) assert.ok(['Geist', 'Geist Mono'].includes(t.ff), `${t.s}: ${t.ff}`);
+  const css = read('src/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const miseRules = css.split('}').filter((r) => /\.(brand-mise|demo-pick\.mise)\b/.test(r.split('{')[0] || ''));
+  for (const r of miseRules) assert.doesNotMatch(r.split('{')[1] || '', /DM Serif Display/, r.split('{')[0].trim());
+  assert.ok(miseRules.some((r) => /'Instrument Serif'/.test(r)), 'the coded page titles are Instrument Serif');
   for (const id of CUSTOM) assert.equal(all(T.themePage(page('Recipe · X', [txt('X', { fs: 'ExtraBold', z: 52 })]), T.THEMES[id]).main, (x) => x.hd === 1)[0].mt, undefined, id);
 });
 
@@ -81,7 +89,7 @@ test('allergens (Tommy, Dec 2: "always clearly visible", "Do a glassy red"): dee
   assert.deepEqual([b.gl, b.r, b.c[0].s], [undefined, 10, 'Shellfish'], 'The Baldwin’s allergens as drawn');
 });
 
-test('the Espresso Glass CSS only applies under the Mise look; the mise-body block is current; dark is prepared, not on', () => {
+test('the Espresso Glass CSS only applies under the Mise look; the generated blocks are current; dark is a choice, not the phone setting', () => {
   const css = read('src/styles.css');
   const block = css.slice(css.indexOf('/* ══ Espresso Glass'));
   assert.ok(block.length > 2000);
@@ -95,8 +103,8 @@ test('the Espresso Glass CSS only applies under the Mise look; the mise-body blo
   assert.match(block, /^\.tabbar \{ display: none; \}/m, 'the tab bar is hidden unless the Mise look shows it');
   execFileSync(process.execPath, ['scripts/mise-body-css.mjs', '--check'], { cwd: new URL('..', import.meta.url).pathname });
   assert.match(css, /@media \(prefers-reduced-transparency: reduce\)/);
-  assert.match(css, /--eg-dark-page: #121011/, 'the dark values are prepared');
-  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /prefers-color-scheme:\s*dark/, 'dark mode is not switched on');
+  assert.match(css, /\.brand-mise\.mise-dark \{\s*color-scheme: dark;\s*--eg-page: #121011;/, 'the dark values');
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /prefers-color-scheme:\s*dark/, 'dark is the person’s choice (the toggle), not the phone setting');
   assert.match(read('index.html'), /family=Geist:wght@400;500;600;700&family=Geist\+Mono:wght@400;500&family=Instrument\+Serif:ital@0;1/);
 });
 
@@ -107,4 +115,121 @@ test('the phone tab bar: Mise only, five places, Team Chat with its count', () =
   assert.match(src, /tab-count/);
   assert.match(read('src/App.tsx'), /<TabBar \/>/);
   assert.match(read('src/styles.css'), /\.brand-mise body\.has-tabbar \.content \{ padding-bottom: var\(--tb\); \}/, 'the page leaves room for it');
+});
+
+/* ── Dark mode (Dec 2, Tommy: "a dark mode / light mode option, maybe a button") ── */
+const D = T.MISE_DARK;
+const lum = (hex) => { const n = parseInt(hex.slice(1, 7), 16); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f((n >> 16) & 255) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const over = (fg, bg, o) => '#' + [1, 3, 5].map((i) => Math.round(o * parseInt(fg.slice(i, i + 2), 16) + (1 - o) * parseInt(bg.slice(i, i + 2), 16)).toString(16).padStart(2, '0')).join('').toUpperCase();
+
+test('dark: the spec’s Dark values, a mode kept per device, Mise only', () => {
+  const c = (r) => T.color(D, r).toUpperCase();
+  assert.deepEqual([c('page'), c('card'), c('ink'), c('inkMuted'), c('accentText')], ['#121011', '#1E1A18', '#F5F1EC', '#A79E95', '#8FB8E3']);
+  assert.deepEqual(D.primary, { fill: '#C2453C', ink: '#FFFFFF', pressed: '#A63A32' }, 'fig as a fill, white label');
+  assert.equal(c('danger'), '#8E2F24', 'allergens stay the deep red');
+  assert.equal(D.glass.fill, 0.08); assert.ok(D.glass.photo <= 0.16);
+  assert.equal(D.logo.src, T.MISE_ON_DARK); assert.equal(D.mark.src, T.MISE_ON_DARK);
+  assert.equal(T.themeVars(D)['--c-page'], '#121011'); assert.equal(T.themeVars(D)['--glass-fill'], 'rgb(255 255 255 / 0.08)');
+  assert.equal(T.miseMode(), 'light', 'light by default');
+  T.setMiseMode('dark');
+  try {
+    assert.equal(T.lookTheme('mise'), D);
+    for (const id of CUSTOM) assert.equal(T.lookTheme(id), T.THEMES[id], `${id} never changes`);
+  } finally { T.setMiseMode('light'); }
+  assert.equal(T.lookTheme('mise'), M);
+  // body 4.5:1 / UI 3:1 on the dark glass over the espresso page
+  const G = over('#FFFFFF', '#121011', D.glass.fill);
+  for (const [fg, bg, what] of [['#F5F1EC', G, 'ink on glass'], ['#A79E95', G, 'muted on glass'], ['#A79E95', '#121011', 'muted on the page'], ['#8FB8E3', G, 'links on glass'],
+    ['#FFFFFF', '#C2453C', 'the fig button label'], ['#121011', '#8FB8E3', '"new" tags and counts'], ['#FFFFFF', over('#8E2F24', G, 0.88), 'allergens'], ['#C9C0B7', over('#FFFFFF', G, 0.12), 'muted on a raised glass card'], ['#F08C82', G, 'fig as text']])
+    assert.ok(ratio(fg, bg) >= 4.5, `${what}: ${fg} on ${bg} = ${ratio(fg, bg).toFixed(2)}`);
+  for (const [fg, bg, what] of [['#C2453C', '#121011', 'the fig button on the page'], ['#8FB8E3', '#121011', 'progress'], ['#8FB8E3', G, 'the focus ring']])
+    assert.ok(ratio(fg, bg) >= 3, `${what}: ${ratio(fg, bg).toFixed(2)}`);
+});
+
+test('dark: a drawn page is the light paint darkened; photo moments and allergens are left as they are; type is chosen by contrast', () => {
+  const main = [
+    { t: 'F', n: 'Card', w: 500, h: 200, r: 14, lm: 'V', f: [{ c: '#FBF9F5' }], c: [txt('Sections', { fs: 'ExtraBold', z: 20 }), txt('Muted line', { f: [{ c: '#5E574F' }] })] },
+    { t: 'F', n: 'Button · Pre-Shift Quiz', w: 150, h: 40, r: 12, f: [{ c: '#1E1C1A' }], c: [txt('Quick Quiz', { f: [{ c: '#F2EEE7' }] })] },
+    { t: 'F', n: 'Chip · All', w: 60, h: 28, r: 14, f: [{ c: '#1E1C1A' }], c: [txt('All 14', { z: 12, f: [{ c: '#F2EEE7' }] })] },
+    { t: 'F', n: 'Tag · Shellfish', w: 70, h: 20, r: 10, f: [{ c: '#8E2F24' }], c: [txt('SHELLFISH', { fs: 'Bold', z: 10, f: [{ c: '#FFFFFF' }] })] },
+    { t: 'F', n: 'Hero · Tonight', w: 1080, h: 420, r: 22, lm: 'H', f: [{ c: '#1E1C1A' }], c: [{ t: 'F', n: 'Copy', w: 500, h: 420, lm: 'V', c: [txt('Half Chicken', { f: [{ c: '#F2EEE7' }] })] }, { t: 'R', n: 'Photo', w: 580, h: 420, f: [{ img: '/img/x.jpg', m: 'FILL' }] }] },
+  ];
+  const lit = T.themePage(page('Home', main), M).main.c, dk = T.themePage(page('Home', main), D).main.c;
+  assert.deepEqual([dk[0].f[0].c, dk[0].f[0].o, dk[0].gl], ['#FFFFFF', 0.08, 1], 'a glass card: white 8 %');
+  assert.equal(dk[0].c[0].f[0].c, '#F5F1EC'); assert.equal(dk[0].c[1].f[0].c, '#A79E95');
+  assert.deepEqual([dk[1].f[0].o, dk[1].c[0].f[0].c], [0.08, '#F5F1EC'], 'a glass button: light label');
+  assert.deepEqual(dk[3], lit[3], 'the allergen pill: unchanged');
+  assert.deepEqual(dk[4], lit[4], 'the photo hero: unchanged');
+  const side = JSON.parse(read('src/content/sidebar.json'));
+  const s = JSON.stringify(T.themeSidebar(side[1], D));
+  assert.ok(s.includes(T.MISE_ON_DARK) && !s.includes(T.MISE_ON_LIGHT), 'the sidebar carries the logo for dark backgrounds');
+  // the dark surfaces block (shared white surfaces) is current, and no dark colour leaks into another look's CSS
+  const css = read('src/styles.css');
+  assert.ok(css.includes('/* ── mise-dark-surfaces: generated by scripts/mise-body-css.mjs'));
+  for (const line of css.split('\n').filter((l) => /mise-dark/.test(l) && /\{/.test(l))) assert.match(line.trim(), /^(\.brand-mise\.mise-dark\b|@media[^{]*\{ \.brand-mise\.mise-dark\b|\.brand-mise\.mise-dark|@media)/, line.slice(0, 80));
+  assert.match(read('index.html'), /<script src="\/theme-init\.js"><\/script>/);
+  assert.match(read('public/theme-init.js'), /mise-theme/);
+});
+
+/* ── In the browser: the toggle switches, persists across a reload, and exists only in the Mise look ── */
+import { spawn } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
+import { startServer, startChrome } from './helpers.mjs';
+const root = new URL('..', import.meta.url).pathname;
+const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+const BROWSER = CHROME && fs.existsSync(path.join(root, 'dist/index.html')) ? {} : { skip: 'needs a build (npm run build) and Chrome' };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+void spawn;
+test('browser: the theme toggle switches Mise to dark, stays dark after a reload, never appears in another look; Mise fetches no DM Serif Display', BROWSER, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bt-dark-'));
+  const { server, base } = await startServer({ ...process.env, DATA_DIR: dir, OWNER_EMAIL: 'owner@dark.test', PREP_WEEKLY: 'off' });
+  const { proc, port, profile } = await startChrome(CHROME, { profilePrefix: 'bt-dark-chrome-' });
+  let ws;
+  try {
+    for (let i = 0; i < 100 && !ws; i++) { try { const t = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((x) => x.type === 'page'); if (t) ws = new WebSocket(t.webSocketDebuggerUrl); } catch { /* starting */ } await sleep(200); }
+    if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener('open', r));
+    let id = 0; const pend = new Map();
+    ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } });
+    const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+    await send('Page.enable'); await send('Runtime.enable');
+    await send('Network.setExtraHTTPHeaders', { headers: { 'X-Forwarded-For': '10.31.9.77' } });
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+    const ev = async (x) => (await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true })).result?.result?.value;
+    const until = async (x, ms = 10000) => { for (let t = 0; t < ms; t += 100) { const v = await ev(x); if (v) return v; await sleep(100); } return ev(x); };
+    const demo = async (kind) => {
+      await send('Page.navigate', { url: `${base}/demo${kind === 'mise' ? '/mise' : ''}` }); await sleep(800);
+      assert.equal(await ev(`fetch('/api/demo/start',{method:'POST',headers:{'X-BT':'1','Content-Type':'application/json'},body:JSON.stringify({role:'employee',demo:'${kind}'})}).then(r=>r.status)`), 200);
+      await ev(`sessionStorage.setItem('bt-demo-tab','1')`);
+      await send('Page.navigate', { url: `${base}/my-path` });
+    };
+    await demo('mise');
+    assert.ok(await until(`!!document.querySelector('.side .theme-toggle')`), 'the toggle is in the sidebar');
+    assert.equal(await ev(`document.documentElement.classList.contains('mise-dark')`), false, 'light by default');
+    assert.deepEqual(await ev(`(()=>{const b=document.querySelector('.side .theme-toggle');return [b.getAttribute('aria-pressed'),b.getAttribute('aria-label')]})()`), ['false', 'Switch to dark mode']);
+    await ev(`document.querySelector('.side .theme-toggle').click()`);
+    assert.ok(await until(`document.documentElement.classList.contains('mise-dark')`), 'dark on');
+    assert.equal(await ev(`localStorage.getItem('mise-theme')`), 'dark');
+    assert.deepEqual(await ev(`(()=>{const b=document.querySelector('.side .theme-toggle');return [b.getAttribute('aria-pressed'),b.getAttribute('aria-label')]})()`), ['true', 'Switch to light mode']);
+    assert.equal(await until(`getComputedStyle(document.body).backgroundColor==='rgb(18, 16, 17)'&&getComputedStyle(document.body).backgroundColor`), 'rgb(18, 16, 17)', 'the espresso page');
+    // a reload: dark from the first paint (theme-init.js), before the app runs
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `document.addEventListener('readystatechange',()=>{if(document.readyState==='interactive')window.__darkAtStart=document.documentElement.classList.contains('mise-dark')},{once:true})` });
+    await send('Page.reload'); await sleep(1500);
+    assert.equal(await ev(`window.__darkAtStart`), true, 'dark before the app runs');
+    assert.ok(await until(`document.documentElement.classList.contains('mise-dark') && !!document.querySelector('.side .theme-toggle[aria-pressed="true"]')`), 'still dark after the reload');
+    // Mise never fetches DM Serif Display (the shared stylesheet declares it for the other looks' tools)
+    assert.equal(await ev(`[...document.fonts].filter(f=>/DM Serif/.test(f.family)).every(f=>f.status==='unloaded')`), true);
+    assert.equal(await ev(`[...document.fonts].some(f=>/Instrument Serif/.test(f.family)&&f.status==='loaded')`), true);
+    // The Baldwin's demo, with the same choice on the device: no toggle, no dark
+    await demo('baldwin');
+    assert.ok(await until(`!!document.querySelector('.side')`));
+    await sleep(800);
+    assert.equal(await ev(`document.documentElement.classList.contains('mise-dark')||document.documentElement.classList.contains('brand-mise')`), false);
+    assert.equal(await ev(`document.querySelectorAll('.theme-toggle').length`), 0);
+  } finally {
+    try { ws?.close(); } catch { /* gone */ }
+    proc.kill(); server.kill();
+    fs.rmSync(dir, { recursive: true, force: true }); try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* busy */ }
+  }
 });
