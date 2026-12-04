@@ -5276,6 +5276,12 @@ td > .temp-tag { display: flex; width: max-content; }
 @media screen and (max-width: 859px) {
   .brand-mise :is(.admin-page.mg .mg-head h1, .cp h1, .mp h1, .admin-page.hq .hq-head h1, .yl-title, .legal-title) { font-size: 50px !important; line-height: 1; }
 }
+/* Dec 4 (Tommy's Super admin screenshot): the admin's other page titles (Super admin, Company Data, Your Account, Stores,
+   Team, Archived, Bottle Scanner, the editors…) were still Geist 32. Every page title is the one serif, at the same sizes. */
+.brand-mise .tip-title { font-size: 72px; line-height: 1; } /* Tips and Owed to Staff: 64 → the page title size */
+@media screen and (max-width: 859px) { .brand-mise .tip-title { font-size: 50px; } }
+.brand-mise :is(.admin-page h1, .editor h1) { font-family: 'Instrument Serif', Georgia, serif !important; font-style: italic !important; font-weight: 400 !important; letter-spacing: -.01em !important; font-size: 72px; line-height: 1; }
+@media screen and (max-width: 859px) { .brand-mise :is(.admin-page h1, .editor h1) { font-size: 50px; } }
 /* Drawn titles on phones: the moment title (Instrument Serif Italic) 50; page titles size as they did on Nov 18 */
 @media screen and (max-width: 859px) {
   .brand-mise .ftext.mt-moment { font-size: min(50px, 13vw) !important; line-height: 1 !important; }
