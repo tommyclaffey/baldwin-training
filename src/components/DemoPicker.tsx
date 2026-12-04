@@ -7,7 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { exitDemo, markDemoTab, type DemoKind } from '../lib/demo';
-import { setPageBrand, THEMES } from '../lib/theme';
+import { MISE_DARK, setPageBrand, THEMES } from '../lib/theme';
+import { useMiseMode } from './ThemeToggle';
 import { LookLogo } from './LookLogo';
 
 // Nov 4, Tommy: "one account for an employee and then one account that is a manager/admin."
@@ -44,11 +45,12 @@ export function DemoPicker({ kind }: { kind: DemoKind }) {
     catch (e) { setErr((e as Error).message || 'That didn’t start. Try again.'); setBusy(''); }
   };
   const mise = kind === 'mise';
+  const dark = useMiseMode() === 'dark';
   return (
     <main className={'demo-pick' + (mise ? ' mise' : '')}>
       <div className="demo-brand">
         {mise
-          ? <LookLogo t={THEMES.mise} height={64} big /> /* Nov 18: the Mise Academy lockup, a big moment */
+          ? <LookLogo t={dark ? MISE_DARK : THEMES.mise} height={64} big /> /* Nov 18: the Mise Academy lockup, a big moment; Dec 4: its version for dark in dark mode */
           : <LookLogo t={THEMES.baldwin} height={40} />}
         {/* The demo tag (Nov 9 rule): the workspace name in muted text, then the DEMO tag. */}
         <span className="demo-line"><span>{mise ? 'Fig & Fire' : 'Mise Academy'}</span><span className="demo-pill">DEMO</span></span>

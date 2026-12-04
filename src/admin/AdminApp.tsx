@@ -16,7 +16,8 @@ import { StoresPage } from './stores';
 import { YourLookPage } from './yourlook';
 import { LegalLinks } from '../components/Legal';
 import { LookLogo } from '../components/LookLogo';
-import { THEMES } from '../lib/theme';
+import { miseThemeNow, THEMES } from '../lib/theme';
+import { useMiseMode } from '../components/ThemeToggle';
 import { ManagerHome, PeoplePage, SignoffsPage, useSignoffCount } from './manager';
 import { api } from '../lib/api';
 import { DemoBar, DemoTour, openWelcome } from '../components/DemoTour';
@@ -80,6 +81,7 @@ function ManagerShell({ user, refresh }: { user: NonNullable<ReturnType<typeof u
   // customer (Work Here) brings back the company admin, as before.
   const hqMode = isSuper && !!user.hq;
   const counts = useSuperCounts(hqMode);
+  useMiseMode(); // Dec 4: the HQ logo follows light and dark (miseThemeNow)
   return (
     <div className={'admin' + (hqMode ? ' hq-mode' : '')}>
       {/* Nov 21 (keyboard pass): the admin gets the book's Skip to content too */}
@@ -87,7 +89,7 @@ function ManagerShell({ user, refresh }: { user: NonNullable<ReturnType<typeof u
       {hqMode && <HqPhoneBar user={user} counts={counts} />}
       {hqMode ? (
         <aside className="admin-side hq-side-bar">
-          <div className="admin-brand"><Link to="/admin" className="admin-logo"><LookLogo t={THEMES.mise} alt="Mise Academy, HQ home" /></Link></div>
+          <div className="admin-brand"><Link to="/admin" className="admin-logo"><LookLogo t={miseThemeNow()} alt="Mise Academy, HQ home" /></Link></div>
           <HqNav user={user} counts={counts} />
           <HqWorking user={user} />
           <LegalLinks className="admin-legal" />

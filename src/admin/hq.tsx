@@ -12,7 +12,8 @@ import { ErrorNote, InviteSentCard, Loading } from './ui';
 import { LegalLinks } from '../components/Legal';
 import { LookLogo } from '../components/LookLogo';
 import { CopyLink } from '../components/CopyLink';
-import { MISE_CROP, MISE_ON_LIGHT, THEMES } from '../lib/theme';
+import { MISE_CROP, MISE_ON_DARK, MISE_ON_LIGHT, THEMES } from '../lib/theme';
+import { useMiseMode } from '../components/ThemeToggle';
 
 /* ------------------------------------------------ types ------------------------------------------------ */
 type Can = Record<'view' | 'work' | 'signInAs' | 'log' | 'planLook' | 'resetPassword' | 'resetPin' | 'inviteOwner' | 'addCompany' | 'editCompany' | 'editPerson' | 'removePerson' | 'library' | 'change' | 'deleteCompany' | 'deletions' | 'team', boolean>;
@@ -180,8 +181,11 @@ export function HqPhoneBar({ user, counts }: { user: User; counts: Counts | null
  *  nav and anything small, the Mise Academy lockup only for big moments). The export as it is, its artwork shown at uniform
  *  scale. */
 const ON_LIGHT = { ...THEMES.mise, mark: { src: MISE_ON_LIGHT, alt: '', barH: 28, crop: MISE_CROP } };
+// Dec 4: in dark mode, the version for dark backgrounds (the one the sign-in uses over its photo)
+const ON_DARK = { ...THEMES.mise, mark: { src: MISE_ON_DARK, alt: '', barH: 28, crop: MISE_CROP } };
 function Lockup() {
-  return <span className="hq-lockup-art" aria-hidden="true"><LookLogo t={ON_LIGHT} height={28} alt="" /></span>;
+  const dark = useMiseMode() === 'dark';
+  return <span className="hq-lockup-art" aria-hidden="true"><LookLogo t={dark ? ON_DARK : ON_LIGHT} height={28} alt="" /></span>;
 }
 
 /* ------------------------------------------------ the home ------------------------------------------------ */

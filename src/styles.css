@@ -5375,6 +5375,9 @@ td > .temp-tag { display: flex; width: max-content; }
 @media screen and (max-width: 1239px) {
   .brand-mise .side { --glass-fill: rgb(255 255 255 / .86); }
   .brand-mise .menu-backdrop { background: rgb(var(--eg-ink-rgb) / .25); }
+  /* Dec 4: in dark the menu drawer was this same 86 % white, so its cream words sat on white: espresso glass instead */
+  .brand-mise.mise-dark .side { --glass-fill: rgb(30 26 24 / .9); }
+  .brand-mise.mise-dark .menu-backdrop { background: rgb(0 0 0 / .45); }
 }
 
 /* the screens painted from the look's roles (Tips, Prep, Import, HQ, the legal pages' bar): their dark cards are glass too,
@@ -5834,3 +5837,16 @@ td > .temp-tag { display: flex; width: max-content; }
 .brand-mise .session-note .session-note-actions .btn { font-family: 'Geist', system-ui, sans-serif; background: var(--eg-fig, #B0372F); color: #FFFFFF; border-color: transparent; }
 .brand-mise .session-note .session-note-actions .btn:not(.primary) { background: transparent; color: var(--eg-ink); border-color: rgb(var(--eg-ink-rgb) / .2); }
 .brand-mise .session-note { background: var(--glass-photo); color: var(--eg-ink); box-shadow: var(--glass-edge), var(--glass-line), var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+
+/* Dec 4: Mise dark mode on phones and in the sidebars.
+   HQ's menu button is the same glass capsule as the book's (it was the inverse fill: black on light, gone on dark). */
+.brand-mise .hq-menu-btn { background: var(--eg-glass-strong); color: var(--eg-ink); border-radius: 999px; box-shadow: var(--lq-rim), var(--lq-lift), 0 0 0 1px rgb(var(--eg-ink-rgb) / .08); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+/* Every sidebar count, one look (book and admin, light and dark): a 22 px capsule, the number in Geist Mono (the spec's
+   numbers), centred both ways. Neutral = ink-tinted (ink on light, cream on dark); alerts (mentions, sign-offs waiting,
+   deletions) keep their red. The book's drawn chips were 18 px and #221F1E on dark glass, barely there. */
+.brand-mise .side [data-name="Count"] { box-sizing: border-box !important; height: 22px !important; min-width: 22px !important; width: auto !important; padding: 0 7px !important; border-radius: 999px !important;
+  background: rgb(var(--eg-ink-rgb) / .12) !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 0 !important; }
+.brand-mise .side [data-name="Count"] > * { color: var(--eg-ink) !important; font: 500 12px/1 'Geist Mono', ui-monospace, monospace !important; font-variant-numeric: tabular-nums; letter-spacing: 0 !important; text-align: center !important; width: auto !important; height: auto !important; margin: 0 !important; }
+.brand-mise .side [data-name="Count · Mentions"] { box-sizing: border-box !important; height: 22px !important; min-width: 22px !important; width: auto !important; padding: 0 7px !important; border-radius: 999px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+.brand-mise .side [data-name="Count · Mentions"] > * { font: 500 12px/1 'Geist Mono', ui-monospace, monospace !important; letter-spacing: 0 !important; text-align: center !important; width: auto !important; height: auto !important; margin: 0 !important; }
+.brand-mise .admin-side nav .admin-count, .brand-mise .admin-count { box-sizing: border-box; height: 22px; min-width: 22px; padding: 0 7px; font: 500 12px/1 'Geist Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0; }

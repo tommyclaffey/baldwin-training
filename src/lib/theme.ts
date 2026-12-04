@@ -441,6 +441,10 @@ export const MISE_DARK: Theme = {
   sidebarCounts: { chip: '#2A2725', unread: '#8FB8E3', onUnread: '#121011' },
   glass: { fill: 0.08, photo: 0.16, raised: '#1A1716', chip: '#2A2725' },
 };
+/** Dec 4: the Mise look for this device's mode, for the places that draw Mise whatever the company's look is (the HQ
+ *  sidebar and phone bar, the demo picker): the logo version for dark backgrounds in dark mode, never a dark wordmark on
+ *  espresso. The artwork is the existing export either way. */
+export const miseThemeNow = (): Theme => (miseDark ? MISE_DARK : THEMES.mise);
 
 /* The dark counterpart of each colour the light Mise paint gives a drawn page (a closed set: every drawn colour has a role,
  * test/espresso-glass.test.mjs lists them). Colours not listed are a picture's own (a wine's colour, a map) and stay.
