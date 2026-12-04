@@ -43,7 +43,8 @@ const daysLeft = (iso: string | null) => (iso ? Math.max(0, 30 - Math.floor((Dat
 
 export function SuperAdmin() {
   const { user, legal } = useSession();
-  if (user?.role !== 'superadmin' || user.impersonatedBy) return <div className="admin-page"><h1>Nothing here</h1></div>;
+  // Dec 4: someone who isn't the super admin here (a tab whose sign-in changed, src/lib/session.tsx) goes to their own admin
+  if (user?.role !== 'superadmin' || user.impersonatedBy) return <Navigate to="/admin" replace />;
   if (!user.totpOn) return (
     <div className="admin-page narrow">
       <h1>Super admin</h1>

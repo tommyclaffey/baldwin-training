@@ -3136,6 +3136,14 @@ body:has(.admin) .tcp { top: 0; } /* the admin has no top bar */
 .brand-mise .chat-toast { background: var(--glass-photo); color: var(--eg-ink); } /* Dec 2 (Espresso Glass): a glass sheet (.brand-mise glass block) */
 @keyframes chat-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .chat-toast { animation: none; } }
+/* ── Dec 4: the tab's sign-in changed underneath it (src/lib/session.tsx): a plain note with the way out ── */
+.session-note { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 120; width: 460px; max-width: calc(100vw - 32px); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 16px; background: #1E1C1A; color: #F2EEE7; box-shadow: 0 14px 34px rgba(0,0,0,.28); }
+.session-note p { margin: 0; line-height: 1.45; }
+.session-note-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.session-note .session-note-actions .btn { min-height: 40px; padding: 0 16px; border-radius: 999px; font: 600 14px/1 system-ui, sans-serif; background: #F2EEE7; color: #1E1C1A; border: 1px solid #F2EEE7; }
+.session-note .session-note-actions .btn:not(.primary) { background: transparent; color: #F2EEE7; border-color: rgb(242 238 231 / .45); }
+.session-note .session-note-actions .btn:focus-visible { outline: 2px solid #8FB8E3; outline-offset: 2px; }
 .chat-toast .tc-av { flex: none; display: inline-grid; place-items: center; border-radius: 999px; background: var(--tint); color: var(--ink); font-weight: 700; }
 .chat-toast .tc-av.mgr { background: var(--copper-lt); color: var(--ink); }
 .chat-toast-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -5785,3 +5793,8 @@ td > .temp-tag { display: flex; width: max-content; }
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
   .brand-mise.mise-dark .admin-back { background-color: rgb(38 35 35 / .96); box-shadow: 0 -16px 14px -4px rgb(38 35 35 / .96); }
 }
+
+/* Dec 4: the session note in the Mise look (base rules beside .chat-toast) */
+.brand-mise .session-note .session-note-actions .btn { font-family: 'Geist', system-ui, sans-serif; background: var(--eg-fig, #B0372F); color: #FFFFFF; border-color: transparent; }
+.brand-mise .session-note .session-note-actions .btn:not(.primary) { background: transparent; color: var(--eg-ink); border-color: rgb(var(--eg-ink-rgb) / .2); }
+.brand-mise .session-note { background: var(--glass-photo); color: var(--eg-ink); box-shadow: var(--glass-edge), var(--glass-line), var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }

@@ -7,6 +7,10 @@ export class ApiError extends Error { constructor(public status: number, message
 const DENIED = new Set<string>();
 export const isDenied = (message: string | null | undefined) => !!message && DENIED.has(message);
 
+/** Asks the session (src/lib/session.tsx) to check, with /api/me, whether this tab's sign-in is still the one on screen. */
+export const SESSION_CHECK = 'bt-session-check';
+const sessionCheck = () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event(SESSION_CHECK)); };
+
 export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   const method = opts.method || 'GET';
   // Nov 25: a sign-in request that gets a server error or never reaches the server goes to the error log (src/lib/problems.ts)
@@ -22,6 +26,10 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
   } catch (e) { if (step) reportProblem('signin', e, { step }); throw e; }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    // Dec 4 (Tommy's screenshot: Super admin → Companies said "Not found."): the tab still thought it was the super admin,
+    // but its sign-in had changed underneath it (expired, or Sign In As / Work Here / a sign-in in another tab). A refusal
+    // like that asks the session to check who this tab is now (src/lib/session.tsx), so the screen follows the sign-in.
+    if (res.status === 401 || ((res.status === 403 || res.status === 404) && path.startsWith('/api/super/'))) sessionCheck();
     const err = new ApiError(res.status, (data as { error?: string }).error || 'Something went wrong. Try again.');
     if (step) reportProblem('signin', err, { step });
     throw err;
