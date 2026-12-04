@@ -6052,17 +6052,22 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .edit-bar { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .edit-bar a { color: var(--c-on-inverse); }
 .look-dark .toast { background-color: var(--c-card); }
+.look-dark .toast.error { color: #F08C82; }
 .look-dark .modal { background-color: var(--c-card); }
 .look-dark .tabs button[aria-selected="true"] { background-color: var(--c-card); }
 .look-dark .lib-item { background-color: var(--c-card); }
 .look-dark .vid-icon { color: var(--c-on-inverse); }
 .look-dark .field input, .look-dark .field textarea, .look-dark .field select, .look-dark .row input { background-color: var(--c-card); }
 .look-dark .btn.ghost { background-color: var(--c-card); }
+.look-dark .link-btn.danger { color: #F08C82; }
+.look-dark .error { background-color: color-mix(in srgb, #FCECEA 16%, var(--c-card)); color: #F08C82; }
+.look-dark .ok { background-color: color-mix(in srgb, #E8F3EA 16%, var(--c-card)); color: #9FD4A8; }
 .look-dark .admin-side { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .admin-side nav a.active { color: var(--c-on-inverse); }
 @media screen and (min-width: 901px) { .look-dark .admin-back { background-color: var(--c-inverse); } }
 .look-dark .tile { background-color: var(--c-card); }
 .look-dark .card { background-color: var(--c-card); }
+.look-dark .ok-card { background-color: color-mix(in srgb, #F4FAF5 16%, var(--c-card)); }
 .look-dark .list { background-color: var(--c-card); }
 .look-dark .table { background-color: var(--c-card); }
 .look-dark .media-card { background-color: var(--c-card); }
@@ -6073,6 +6078,10 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .auth-card { background-color: var(--c-card); }
 .look-dark .auth-logo { background-color: var(--c-inverse); }
 .look-dark .quiz-option:hover:not(:disabled) { background-color: var(--c-card); }
+.look-dark .quiz-option.right { background-color: color-mix(in srgb, #E3ECDD 16%, var(--c-card)); }
+.look-dark .quiz-option.wrong { background-color: color-mix(in srgb, #FCECEA 16%, var(--c-card)); }
+.look-dark .quiz-why.right { color: #9FD4A8; }
+.look-dark .quiz-why.wrong { color: #F08C82; }
 .look-dark .quiz-btn { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
 .look-dark .quiz-name input { background-color: var(--c-card); }
 .look-dark .quiz-saved { color: #9FD4A8; }
@@ -6080,6 +6089,7 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .quiz-progress { background-color: var(--c-inverse); }
 .look-dark .quiz-ring-count strong { color: var(--c-on-inverse); }
 .look-dark .quiz-who { color: var(--c-on-inverse); }
+.look-dark .pill.green { background-color: color-mix(in srgb, #E3ECDD 16%, var(--c-card)); color: #9FD4A8; }
 .look-dark .avatar { background-color: var(--c-inverse); }
 .look-dark .photo-modal { color: var(--c-on-inverse); }
 .look-dark .table-finder small { color: #F08C82; }
@@ -6088,9 +6098,15 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .scanner-sample { background-color: var(--c-card); }
 .look-dark .scan-mode { background-color: var(--c-card); }
 .look-dark .scan-mode.on .scan-radio::after { background-color: var(--c-ink); border-color: var(--c-ink); }
+.look-dark .pbp-tag.light { background-color: color-mix(in srgb, #F2EEE7 16%, var(--c-card)); color: #D9D2CA; }
+.look-dark .pbp-cell { background-color: color-mix(in srgb, #E7DECF 16%, var(--c-card)); }
+.look-dark .pbp-player { background-color: color-mix(in srgb, #E7DECF 16%, var(--c-card)); }
+.look-dark .pbp-frame { background-color: color-mix(in srgb, #E7DECF 16%, var(--c-card)); }
+.look-dark .pbp-warn { background-color: color-mix(in srgb, #FCECEA 16%, var(--c-card)); color: #F08C82; }
 .look-dark .scan-tab { background-color: var(--c-card); }
 .look-dark .scan-tab.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
 .look-dark .scan-list { background-color: var(--c-card); }
+.look-dark .scan-row-thumb { background-color: color-mix(in srgb, #E7DECF 16%, var(--c-card)); }
 .look-dark .scan-src.spin, .look-dark .scan-src.scanned { color: #9FD4A8; }
 @media screen and (max-width: 900px) { .look-dark .scan-row { background-color: var(--c-card); } }
 .look-dark .scan-card { background-color: var(--c-card); }
@@ -6098,6 +6114,7 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .scan-src.none { color: #F08C82; }
 .look-dark .is-deleted td { color: #D9D2CA; }
 .look-dark .deleted-note { color: #F08C82; }
+.look-dark .support-bar { background-color: color-mix(in srgb, #FBEDE7 16%, var(--c-card)); color: #F08C82; }
 .look-dark .store-switch select { color: var(--c-on-inverse); }
 .look-dark .table select { background-color: var(--c-card); }
 .look-dark .hq-tag { background-color: var(--c-inverse); }
@@ -6107,6 +6124,13 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .qb-name input { background-color: var(--c-card); }
 .look-dark .qb-saved { color: #9FD4A8; }
 .look-dark .qm .quiz-option { background-color: var(--c-card); }
+.look-dark .qm .quiz-option.right { background-color: color-mix(in srgb, #E3ECDD 16%, var(--c-card)); }
+.look-dark .qm .quiz-option.wrong { background-color: color-mix(in srgb, #F7E1DB 16%, var(--c-card)); }
+.look-dark .qm-why.right { background-color: color-mix(in srgb, #E3ECDD 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .qm-why.wrong { background-color: color-mix(in srgb, #F7E1DB 16%, var(--c-card)); color: #F08C82; }
+.look-dark .qm-level.red, .look-dark .qm-pill.red, .look-dark .rq-level.red { background-color: color-mix(in srgb, #F7E1DB 16%, var(--c-card)); color: #F08C82; }
+.look-dark .qm-level.yellow, .look-dark .qm-pill.yellow, .look-dark .rq-level.yellow { background-color: color-mix(in srgb, #F6E9C4 16%, var(--c-card)); color: #E0C27A; }
+.look-dark .qm-level.green, .look-dark .qm-pill.green, .look-dark .rq-level.green { background-color: color-mix(in srgb, #E3ECDD 16%, var(--c-card)); color: #9FD4A8; }
 .look-dark .qb-tile { background-color: var(--c-card); }
 .look-dark .qb-tile.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
 .look-dark .qb-tile .qb-check { background-color: var(--c-card); }
@@ -6117,8 +6141,12 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .account-out:hover { color: var(--c-on-inverse); }
 .look-dark .eip-jump button.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
 .look-dark .eip-body .field input, .look-dark .eip-body .field textarea, .look-dark .eip-body .field select { background-color: var(--c-card); }
+.look-dark .eip-error { background-color: color-mix(in srgb, #F7E1DB 16%, var(--c-card)); color: #F08C82; }
 .look-dark .eip-toast { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+@media screen and (max-width: 700px) { .look-dark .eip-handle { background-color: color-mix(in srgb, #D9CDBB 16%, var(--c-card)); } }
+.look-dark .eip-notice { background-color: color-mix(in srgb, #E3ECDD 16%, var(--c-card)); color: #9FD4A8; }
 .look-dark .eip-lib { background-color: var(--c-card); }
+.look-dark .eip-lib img, .look-dark .eip-lib .thumb-empty { background-color: color-mix(in srgb, #EFE6D6 16%, var(--c-card)); }
 .look-dark .eip-or { color: #D9D2CA; }
 .look-dark .eip-scope button.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
 .look-dark .spin-hint { color: var(--c-on-inverse); }
@@ -6141,16 +6169,36 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .dw-step { background-color: var(--c-card); }
 .look-dark .dw-num { color: #E0C27A; }
 .look-dark .dw-credit a { color: #E0C27A; }
+.look-dark .mp-pill.on-track, .look-dark .mp-pill.done { background-color: color-mix(in srgb, #E3EEE4 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .mp-pill.behind { background-color: color-mix(in srgb, #F6E0D9 16%, var(--c-card)); color: #F08C82; }
 .look-dark .mp-job.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .mp-stage-copy small.late { color: #F08C82; }
+.look-dark .mp-count.done { background-color: color-mix(in srgb, #E3EEE4 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .mp-kind.read { color: #E0C27A; }
+.look-dark .mp-kind.quiz { background-color: color-mix(in srgb, #E7E2F0 16%, var(--c-card)); color: #8FB8E3; }
+.look-dark .mp-kind.lesson { background-color: color-mix(in srgb, #E2ECF0 16%, var(--c-card)); color: #8FB8E3; }
+.look-dark .mp-kind.signoff { background-color: color-mix(in srgb, #E3EEE4 16%, var(--c-card)); color: #9FD4A8; }
 .look-dark .mp-result { color: #9FD4A8; }
 .look-dark .mp-btn.dark { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .mp-btn.done { background-color: color-mix(in srgb, #E3EEE4 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .mp-program small.mp-cert.on { color: #9FD4A8; }
+.look-dark .mp-track { background-color: color-mix(in srgb, #E6DED2 16%, var(--c-card)); }
 .look-dark .mp-pick-btn { background-color: var(--c-card); }
 .look-dark .mp-err { color: #F08C82 !important; }
 .look-dark .mp-readbar { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .mp-readbar-actions a:not(.mp-btn) { color: var(--c-on-inverse); }
+.look-dark .tr-status.on-track, .look-dark .tr-status.done { background-color: color-mix(in srgb, #E3EEE4 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .tr-status.behind { background-color: color-mix(in srgb, #F6E0D9 16%, var(--c-card)); color: #F08C82; }
 .look-dark .tr-date input { background-color: var(--c-card); }
+.look-dark .tr-stage-head small.late { color: #F08C82; }
+.look-dark .mp-cert-row .mp-cert.on { color: #9FD4A8; }
 .look-dark .cp-full-close { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .mg-find input::placeholder { color: #D9D2CA; }
+.look-dark .mg-sum-pill.ok { background-color: color-mix(in srgb, #E3EEE4 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .mg-sum-pill.bad { background-color: color-mix(in srgb, #F6E1DC 16%, var(--c-card)); color: #F08C82; }
+.look-dark .mg-status.on-track, .look-dark .mg-status.done { background-color: color-mix(in srgb, #E3EEE4 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .mg-status.behind { background-color: color-mix(in srgb, #F6E1DC 16%, var(--c-card)); color: #F08C82; }
+.look-dark .mg-status.new { background-color: color-mix(in srgb, #E7E2F0 16%, var(--c-card)); color: #8FB8E3; }
 .look-dark .mg-btn { background-color: var(--c-card); }
 .look-dark .mg-btn.dark { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
 .look-dark .mg-btn.dark-ghost { color: var(--c-on-inverse); }
@@ -6158,6 +6206,14 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .mg-chip.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
 .look-dark .mh-band { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .mg-menu { background-color: var(--c-card); }
+.look-dark .mg-menu button.danger { color: #F08C82; }
+.look-dark .pp-stats .bad { background-color: color-mix(in srgb, #F6E1DC 16%, var(--c-card)); }
+.look-dark .pp-stats .bad strong { color: #F08C82; }
+.look-dark .pp-step.late { background-color: color-mix(in srgb, #FBEDE9 16%, var(--c-card)); }
+.look-dark .pp-icon.late { color: #F08C82; }
+.look-dark .pp-kind.quiz { background-color: color-mix(in srgb, #E7E2F0 16%, var(--c-card)); color: #8FB8E3; }
+.look-dark .pp-kind.signoff { background-color: color-mix(in srgb, #E3EEE4 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .pp-step.late .pp-step-main small { color: #F08C82; }
 .look-dark .pp-result { color: #9FD4A8; }
 .look-dark .pp-due select { background-color: var(--c-card); }
 .look-dark .pp-job-btn { background-color: var(--c-card); }
@@ -6176,10 +6232,14 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .tc-pinned-notes strong { color: var(--c-on-inverse); }
 .look-dark .tc-got-count { color: var(--c-on-inverse); }
 .look-dark .tc-got-name { color: var(--c-on-inverse); }
+.look-dark .tc-act.danger { color: #F08C82; }
+.look-dark .tc-note { background-color: color-mix(in srgb, #F6E0D9 16%, var(--c-card)); color: #F08C82; }
 .look-dark .tc-compose textarea::placeholder { color: #D9D2CA; }
 .look-dark .tc-send { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
 .look-dark .tc-compose-note.err { color: #F08C82; }
 .look-dark .tc-at-count { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .tc-at.me { background-color: color-mix(in srgb, #F3DFC2 16%, var(--c-card)); }
+.look-dark .tc-msg.at-me { background-color: color-mix(in srgb, #FBF1E3 16%, var(--c-card)); }
 .look-dark .tc-store-tile { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .tc .tc-chan.muted { color: #D9D2CA; }
 .look-dark .tc .tc-chan.muted .tc-hash { color: #D9D2CA; }
@@ -6190,27 +6250,37 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .tc .tc-card { background-color: var(--c-card); }
 .look-dark .tc-toolbar { background-color: var(--c-card); }
 .look-dark .tc-menu { background-color: var(--c-card); }
+.look-dark .tc-menu button.danger, .look-dark .tc-menu button.danger svg { color: #F08C82; }
 .look-dark .tc-picker-search { background-color: var(--c-card); }
 .look-dark .tc .tc-compose { background-color: var(--c-card); }
 .look-dark .tc .tc-send { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
 .look-dark .tc-flash { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .tc-sheet-list > button.danger { color: #F08C82; }
+.look-dark .tc-sheet-confirm button.danger { color: #F08C82; }
 .look-dark .wc-tile { background-color: var(--c-inverse); }
 .look-dark .wc-open { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .session-note .session-note-actions .btn { background-color: color-mix(in srgb, #F2EEE7 16%, var(--c-card)); color: #D9D2CA; }
 .look-dark .chat-btn { color: var(--c-on-inverse); }
 .look-dark .item-chat { background-color: var(--c-card); }
 .look-dark .item-chat:hover { background-color: var(--c-inverse); }
+.look-dark .ed-spec-card { background-color: color-mix(in srgb, #FBF9F5 16%, var(--c-card)) !important; }
+.look-dark .ed-photo-btn { background-color: color-mix(in srgb, #FBF9F5 16%, var(--c-card)); color: #D9D2CA; }
 .look-dark .ed-photo-btn:hover { background-color: var(--c-card); }
+.look-dark .ed-pill { background-color: color-mix(in srgb, #EFE3D3 16%, var(--c-card)); color: #F08C82; }
 .look-dark .ed-pill-add { color: #D9D2CA; }
 .look-dark .ed-pill-add input { color: #D9D2CA; }
 .look-dark .ed-pill-add input::placeholder { color: #D9D2CA; }
+.look-dark .ed-chip { color: #D9D2CA; }
 .look-dark .ed-spec { color: #D9D2CA; }
 .look-dark .ed-spec-note { color: #D9D2CA; }
+.look-dark .ed-remove:hover { background-color: color-mix(in srgb, #F2EEE7 16%, var(--c-card)); }
 .look-dark .ed-spec input, .look-dark .ed-select select { background-color: var(--c-card); color: #D9D2CA; }
 .look-dark .ed-was { color: #F08C82; }
 .look-dark .ed-add { color: #D9D2CA; }
 .look-dark .ed-add:disabled { color: #D9D2CA; }
 .look-dark .ed-label { color: #F08C82; }
 .look-dark .ed-segments { background-color: var(--c-card); }
+.look-dark .ed-segments button { color: #D9D2CA; }
 .look-dark .ed-method-note { color: #D9D2CA; }
 .look-dark .item-archive:hover { background-color: var(--c-inverse); }
 .look-dark .arc-confirm .arc-error { color: #F08C82; }
@@ -6218,14 +6288,30 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .si .field input { background-color: var(--c-card); }
 .look-dark .si .name-btn { background-color: var(--c-card); }
 .look-dark .cd-delete h2 { color: #F08C82; }
+.look-dark .cd-note { background-color: color-mix(in srgb, #F3F1EE 16%, var(--c-card)); color: #D9D2CA; }
+.look-dark .cd-pending { background-color: color-mix(in srgb, #FFF6E5 16%, var(--c-card)); }
+.look-dark .cd-pending p { color: #E0C27A; }
+.look-dark .cd-status.waiting { background-color: color-mix(in srgb, #FFF1D6 16%, var(--c-card)); color: #E0C27A; }
+.look-dark .cd-status.ready { background-color: color-mix(in srgb, #FCECEA 16%, var(--c-card)); color: #F08C82; }
+.look-dark .cd-status.done, .look-dark .cd-status.cancelled { background-color: color-mix(in srgb, #EFEDEA 16%, var(--c-card)); color: #D9D2CA; }
 .look-dark .hq-btn.bone:hover { background-color: var(--c-card); }
 .look-dark .hq-pill.raised { background-color: var(--c-card); }
 .look-dark .hq-role.manager { background-color: var(--c-card); }
+.look-dark .hq .mg-sum-pill.ok { background-color: color-mix(in srgb, #E7E9D9 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .hq .mg-sum-pill.bad { background-color: color-mix(in srgb, #F3E4E1 16%, var(--c-card)); }
 .look-dark .hq-bar span { background-color: var(--c-inverse); }
+.look-dark .hq-table tr.is-hq { background-color: color-mix(in srgb, #F6F1E8 16%, var(--c-card)); }
 .look-dark .hq-picker-find { background-color: var(--c-card); }
 .look-dark .hq-pick.owner .hq-av { background-color: var(--c-card); }
 @media screen and (max-width: 900px) { .look-dark .hq-phone-menu .hq-nav a.active { color: var(--c-on-inverse); } }
+.look-dark .admin-main:has(> .yl) { background-color: color-mix(in srgb, #EDE6DA 16%, var(--c-card)); }
+.look-dark .temp-tag { background-color: color-mix(in srgb, #F5E6E2 16%, var(--c-card)); color: #F08C82; }
 .look-dark .temp-seg button.on { background-color: var(--c-ink); border-color: var(--c-ink); }
+.look-dark .temp-dot { background-color: color-mix(in srgb, #E3EADF 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .co-match.co-yes { color: #9FD4A8; }
+.look-dark .co-dot { background-color: color-mix(in srgb, #ECE6DC 16%, var(--c-card)); color: #D9D2CA; }
+.look-dark .co-checks li.co-yes .co-dot { background-color: color-mix(in srgb, #E3EADF 16%, var(--c-card)); color: #9FD4A8; }
+.look-dark .co-checks li.co-no .co-dot { background-color: color-mix(in srgb, #F5E0DD 16%, var(--c-card)); color: #F08C82; }
 .look-dark .si .field select { background-color: var(--c-card); }
 .look-dark .su-link { background-color: var(--c-card); }
 .look-dark .si .field small.su-ok { color: #9FD4A8; }
@@ -6238,12 +6324,18 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .ab-sec h3, .look-dark .ab-step, .look-dark .ab-chips-label, .look-dark .ab-check dt { color: #D9D2CA; }
 .look-dark .ab-kind-copy small { color: #D9D2CA; }
 .look-dark .ab-radio { background-color: var(--c-card); }
+.look-dark .ab-kind-img { background-color: color-mix(in srgb, #E7DECF 16%, var(--c-card)); }
+.look-dark .ab-thumb { background-color: color-mix(in srgb, #E7DECF 16%, var(--c-card)); }
 .look-dark .ab-photo-copy p, .look-dark .ab-hint { color: #D9D2CA; }
 .look-dark .ab-field input { background-color: var(--c-card); }
 .look-dark .ab-money i { color: #D9D2CA; }
+.look-dark .ab-dupe { background-color: color-mix(in srgb, #F7E9C9 16%, var(--c-card)); color: #E0C27A; }
+.look-dark .ab-dupe a { color: #E0C27A; }
 .look-dark .ab-foot-note { color: #D9D2CA; }
+.look-dark .ab-progress i { background-color: color-mix(in srgb, #D2C7B6 16%, var(--c-card)); }
 .look-dark .ab-tips ul { color: #D9D2CA; }
 .look-dark .ab-phone-photo p { color: #D9D2CA; }
+.look-dark .ab-new { background-color: color-mix(in srgb, #CFE0F0 16%, var(--c-card)); color: #8FB8E3; }
 /* ── end look-dark-surfaces ── */
 /* a look's dark: the admin sidebar's pinned foot fades into the dark panel, not into light */
 @media screen and (min-width: 901px) { .look-dark .admin-back { box-shadow: 0 -12px 16px -6px var(--c-inverse); } }

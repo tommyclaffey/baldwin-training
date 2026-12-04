@@ -22,6 +22,7 @@ const D_END = '/* ── end mise-dark-surfaces ── */';
 const KEEP_WHITE = /^(\.qr\b|\.ab-qr\b|\.color-field|\.prp-switch|\.pbp-pause|\.spin-chip|\.mi-sheet-page|body\b)/;
 /** A literal type colour that can't be read on the dark raised surface (#1E1A18, under 4.5:1): its light twin of the same
  *  family, green, red, blue or neutral (the spec's dark tones). Readable colours are left alone. */
+const lumHex = (hex) => { const n = parseInt(hex.slice(1, 7), 16); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f((n >> 16) & 255) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); };
 function darkTwin(hex) {
   const n = parseInt(hex.slice(1), 16), rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
@@ -81,10 +82,6 @@ export function buildLookDark(css) {
   const cut = (c, a0, b0) => { const a = c.indexOf(a0), b = c.indexOf(b0); return a >= 0 && b > a ? c.slice(0, a) + c.slice(b + b0.length) : c; };
   const src = cut(cut(css, L_START, L_END), D_START, D_END).replace(/\/\*[\s\S]*?\*\//g, '');
   const out = [];
-  // the classes that carry their own pastel background somewhere (a status chip, a late row): their type keeps its own
-  // dark colour in the dark, since the pastel stays too
-  const pastel = new Set();
-  for (const m of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/(?:^|;)\s*background(?:-color)?\s*:\s*#[0-9a-f]{3,6}\b/i.test(m[2]) && !/(?:^|;)\s*background(?:-color)?\s*:\s*(#fff\b|#ffffff\b)/i.test(m[2])) for (const c of m[1].matchAll(/\.([a-z][\w-]*)/gi)) pastel.add(c[1]);
   const rules = (text, media) => {
     let j = 0;
     while (j < text.length) {
@@ -103,13 +100,16 @@ export function buildLookDark(css) {
       const bg = bgDecl ? bgDecl[1] : '';
       const inkFill = /var\(--(ink|ink-2|ink-fill)\b/.test(bg) && !/gradient/.test(bg);
       const white = /^\s*(#fff\b|#ffffff\b|white\b)/i.test(bg);
-      const ownBg = /^\s*#[0-9a-f]{3,6}\b/i.test(bg) && !white;
+      const lit = /^\s*(#[0-9a-f]{6})\b/i.exec(bg);
+      // a pale surface of its own (a late row, a status chip, a "new" tag): a dark tint of the same colour, so its type
+      // (light in the dark) reads on it; a dark fill of its own keeps its own light type
+      const pale = !white && lit && lumHex(lit[1]) > 0.55 ? lit[1] : null;
+      const ownBg = /^\s*#[0-9a-f]{3,6}\b/i.test(bg) && !white && !pale;
       const colDecl = /(?:^|;)\s*color\s*:\s*([^;]+)/i.exec(body);
       const col = colDecl ? colDecl[1].trim() : '';
       const creamText = /^var\(--cream\)/.test(col);
       const ink = /^(#[0-9a-f]{6})\b/i.exec(col);
-      const onPastel = [...head.matchAll(/\.([a-z][\w-]*)/gi)].some((c) => pastel.has(c[1]));
-      const twin = ink && !ownBg && !inkFill && !onPastel ? darkTwin(ink[1]) : null;
+      const twin = ink && !ownBg && !inkFill ? darkTwin(ink[1]) : null;
       // (Your Look keeps its own Mise A2 paint in every look: .yl; a certificate is paper, light in the dark: .cert)
       const sels = head.split(/,(?![^(]*\))/).map((x) => x.trim()).filter((x) => x && !/^(\.brand-mise|\.look-roles|\.look-glass|\.look-dark|\.demo-pick\.mise|html|:root|body\b|\.yl\b|\.yl-|\.cert\b|\.cert-)/.test(x) && !KEEP_WHITE.test(x));
       if (!sels.length) { j = close + 1; continue; }
@@ -119,6 +119,7 @@ export function buildLookDark(css) {
       const decl = [
         inkFill ? (chosen ? `background-color: var(--c-ink)${bi}; border-color: var(--c-ink);` : btn ? `background-color: var(--c-inverse-raised)${bi}; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16);` : `background-color: var(--c-inverse)${bi};`) : '',
         white ? `background-color: var(--c-card)${bi};` : '',
+        pale ? `background-color: color-mix(in srgb, ${pale} 16%, var(--c-card))${bi};` : '',
         creamText ? (inkFill && chosen ? `color: var(--c-page)${ci};` : `color: var(--c-on-inverse)${ci};`) : twin ? `color: ${twin}${ci};` : '',
       ].filter(Boolean).join(' ');
       if (decl) out.push({ media, sel: sels.map((x) => '.look-dark ' + x).join(', '), decl });

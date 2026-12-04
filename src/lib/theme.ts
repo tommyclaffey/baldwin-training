@@ -608,7 +608,7 @@ export function darkOf(t: Theme): Theme {
       ink: on,
       inkMuted: arr('inkMuted', (i) => muted([0.3, 0.32, 0.18, 0.42, 0.46][i] ?? 0.3)),
       accentText: arr('accentText', () => accOnDark),
-      inverse: up_(0.1), inverseRaised: [up_(0.15), up_(0.22)], inverseChip: up_(0.18), inverseLine: [up_(0.18), up_(0.26)],
+      inverse: up_(0.1), inverseRaised: [up_(0.15), up_(0.22)], inverseChip: up_(0.155), // (a chip a step under its raised panel: Testa Barra's spec chips 4.5:1) inverseLine: [up_(0.18), up_(0.26)],
       accentOnLight: arr('accentOnLight', (i) => c('accentOnDark', i)), onAccentOnLight: arr('onAccentOnLight', (i) => c('onAccent', i)),
       edgeStrong: [accOnDark, on], edgeMuted: muted(0.32), edgeSoft: up_(0.36), outlineOnDark: up_(0.45),
       button: btn, onButton: onBtn, buttonOnDark: btn, onButtonOnDark: onBtn,
