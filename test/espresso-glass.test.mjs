@@ -220,7 +220,9 @@ test('browser: the theme toggle switches Mise to dark, stays dark after a reload
     assert.ok(await until(`document.documentElement.classList.contains('mise-dark') && !!document.querySelector('.side .theme-toggle[aria-pressed="true"]')`), 'still dark after the reload');
     // Mise never fetches DM Serif Display (the shared stylesheet declares it for the other looks' tools)
     assert.equal(await ev(`[...document.fonts].filter(f=>/DM Serif/.test(f.family)).every(f=>f.status==='unloaded')`), true);
-    assert.equal(await ev(`[...document.fonts].some(f=>/Instrument Serif/.test(f.family)&&f.status==='loaded')`), true);
+    // CI fetches Google Fonts more slowly: wait for the font to finish loading instead of checking once
+    await ev(`document.fonts.ready.then(()=>true)`);
+    assert.equal(await until(`[...document.fonts].some(f=>/Instrument Serif/.test(f.family)&&f.status==='loaded')`, 20000), true, 'Instrument Serif loads');
     // The Baldwin's demo, with the same choice on the device: no toggle, no dark
     await demo('baldwin');
     assert.ok(await until(`!!document.querySelector('.side')`));
