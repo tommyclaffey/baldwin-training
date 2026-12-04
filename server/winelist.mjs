@@ -39,6 +39,12 @@ function row(p, d, title, line, width) {
   return r;
 }
 const line = (...parts) => parts.filter(Boolean).join(' · ');
+/** Dec 4 (Tommy: "padding is off"): one list, one row height. When a list mixes glass rows (11 above and below) with
+ *  bottle-only rows (8), every row takes the glass row's room, so the dividers fall evenly. */
+function evenRows(p, rows, mixed = new Set(rows.map((r) => JSON.stringify(r.pd))).size > 1) {
+  if (mixed) for (const r of rows) r.pd = [...p.glassRow.pd];
+  return rows;
+}
 
 /** The Wine page: glass lists, sommelier selections, and the bottle list by country. */
 export function fillWinePage(page, wines, basePage) {
@@ -103,13 +109,14 @@ export function fillWineShelf(page, slug, title, wines, basePage) {
   const lineFor = (d) => line(d.grape, d.region, d.size, d.list === 'Sommelier selection' && 'Sommelier selection');
   if (!wide) {
     const inner = width - pad;
-    const rows = list.map((d) => row(p, d, d.name, lineFor(d), inner));
+    const rows = evenRows(p, list.map((d) => row(p, d, d.name, lineFor(d), inner)));
     if (head) head.w = inner;
     card.c = [...before, ...(hasGlass && head ? [head] : []), ...rows, ...after];
   } else {
     const gap = 32, colW = (width - pad - gap) / 2, half = Math.ceil(list.length / 2);
+    const mixed = list.some((d) => isGlass(d) && d.glass) && list.some((d) => !(isGlass(d) && d.glass)); // both columns line up
     const col = (items, i) => ({ t: 'F', n: 'Column ' + i, w: colW, h: 10, sh: 'F', sv: 'H', lm: 'V',
-      c: [...(items.some((d) => isGlass(d) && d.glass) && head ? [{ ...clone(head), w: colW }] : []), ...items.map((d) => row(p, d, d.name, lineFor(d), colW))] });
+      c: [...(items.some((d) => isGlass(d) && d.glass) && head ? [{ ...clone(head), w: colW }] : []), ...evenRows(p, items.map((d) => row(p, d, d.name, lineFor(d), colW)), mixed)] });
     card.c = [...before, { t: 'F', n: 'Columns', w: width - pad, h: 10, sh: 'F', sv: 'H', lm: 'H', gap, c: [col(list.slice(0, half), 1), col(list.slice(half), 2)] }, ...after];
   }
   for (const c of card.c) if (c.n === 'Footnote') c.w = width - pad;

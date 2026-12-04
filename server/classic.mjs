@@ -97,8 +97,10 @@ export function classicPage(tpl, e, ctx) {
       const t = texts(c);
       setText(t[0], r.name); setText(t[1], r.note || '');
       // the last riff has no divider under it
-      if (i === riffList.length - 1) { const last = kids[kids.length - 1]; c.st = last.st; c.sws = last.sws; c.sw = last.sw; }
-      else { c.st = kids[0].st; c.sws = kids[0].sws; c.sw = kids[0].sw; }
+      // Dec 4 (Tommy: "padding is off"): the room above the divider goes with the divider, so a linked riff cloned
+      // from the old last row (no divider, no bottom padding) doesn't sit its note on the line
+      const look = i === riffList.length - 1 ? kids[kids.length - 1] : kids[0];
+      c.st = look.st; c.sws = look.sws; c.sw = look.sw; c.pd = look.pd ? [...look.pd] : undefined;
       return c;
     });
     riffs.c = [...riffs.c.filter((k) => !startsWith('Riff · ')(k)), ...made];
