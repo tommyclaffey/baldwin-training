@@ -5305,6 +5305,13 @@ td > .temp-tag { display: flex; width: max-content; }
 @media screen and (max-width: 859px) { .brand-mise .tip-title { font-size: 50px; } }
 .brand-mise :is(.admin-page h1, .editor h1) { font-family: 'Instrument Serif', Georgia, serif !important; font-style: italic !important; font-weight: 400 !important; letter-spacing: -.01em !important; font-size: 72px; line-height: 1; }
 @media screen and (max-width: 859px) { .brand-mise :is(.admin-page h1, .editor h1) { font-size: 50px; } }
+/* Prep's title (Bar Prep, Kitchen Prep): 72 on desktop already (the look's page title); 44 on phones → 50 like the rest */
+@media screen and (max-width: 859px) { .brand-mise .prp-title { font-size: 50px !important; line-height: 1 !important; } }
+/* Dec 4: the HQ sidebar's counts (Companies, Mise Team) were a dark chip that vanished on dark glass. Every neutral count is
+   an ink-tinted circle that follows the mode (ink on light, cream on dark), same size and centring as the admin's counts;
+   alert counts (Deletions) stay fig. */
+.brand-mise .hq-count:not(.alert) { background: rgb(var(--eg-ink-rgb) / .12); color: var(--eg-ink); }
+.brand-mise .hq-count.alert { background: var(--eg-fig); color: #FFFFFF; }
 /* Drawn titles on phones: the moment title (Instrument Serif Italic) 50; page titles size as they did on Nov 18 */
 @media screen and (max-width: 859px) {
   .brand-mise .ftext.mt-moment { font-size: min(50px, 13vw) !important; line-height: 1 !important; }
