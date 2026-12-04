@@ -55,6 +55,25 @@ test('liquid glass CSS: Mise only, a rim and sheen on glass, capsules per object
   for (const m of css.matchAll(/rgb\(176 55 47 \/ \.(\d+)\), transparent/g)) assert.ok(+('0.' + m[1]) <= 0.11, 'light fig glow ≤ 11 %');
 });
 
+
+test('clean-up (Dec 4): the thermometer zone names are ink on Mise glass; wide diagrams keep their drawn size; the admin foot is backed', async () => {
+  const T = await import('../src/lib/theme.ts');
+  const page = JSON.parse(read('public/content/pages/31-2.json'));
+  const themed = T.themePage(structuredClone(page), T.THEMES.mise);
+  const labels = [];
+  (function walk(n) { if (n.t === 'T' && /^(COLD|DANGER|HOT) /.test(n.s || '')) labels.push(n.f?.[0]?.c); (n.c || []).forEach(walk); })(themed.main);
+  assert.equal(labels.length, 3); assert.ok(labels.every((c) => c !== '#FFFFFF'), 'not white on the light glass: ' + labels);
+  const baldwin = T.themePage(structuredClone(page), T.THEMES.baldwin); const bl = [];
+  (function walk(n) { if (n.t === 'T' && /^(COLD|DANGER|HOT) /.test(n.s || '')) bl.push(n.f?.[0]?.c); (n.c || []).forEach(walk); })(baldwin.main);
+  assert.ok(bl.every((c) => c === '#FFFFFF'), 'The Baldwin keeps them white on its dark panel');
+  const fn = read('src/components/FigmaNode.tsx');
+  assert.match(fn, /const REFLOW = new Set\(\['wide', 'mid', 'big', 'fixh'\]\)/);
+  assert.match(fn, /<DiagramContext\.Provider value>\{box\}<\/DiagramContext\.Provider>/, 'a swiping diagram tells its parts');
+  const css = read('src/styles.css');
+  assert.match(css, /\[data-name="Service timeline"\] \[data-name="Track"\] \{ overflow: visible !important; \}/);
+  assert.match(css, /\.brand-mise \.admin-back \{ background-color: rgb\(249 247 245 \/ \.96\)/, 'the pinned link sits on a band');
+});
+
 /* ── In the browser (Mise demo): no glass is clipped by a box around it, chips are capsules, the riffs line up ── */
 const root = new URL('..', import.meta.url).pathname;
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
@@ -91,6 +110,12 @@ test('browser: Mise glass is never clipped square, its chips are capsules, and r
     assert.ok(await until(`!!document.querySelector('[data-name="Riff · Vesper"]')`), 'the Martini riffs');
     const pads = await ev(`['Riff · Gibson','Riff · Vesper'].map(n=>getComputedStyle(document.querySelector('[data-name="'+n+'"]')).paddingBottom)`);
     assert.equal(pads[0], pads[1], 'Gibson and Vesper share their bottom padding');
+    // on a phone the service timeline swipes at its drawn size: round 34 px steps, nothing outside the card
+    await send('Emulation.setDeviceMetricsOverride', { width: 402, height: 874, deviceScaleFactor: 1, mobile: true });
+    await send('Page.navigate', { url: `${base}/steps-of-service` });
+    assert.ok(await until(`!!document.querySelector('[data-name="Service timeline"] .swipe-x [data-name="Node 1"]')`), 'the timeline');
+    const tl = await ev(`(()=>{const s=document.querySelector('[data-name="Service timeline"] .swipe-x');const n=s.querySelector('[data-name="Node 1"]').getBoundingClientRect();const card=s.closest('.glass').getBoundingClientRect();const line=s.querySelector('[data-name="Line"]').getBoundingClientRect();return [Math.round(n.width),Math.round(n.height),s.scrollWidth>=1024,s.getBoundingClientRect().right<=card.right]})()`);
+    assert.deepEqual(tl, [34, 34, true, true], 'round steps, full width to swipe, inside the card');
   } finally {
     try { ws?.close(); } catch { /* gone */ }
     proc.kill(); server.kill();
