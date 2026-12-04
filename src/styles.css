@@ -5765,3 +5765,10 @@ td > .temp-tag { display: flex; width: max-content; }
 @media screen and (max-width: 1239px) { .brand-mise .mobile-brand .look-logo-box { height: 24px !important; } } /* Dec 4: the logo sits inside its capsule with room (uniform scale) */
 /* Dec 4: in the dark, a checked checklist box is cream, so its tick is espresso (it was drawn cream on cream, there since Dec 2) */
 .brand-mise.mise-dark .is-ctl[role="checkbox"][aria-checked="true"] [data-name="Checkbox"] svg path[stroke] { stroke: #121011; }
+/* Dec 4: the bottles in "On Our Shelf" (server/shelf.mjs, drawn white pills with a line) are capsules of glass too */
+.brand-mise [data-name^="Bottle · "] {
+  background-color: var(--lq-cap) !important; background-image: var(--lq-sheen); border-color: transparent !important;
+  box-shadow: var(--lq-rim), var(--glass-line), var(--lq-lift) !important; border-radius: 999px !important;
+}
+.brand-mise [data-name^="Bottle · "].flink:hover { background-color: rgb(255 255 255 / .9) !important; opacity: 1; }
+.brand-mise.mise-dark [data-name^="Bottle · "].flink:hover { background-color: rgb(255 255 255 / .16) !important; }

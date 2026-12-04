@@ -44,6 +44,7 @@ test('liquid glass CSS: Mise only, a rim and sheen on glass, capsules per object
   assert.match(css, /\.fn:has\(> :is\(\.glass, \.gl-allergen\)\)[^{]*:not\([^{]*\.carousel[^{]*\{\s*overflow: visible !important;/, 'the plain boxes right around glass do not clip it');
   assert.match(css, /:is\(\.glass\.gl-chip, \.glass\.gl-btn\) \{[^}]*box-shadow: var\(--lq-rim\), var\(--glass-line\), var\(--lq-lift\)/, 'every capsule has its own rim and lift');
   assert.match(css, /\.mobile-brand \{[^}]*border-radius: 999px/, 'the phone bar: a logo capsule, not a band');
+  assert.match(css, /\[data-name\^="Bottle · "\] \{[^}]*box-shadow: var\(--lq-rim\), var\(--glass-line\), var\(--lq-lift\) !important/, 'the shelf bottles are capsules too');
   // the checklist's hover and focus sit on the checkbox's own box: an outline pulled inside, never a ring outside it
   assert.match(css, /\.is-ctl\[role="checkbox"\]:hover \[data-name="Checkbox"\] \{ box-shadow: none; \}/, 'no ring outside the box');
   assert.match(css, /:not\(\[aria-checked="true"\]\):hover \[data-name="Checkbox"\] \{\s*outline: 2px solid var\(--eg-fig\); outline-offset: -2px;/, 'the hover ring sits inside the box');
