@@ -186,7 +186,7 @@ export function accountHtml(co, sub = null) {
   const card = shareFor(co);
   const brand = lookOf(co);
   const spec = /^look-\d+$/.test(brand) ? dataSpec(brand) : null; // Nov 22: a look made in Your Look brings its paint
-  return pageHtml(headTags(card, { url: `${SITE}/${co.slug}${sub ? '/' + sub : ''}`, account: { slug: co.slug, name: co.name, brand, ...(spec ? { lookSpec: spec } : {}) } }));
+  return pageHtml(headTags(card, { url: `${SITE}/${co.slug}${sub ? '/' + sub : ''}`, account: { slug: co.slug, name: co.name, brand, glass: co.look_glass !== 0, ...(spec ? { lookSpec: spec } : {}) } })); // Dec 4: and its glass switch
 }
 /** Every other page: the Mise card. Nov 23: /sign-in and /join say their own address. */
 export const AUTH_PAGES = ['sign-in', 'join', 'set-up-sign-in']; // Nov 25: Set Up Your Sign-In (section 50)

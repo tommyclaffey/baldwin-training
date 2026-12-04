@@ -2,7 +2,7 @@
 // that account's link-preview card and a <meta name="mise-account"> naming it (server/links.mjs): its address, name and
 // look. Never its join code: staff still type that, on a sign-in that already wears the account's look.
 // Nov 23: also /<account>/sign-in (the same) and /<account>/join (its Join with a Code), see ./authroute.ts.
-import { asBrand, registerLook, type Brand } from './theme';
+import { asBrand, registerLook, setLookGlass, type Brand } from './theme';
 import { authRouteFor } from './authroute';
 
 export type AccountLink = { slug: string; name: string; brand: Brand };
@@ -17,6 +17,7 @@ export function accountLink(): AccountLink | null {
     const a = raw ? JSON.parse(raw) : null;
     if (a && typeof a.slug === 'string' && /^[a-z0-9-]{2,40}$/.test(a.slug) && typeof a.name === 'string') {
       if (a.lookSpec) registerLook(a.brand, a.lookSpec, { quiet: true }); // Nov 22: a look made in Your Look
+      if (typeof a.glass === 'boolean') setLookGlass(a.glass); // Dec 4: its sign-in wears the company's glass choice
       read = { slug: a.slug, name: a.name, brand: asBrand(a.brand) };
     }
   } catch { /* no account */ }
