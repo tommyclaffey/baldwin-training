@@ -130,5 +130,6 @@ test('the A2 styles apply only under the Mise look (.brand-mise)', () => {
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.split('{')).filter((r) => r.length === 2);
   const uses = rules.filter(([, body]) => /var\(--(c-primary|c-on-primary|c-primary-pressed|nav-active-tint|nav-active-bar|c-progress|c-progress-on-dark|c-control|c-unread|c-on-unread)\)/.test(body));
   assert.ok(uses.length >= 8, 'the A2 rules are there');
-  for (const [sel] of uses) for (const one of sel.split(/,(?![^(]*\))/)) assert.match(one.trim(), /^\.brand-mise /, one.trim());
+  // (Dec 4: a custom look under its own glass has the one main action too, in its own button colour: .look-glass)
+  for (const [sel] of uses) for (const one of sel.split(/,(?![^(]*\))/)) assert.match(one.trim(), /^\.(brand-mise|look-glass) /, one.trim());
 });

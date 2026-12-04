@@ -132,7 +132,10 @@ test('a look as data fills every role of a theme; the hand-built looks are untou
   // the four built-in looks are the same objects as before (snapshot of a few values each)
   assert.deepEqual(T.BRAND_IDS, ['baldwin', 'mise', 'testabarra', 'jbaldwins']);
   assert.equal(T.THEMES.jbaldwins.colors.accent[0], '#C9A455'); assert.equal(T.THEMES.testabarra.colors.inverse, '#1F2A44'); assert.equal(T.THEMES.baldwin.colors.page, '#F2EEE7');
-  assert.equal(T.lookTheme('baldwin'), T.THEMES.baldwin);
+  // Dec 4: a hand-built look is drawn as a paint of its THEMES entry (its heading scale, its glass when the company has it
+  // on), never a changed copy of the entry
+  assert.equal(T.color(T.lookTheme('baldwin'), 'page'), T.THEMES.baldwin.colors.page);
+  assert.equal(T.THEMES.baldwin.glass, undefined); assert.equal(T.THEMES.baldwin.heads, undefined);
   assert.equal(T.lookTheme('look-424242'), T.THEMES.mise, 'a data look not here yet draws in Mise until its paint arrives');
 });
 
@@ -182,6 +185,22 @@ test('gating: Custom Brand owners use it; a Foundation owner sees the upgrade ca
   assert.equal((await harborOwner('/api/your-look/blank', { method: 'POST' })).status, 403);
   assert.equal((await staff('/api/your-look')).status, 403);
   assert.equal((await anon('/api/your-look')).status, 401);
+});
+
+test('Liquid Glass (Dec 4): on by default; the owner turns it off and on; the session carries it; Foundation and staff can’t', async () => {
+  assert.equal((await owner('/api/me')).data.user.lookGlass, true, 'on by default');
+  assert.equal((await owner('/api/your-look')).data.glass, true);
+  assert.equal((await owner('/api/your-look/glass', { method: 'POST', body: { on: 'yes' } })).status, 400);
+  assert.equal((await owner('/api/your-look/glass', { method: 'POST', body: { on: false } })).status, 200);
+  assert.equal((await owner('/api/me')).data.user.lookGlass, false);
+  assert.equal((await staff('/api/me')).data.user.lookGlass, false, 'the whole company');
+  assert.equal(db().prepare('SELECT look_glass g FROM companies WHERE id = 1').get().g, 0);
+  assert.ok(db().prepare("SELECT 1 FROM audit WHERE action = 'your look: liquid glass' AND detail = 'off'").get(), 'the log has it');
+  assert.equal((await owner('/api/your-look/glass', { method: 'POST', body: { on: true } })).status, 200);
+  assert.equal((await owner('/api/me')).data.user.lookGlass, true);
+  assert.equal((await harborOwner('/api/your-look/glass', { method: 'POST', body: { on: false } })).status, 403, 'Foundation: the upgrade card');
+  assert.equal((await staff('/api/your-look/glass', { method: 'POST', body: { on: false } })).status, 403);
+  assert.equal((await anon('/api/your-look/glass', { method: 'POST', body: { on: false } })).status, 401);
 });
 
 test('the read refuses private and local addresses (the server reads nothing)', async () => {

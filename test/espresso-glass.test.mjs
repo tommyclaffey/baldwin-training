@@ -91,7 +91,7 @@ test('allergens (Tommy, Dec 2: "always clearly visible", "Do a glassy red"): dee
 
 test('the Espresso Glass CSS only applies under the Mise look; the generated blocks are current; dark is a choice, not the phone setting', () => {
   const css = read('src/styles.css');
-  const block = css.slice(css.indexOf('/* ══ Espresso Glass'));
+  const block = css.slice(css.indexOf('/* ══ Espresso Glass'), css.indexOf('/* ══ Dec 4: liquid glass and light / dark for every look')); // (every other look's glass follows: test/brand-glass.test.mjs)
   assert.ok(block.length > 2000);
   const rules = block.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]*\{/g, '').split('}').map((r) => r.split('{')).filter((r) => r.length === 2 && r[0].trim());
   // split a selector list on its top-level commas (not those inside :is(…) / :not(…))
@@ -123,7 +123,7 @@ const lum = (hex) => { const n = parseInt(hex.slice(1, 7), 16); const f = (v) =>
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const over = (fg, bg, o) => '#' + [1, 3, 5].map((i) => Math.round(o * parseInt(fg.slice(i, i + 2), 16) + (1 - o) * parseInt(bg.slice(i, i + 2), 16)).toString(16).padStart(2, '0')).join('').toUpperCase();
 
-test('dark: the spec’s Dark values, a mode kept per device, Mise only', () => {
+test('dark: the spec’s Dark values, a mode kept per device and per look', () => {
   const c = (r) => T.color(D, r).toUpperCase();
   assert.deepEqual([c('page'), c('card'), c('ink'), c('inkMuted'), c('accentText')], ['#121011', '#1E1A18', '#F5F1EC', '#A79E95', '#8FB8E3']);
   assert.deepEqual(D.primary, { fill: '#C2453C', ink: '#FFFFFF', pressed: '#A63A32' }, 'fig as a fill, white label');
@@ -135,7 +135,7 @@ test('dark: the spec’s Dark values, a mode kept per device, Mise only', () => 
   T.setMiseMode('dark');
   try {
     assert.equal(T.lookTheme('mise'), D);
-    for (const id of CUSTOM) assert.equal(T.lookTheme(id), T.THEMES[id], `${id} never changes`);
+    for (const id of CUSTOM) { assert.ok(!T.lookTheme(id).dark, `${id}: Mise's choice is Mise's (each look keeps its own, Dec 4)`); assert.equal(T.color(T.lookTheme(id), 'page'), T.color(T.THEMES[id], 'page')); }
   } finally { T.setMiseMode('light'); }
   assert.equal(T.lookTheme('mise'), M);
   // body 4.5:1 / UI 3:1 on the dark glass over the espresso page
@@ -182,7 +182,7 @@ const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/
 const BROWSER = CHROME && fs.existsSync(path.join(root, 'dist/index.html')) ? {} : { skip: 'needs a build (npm run build) and Chrome' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 void spawn;
-test('browser: the theme toggle switches Mise to dark, stays dark after a reload, never appears in another look; Mise fetches no DM Serif Display', BROWSER, async () => {
+test('browser: the theme toggle switches Mise to dark, stays dark after a reload; every look keeps its own choice; Mise fetches no DM Serif Display', BROWSER, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bt-dark-'));
   const { server, base } = await startServer({ ...process.env, DATA_DIR: dir, OWNER_EMAIL: 'owner@dark.test', PREP_WEEKLY: 'off' });
   const { proc, port, profile } = await startChrome(CHROME, { profilePrefix: 'bt-dark-chrome-' });
@@ -223,12 +223,16 @@ test('browser: the theme toggle switches Mise to dark, stays dark after a reload
     // CI fetches Google Fonts more slowly: wait for the font to finish loading instead of checking once
     await ev(`document.fonts.ready.then(()=>true)`);
     assert.equal(await until(`[...document.fonts].some(f=>/Instrument Serif/.test(f.family)&&f.status==='loaded')`, 20000), true, 'Instrument Serif loads');
-    // The Baldwin's demo, with the same choice on the device: no toggle, no dark
+    // The Baldwin's demo, with Mise's dark chosen on the device: The Baldwin keeps its own choice (light), and has its own
+    // toggle (Dec 4, Tommy: "a light and dark mode button would be good too"), which turns The Baldwin dark, not Mise
     await demo('baldwin');
     assert.ok(await until(`!!document.querySelector('.side')`));
     await sleep(800);
-    assert.equal(await ev(`document.documentElement.classList.contains('mise-dark')||document.documentElement.classList.contains('brand-mise')`), false);
-    assert.equal(await ev(`document.querySelectorAll('.theme-toggle').length`), 0);
+    assert.equal(await ev(`document.documentElement.classList.contains('mise-dark')||document.documentElement.classList.contains('brand-mise')||document.documentElement.classList.contains('look-dark')`), false);
+    assert.ok(await ev(`document.querySelectorAll('.theme-toggle').length`) >= 1, 'every look has the toggle');
+    await ev(`document.querySelector('.side .theme-toggle').click()`);
+    assert.ok(await until(`document.documentElement.classList.contains('look-dark')`), 'The Baldwin goes dark');
+    assert.equal(await ev(`[localStorage.getItem('look-theme:baldwin'), localStorage.getItem('mise-theme')].join()`), 'dark,dark');
   } finally {
     try { ws?.close(); } catch { /* gone */ }
     proc.kill(); server.kill();

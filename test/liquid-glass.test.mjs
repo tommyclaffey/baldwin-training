@@ -13,7 +13,7 @@ import { startServer, startChrome } from './helpers.mjs';
 
 const read = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const find = (n, f) => { if (f(n)) return n; for (const c of n.c || []) { const r = find(c, f); if (r) return r; } return null; };
-const block = () => { const css = read('src/styles.css'); return css.slice(css.indexOf('/* ══ Dec 4: Liquid glass')); };
+const block = () => { const css = read('src/styles.css'); const a = css.indexOf('/* ══ Dec 4: Liquid glass'), b = css.indexOf('/* ══ Dec 4: liquid glass and light / dark for every look'); return css.slice(a, b > a ? b : undefined); }; // (Mise's; every other look's follows, test/brand-glass.test.mjs)
 
 test('riffs: every row with a divider has the same room above it, linked or not; the last has neither', () => {
   const idx = baseIndex();
