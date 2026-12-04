@@ -35,7 +35,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setMailOn(!!me.mailOn);
       setLegal(me.legal?.public ? me.legal : { public: false, supportEmail: null });
       markDemo(!!me.user?.demo);
-      setSessionBrand(me.user?.brand, me.user?.lookSpec); // Nov 11: the look follows the company (Nov 22: a data look brings its paint)
+      setSessionBrand(me.user?.brand, me.user?.lookSpec, me.user?.lookGlass); // Nov 11: the look follows the company (Nov 22: a data look brings its paint; Dec 4: and its glass switch)
       setUser(me.user); setSetup(me.setupNeeded); setSuperSetup(me.superSetupNeeded);
     } catch { setUser(null); setSessionBrand(null); }
     setLoaded(true);

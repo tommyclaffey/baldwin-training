@@ -344,12 +344,20 @@ export function openDb(file = path.join(DATA_DIR, 'baldwin.db')) {
   migrateTemp(db); // Nov 24: temporary passwords and PINs (server/temppass.mjs)
   migrateSignup(db); // Nov 25: Start Your Restaurant (server/signup.mjs): companies.signed_up_at, signup_pending
   migrateTips(db); // Nov 25: Tip Tracker (server/tips.mjs): tip_shifts, tip_owed, tip_payments
+  migrateGlass(db); // Dec 4: companies.look_glass, Your Look's liquid glass switch (server/yourlook.mjs)
   // The Hospitality Program's acknowledgments (Nov 11, server/acks.mjs): its own table, made here too, so a demo copy
   // can be seeded and dropped on any database (no migration number, like brand).
   db.exec(`CREATE TABLE IF NOT EXISTS program_acks(user_id INT NOT NULL, store_id INT NOT NULL, company_id INT, level TEXT NOT NULL,
     name TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY(user_id, store_id, level))`);
   watchContent(db); // Nov 11: cached indexes and quiz pools drop the moment the book changes (server/cache.mjs)
   return db;
+}
+
+/** Dec 4 (Tommy: "switch option would be nice"): a company's look wears liquid glass unless the owner turns it off in Your
+ *  Look. 1 = on (every company, by default), 0 = the look exactly as it was. Mise always wears it. A column check, like brand. */
+export function migrateGlass(db) {
+  const cols = db.prepare('PRAGMA table_info(companies)').all().map((c) => c.name);
+  if (!cols.includes('look_glass')) db.exec('ALTER TABLE companies ADD COLUMN look_glass INTEGER NOT NULL DEFAULT 1');
 }
 
 /** Look per company (Nov 11, Tommy: a Mise demo beside The Baldwin's): the column is companies.brand. 'mise' = the Mise

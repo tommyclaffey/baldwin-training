@@ -249,7 +249,18 @@ export function yourLookRoutes({ db, fail, sendJson, readJson, isDemo, limiter, 
           beforeLook: lastBefore && st ? lookOfStore({ ...co, brand: lastBefore.company }, { ...st, look: lastBefore.stores?.[st.id] ?? null }) : null } : null,
         draft: draft ? { id: lookId(draft.id), name: draft.name, status: draft.status, source: draft.source_url, updatedAt: draft.updated_at } : null,
         reading: reading ? reading.id : null, aiOn: !!process.env.ANTHROPIC_API_KEY && process.env.LOOK_AI !== 'off',
+        glass: co.look_glass !== 0, // Dec 4: the liquid glass switch
       });
+    }
+
+    // Dec 4 (Tommy: "switch option would be nice"): liquid glass on or off for the company's look (every store's custom look)
+    if (p === '/api/your-look/glass' && m === 'POST') {
+      canWrite();
+      const b = await readJson(req);
+      if (typeof b?.on !== 'boolean') fail(400, 'Say on or off.');
+      db.prepare('UPDATE companies SET look_glass = ? WHERE id = ?').run(b.on ? 1 : 0, co.id);
+      log('liquid glass', b.on ? 'on' : 'off');
+      return sendJson(res, 200, { ok: true, glass: b.on });
     }
 
     // 1–2 · Paste, Read: the read runs on; the app asks how it's going

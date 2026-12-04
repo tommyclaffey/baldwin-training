@@ -168,6 +168,7 @@ export function accountRoutes({ db, fail, sendJson, readJson, str, isSecure }) {
     ...publicUser(u), workingIn: companyOf(u), workingInName: companyRow(companyOf(u))?.name || null, demo: !!companyRow(u.company_id)?.demo, pinSignIn: u.role === 'manager' && !u.password_hash && !!u.pin_hash, hq: !!companyRow(companyOf(u))?.internal, // Nov 16: Mise Academy (HQ) keeps one store
     // Nov 11: the look follows the company; Nov 16: its plan decides; Nov 17: the store being worked in can wear its own
     brand: lookOfStore(companyRow(companyOf(u)), storeOf(db, u)),
+    lookGlass: companyRow(companyOf(u))?.look_glass !== 0, // Dec 4: Your Look's liquid glass switch (on unless turned off)
     yourLook: accessFor(u, companyRow(companyOf(u))), // Nov 22: Admin → Settings → Your Look ('full' | 'try' | 'upgrade' | 'none')
     // Nov 22 (Your Look): a look made from a website is data; its paint comes with the session (src/lib/theme.ts)
     ...(() => { const b = lookOfStore(companyRow(companyOf(u)), storeOf(db, u)); const pl = isDataLook(b) ? lookPayload(db, b) : null; return pl ? { lookSpec: pl.spec } : {}; })(),
