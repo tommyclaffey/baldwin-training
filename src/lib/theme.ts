@@ -292,7 +292,7 @@ export const THEMES: Record<Brand, Theme> = {
     },
     moment: { ff: 'Instrument Serif', fs: 'Italic', z: 72, lh: '100%', ls: '-1%', case: 'title', em: 0.4 },
     numbers: { ff: 'Geist Mono', case: 'as-is' },
-    glass: { fill: 0.62, photo: 0.74, raised: '#F4F1ED', chip: '#ECE8E4' },
+    glass: { fill: 0.46, photo: 0.74, raised: '#F4F1ED', chip: '#ECE8E4' }, // Dec 4: 0.62 → 0.46, so the page's light shows through (liquid glass)
     accentLine: 'tape',
     logo: { src: MISE_ON_LIGHT, alt: 'Mise', w: 136, h: 37, phoneH: 28, crop: MISE_CROP },
     mark: { src: MISE_ON_LIGHT, alt: 'Mise', barH: 28, crop: MISE_CROP },

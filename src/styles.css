@@ -5656,3 +5656,112 @@ td > .temp-tag { display: flex; width: max-content; }
   .brand-mise .admin-side { position: relative; }
   .brand-mise .theme-toggle.admin-theme { position: absolute; top: 10px; right: 16px; margin: 0; }
 }
+
+/* ══ Dec 4: Liquid glass (Tommy on the live build: "these don't seem liquid glassy like the mobile … squared off … not per
+   object but section"). Mise look only. Matches the approved board (marketing file 72:298): a bright rim on every glass
+   object, a soft sheen across it, see-through fill over the page's fig and signal light, capsules that float on their own
+   lift, and nothing clipped square. ══ */
+.brand-mise {
+  /* the rim: a specular top and left edge, a thin bright ring, and a soft darker inner bottom that gives the glass its thickness */
+  --lq-rim: inset 0 1px 0 rgb(255 255 255 / 1), inset 1px 0 0 rgb(255 255 255 / .85), inset 0 0 0 1px rgb(255 255 255 / .5),
+    inset 0 -1px 0 rgb(120 80 60 / .10), inset 0 -18px 28px -22px rgb(90 50 30 / .16), inset 0 16px 24px -18px rgb(255 255 255 / .95);
+  --lq-sheen: linear-gradient(140deg, rgb(255 255 255 / .70) 0%, rgb(255 255 255 / .20) 26%, rgb(255 255 255 / 0) 52%, rgb(255 255 255 / 0) 78%, rgb(255 255 255 / .22) 100%);
+  --lq-lift: 0 1px 2px rgb(60 30 20 / .06), 0 6px 16px -6px rgb(60 30 20 / .22);
+  --glass-edge: var(--lq-rim);
+  --glass-line: 0 0 0 1px rgb(90 60 45 / .09);
+  --glass-shadow: 0 1px 3px rgb(60 30 20 / .06), 0 18px 40px -12px rgb(60 30 20 / .24);
+  --lq-cap: rgb(255 255 255 / .74);
+}
+.brand-mise.mise-dark {
+  --lq-rim: inset 0 1px 0 rgb(255 255 255 / .32), inset 1px 0 0 rgb(255 255 255 / .18), inset 0 0 0 1px rgb(255 255 255 / .09),
+    inset 0 -1px 0 rgb(0 0 0 / .35), inset 0 -18px 28px -22px rgb(0 0 0 / .45), inset 0 16px 24px -18px rgb(255 255 255 / .10);
+  --lq-sheen: linear-gradient(140deg, rgb(255 255 255 / .035) 0%, rgb(255 255 255 / .012) 30%, rgb(255 255 255 / 0) 56%, rgb(255 255 255 / .025) 100%); /* faint: muted type on dark glass stays 4.5:1 */
+  --lq-lift: 0 1px 2px rgb(0 0 0 / .4), 0 8px 18px -6px rgb(0 0 0 / .55);
+  --glass-edge: var(--lq-rim);
+  --glass-line: 0 0 0 1px rgb(255 255 255 / .06);
+  --glass-shadow: 0 2px 4px rgb(0 0 0 / .25), 0 18px 40px -10px rgb(0 0 0 / .6);
+  --lq-cap: rgb(255 255 255 / .08); /* the Dec 2 fill: muted type inside a capsule stays 4.5:1 */
+}
+/* the light the glass bends: stronger fig and signal glows than Dec 2, fixed to the window so every card catches some */
+.brand-mise body {
+  /* peaks at 11 %: muted type on the bare page stays 4.5:1 and links on glass 4.6:1 even at the brightest spot */
+  background-image: radial-gradient(64vw 58vh at 2% -4%, rgb(176 55 47 / .11), transparent 62%),
+    radial-gradient(56vw 56vh at 100% 14%, rgb(47 109 176 / .11), transparent 62%),
+    radial-gradient(60vw 50vh at 22% 100%, rgb(176 55 47 / .09), transparent 62%),
+    radial-gradient(50vw 46vh at 92% 96%, rgb(47 109 176 / .09), transparent 62%);
+}
+.brand-mise.mise-dark body {
+  background-image: radial-gradient(60vw 54vh at 4% -8%, rgb(194 69 60 / .14), transparent 62%),
+    radial-gradient(56vw 56vh at 100% 16%, rgb(143 184 227 / .08), transparent 62%),
+    radial-gradient(60vw 50vh at 24% 102%, rgb(194 69 60 / .11), transparent 62%),
+    radial-gradient(50vw 46vh at 94% 96%, rgb(143 184 227 / .08), transparent 62%);
+}
+@media (prefers-reduced-transparency: reduce) { .brand-mise body, .brand-mise.mise-dark body { background-image: none; } }
+
+/* the sheen: on every glass surface (a drawn glass with its own photo or gradient keeps it: inline fills win) */
+.brand-mise :is(.glass, .side, .admin-side, .mh-band, .tc-pinned, .quick-check, .quiz-progress, .mp-next, .mp-readbar, .mh-certs, .ack-card,
+  .dw, .tour-card, .mg-card, .mp-stage, .mp-card, .quiz-card, .mh-tile, .wc, .tip-card, .tip-stat, .prp-card, .auth-card, .search, .tabbar, .theme-toggle, .menu-btn, .mobile-brand) {
+  background-image: var(--lq-sheen);
+}
+
+/* nothing square: a layout box that holds glass lets its shadows and capsules hang out (it has no paint or corners of
+   its own, and boxes that scroll sideways keep scrolling) */
+.brand-mise :is(.fn:has(> :is(.glass, .gl-allergen)), .fn:has(> .fn > :is(.glass, .gl-allergen))):not(.glass, .gl-allergen, .carousel, .swipe-x, .hero-flow, [style*="border-radius"], [style*="background"], [style*="overflow-x"], [data-name="Cards"], [data-name="Docs"], [data-name^="Carousel"], [data-name="Key points"], [data-name="Track"], [data-name="Thermometer"]) {
+  overflow: visible !important; /* only the one or two plain boxes right around a glass object: deeper boxes keep their clip */
+}
+
+/* every capsule is its own piece of glass: chips, pills, glass buttons, Previous / Next, the menu chip */
+.brand-mise :is(.glass.gl-chip, .glass.gl-btn) {
+  background-color: var(--lq-cap) !important;
+  box-shadow: var(--lq-rim), var(--glass-line), var(--lq-lift) !important;
+}
+.brand-mise :is(.glass.gl-chip, .glass.gl-btn).flink:hover { background-color: rgb(255 255 255 / .9) !important; opacity: 1; }
+.brand-mise.mise-dark :is(.glass.gl-chip, .glass.gl-btn).flink:hover { background-color: rgb(255 255 255 / .18) !important; }
+/* coded capsules: Send to Team and the other page tools */
+.brand-mise .eip-edit.send-team, .brand-mise .page-tools .eip-edit {
+  border-radius: 999px; border-color: transparent; background-color: var(--lq-cap); background-image: var(--lq-sheen); color: var(--eg-ink);
+  box-shadow: var(--lq-rim), var(--lq-lift); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.brand-mise .theme-toggle, .brand-mise .menu-btn { box-shadow: var(--lq-rim), var(--lq-lift); }
+
+/* the phone bar: no band, floating capsules (the board: a logo capsule left, round controls right) over a soft fade */
+@media screen and (max-width: 1239px) {
+  .brand-mise .mobile-bar {
+    background: linear-gradient(to bottom, rgb(244 241 237 / .92), rgb(244 241 237 / .55) 70%, rgb(244 241 237 / 0)) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; border-bottom: 0 !important;
+  }
+  .brand-mise.mise-dark .mobile-bar { background: linear-gradient(to bottom, rgb(18 16 17 / .92), rgb(18 16 17 / .55) 70%, rgb(18 16 17 / 0)) !important; }
+  .brand-mise .mobile-brand {
+    display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 12px; border-radius: 999px;
+    background-color: var(--lq-cap); box-shadow: var(--lq-rim), var(--lq-lift);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  .brand-mise .mobile-tools .chat-btn { width: 44px; height: 44px; border-radius: 999px; background-color: var(--lq-cap); background-image: var(--lq-sheen);
+    box-shadow: var(--lq-rim), var(--lq-lift); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .brand-mise { --lq-cap: var(--eg-raised); }
+  .brand-mise .mobile-bar { background: var(--eg-page) !important; }
+}
+
+/* ── Dec 4 (Tommy: "hover state is off"): a checklist's hover and focus sit on the checkbox's own box, never a ring outside
+   it (the row clips outside rings into a square-left, round-right tab). Same radius, same size, centred on it ── */
+.brand-mise .is-ctl[role="checkbox"]:hover [data-name="Checkbox"] { box-shadow: none; }
+.brand-mise .is-ctl[role="checkbox"]:not([aria-checked="true"]):hover [data-name="Checkbox"] {
+  outline: 2px solid var(--eg-fig); outline-offset: -2px; background-color: rgb(176 55 47 / .10) !important;
+}
+.brand-mise.mise-dark .is-ctl[role="checkbox"]:not([aria-checked="true"]):hover [data-name="Checkbox"] { background-color: rgb(194 69 60 / .24) !important; }
+/* a checked box keeps its own fill on hover (ink in light, cream in dark), just a touch lighter: no ring over the tick */
+.brand-mise .is-ctl[role="checkbox"][aria-checked="true"]:hover [data-name="Checkbox"] { opacity: .8; }
+/* keyboard focus: on the checkbox's own box too (signal blue), never a ring around the row that runs through it */
+.brand-mise .is-ctl[role="checkbox"]:focus-visible { outline: none; box-shadow: none !important; } /* no band around the row (styles.css shared focus rule) */
+.brand-mise .is-ctl[role="checkbox"]:focus-visible::after { display: none; }
+.brand-mise .is-ctl[role="checkbox"]:focus-visible [data-name="Checkbox"] { outline: 3px solid var(--eg-signal); outline-offset: -3px; opacity: 1; }
+.brand-mise .is-ctl[role="checkbox"]:not([aria-checked="true"]):focus-visible [data-name="Checkbox"] { background-color: rgb(47 109 176 / .12) !important; }
+.brand-mise.mise-dark .is-ctl[role="checkbox"]:not([aria-checked="true"]):focus-visible [data-name="Checkbox"] { background-color: rgb(143 184 227 / .2) !important; }
+/* a checked box with focus keeps its fill and tick; the signal ring sits just inside its edge */
+/* other working controls (filters, tabs, chips): the ring hugs the control inside its own edge, so nothing clips it */
+.brand-mise .is-ctl:not([role="checkbox"]):focus-visible { outline: 2px solid var(--eg-signal); outline-offset: -2px; }
+@media screen and (max-width: 1239px) { .brand-mise .mobile-brand .look-logo-box { height: 24px !important; } } /* Dec 4: the logo sits inside its capsule with room (uniform scale) */
+/* Dec 4: in the dark, a checked checklist box is cream, so its tick is espresso (it was drawn cream on cream, there since Dec 2) */
+.brand-mise.mise-dark .is-ctl[role="checkbox"][aria-checked="true"] [data-name="Checkbox"] svg path[stroke] { stroke: #121011; }
