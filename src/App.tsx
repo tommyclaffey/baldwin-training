@@ -25,6 +25,7 @@ import { theme, onLookChange } from './lib/theme';
 import { focusablesIn } from './lib/modal';
 import { LookLogo } from './components/LookLogo';
 import { TabBar } from './components/TabBar';
+import { ThemeToggle } from './components/ThemeToggle';
 
 // Mise skin (Nov 10): a Mise-brand company sees the app in Mise (Nov 11: the brand comes with the session, see lib/theme.ts);
 // The Baldwin's look is the default.
@@ -133,6 +134,7 @@ function Book() {
         </div>
         <div className="mobile-tools">
         <EditModeToggle />
+        <ThemeToggle className="bar-theme" />{/* Dec 2: Mise's light / dark on the phone bar */}
         {/* Chat v2 (Nov 13, Figma 690:862): Team Chat on the phone bar, with its count (red "@ N" when you're mentioned). */}
         {hasChat(user) && (
           <button type="button" className="chat-btn" aria-haspopup="dialog" onClick={() => openChat()}

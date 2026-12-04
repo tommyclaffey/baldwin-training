@@ -50,7 +50,7 @@ export function quizPage(main: FNode, s: State): FNode {
       const retake = st === 'signed' || st === 'passed' || st === 'retry';
       row.to = `/quizzes?quiz=${encodeURIComponent(quiz.id)}${retake ? '&retake=1' : ''}`;
       const img = row.c?.find((c) => c.n?.startsWith('IMG/'));
-      if (img) img.f = quiz.photo ? [{ img: quiz.photo, m: 'FILL' }] : [{ c: '#E7DECF' }];
+      if (img) img.f = quiz.photo ? [{ img: quiz.photo, m: 'FILL' }] : [{ c: theme().glass ? color(theme(), 'placeholder') : '#E7DECF' }]; // Dec 2: Mise's own placeholder
       const copy = row.c?.find((c) => c.n === 'Copy');
       if (copy) { copy.sh = 'L'; setText(copy.c?.[0], quiz.title + (quiz.kind === 'team' ? ' · team quiz' : '')); }
       const sub = copy?.c?.[1];
@@ -62,7 +62,7 @@ export function quizPage(main: FNode, s: State): FNode {
           : st === 'progress' ? `${rec!.current!.answers.length} of ${rec!.current!.items.length} answered`
           : `${quiz.count} questions`;
         setText(sub, line);
-        sub.f = [{ c: '#5E574F' }];
+        sub.f = [{ c: theme().glass ? color(theme(), 'inkMuted') : '#5E574F' }]; // Dec 2: Mise's muted (light or dark)
       }
       const [pillText, pillKind] = PILL[st];
       const [btnText, btnKind] = BUTTON[st];

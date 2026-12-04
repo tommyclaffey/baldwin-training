@@ -38,6 +38,7 @@ function withMentionBadge(n: FNode, mentions: number): FNode {
 }
 import { useSignoffCount } from '../admin/manager';
 import { LegalLinks } from './Legal';
+import { ThemeToggle, useMiseMode } from './ThemeToggle';
 
 /** Prep (Nov 12, Figma 632:803): the juice, syrup and garnish tracker, under the menu pages after the Allergen Guide,
  *  with a citrus-slice icon. Every store and brand gets it (the one-foundation rule). */
@@ -183,6 +184,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   useEffect(() => { api<Record<string, number>>('/api/counts').then(setCounts).catch(() => { /* keep the drawn numbers */ }); }, []);
   const chat = hasChat(user);
   const { count: unread, mentions } = useChatState(chat);
+  const mode = useMiseMode(); // Dec 2: the sidebar repaints when Mise switches light / dark
   const node = useMemo(() => {
     // Badges: what's really on each page; Quizzes = quizzes still to pass on this phone.
     const live: Record<string, number> = { ...counts, 'Team Chat': unread, Quizzes: generic ? 0 : QUIZZES.filter((q) => !['signed', 'passed'].includes(statusOf(quiz, q.id))).length };
@@ -197,7 +199,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     const look: PillLook = { ...theme().demoPill, ...(theme().glass ? { face: theme().type.body.ff } : {}), label: mise && sample ? user!.store?.name || ACADEMY_NAME : ACADEMY_NAME };
     const shown = user?.demo ? withDemoPill(teamed, look) : teamed;
     return themeSidebar(mentions > 0 && unread > 0 ? withMentionBadge(shown, mentions) : shown);
-  }, [quiz, counts, generic, sample, user, mine, chat, unread, mentions, manager, signoffs]);
+  }, [quiz, counts, generic, sample, user, mine, chat, unread, mentions, manager, signoffs, mode]);
   // The pill is drawn with the rest of the sidebar, so it's made a real control here: Tab reaches it, Enter opens the welcome card.
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -252,6 +254,7 @@ function Account() {
         {user.impersonatedBy
           ? <button type="button" className="account-out" onClick={() => void back()}>Back</button>
           : !user.demo && <button type="button" className="account-out" onClick={() => void signOut()}>Sign Out</button>}
+        <ThemeToggle className="account-theme" />{/* Dec 2: Mise's light / dark (renders nothing in other looks) */}
       </div>
       <LegalLinks className="account-legal" />
     </div>

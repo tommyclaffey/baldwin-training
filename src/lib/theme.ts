@@ -181,6 +181,9 @@ export type Theme = {
   /** Dec 2 (Espresso Glass): numbers on their own (money, prices, counts, times, "5 of 116") in their own face (Geist
    *  Mono). Unset: as drawn. */
   numbers?: TypeSpec;
+  /** Dec 2 (Espresso Glass dark mode, Mise only): this paint is the dark one. Its drawn pages are the light paint run
+   *  through `darken` (one table, below), its role colours and logo are its own. Unset: a light paint. */
+  dark?: boolean;
 };
 /** The artwork's box inside a logo file whose PNG carries transparent margins (Testa Barra's wordmark): [x, y, w, h] of
  *  the artwork and the file's own [w, h], in pixels. The file is never changed: CSS shows that box (uniform scale only). */
@@ -395,6 +398,109 @@ export const THEMES: Record<Brand, Theme> = {
   },
 };
 
+/* ── Mise dark mode (Dec 2, Tommy: "I still like there to be a dark mode / light mode option, maybe a button") ────────────
+ * Mise only, chosen with the theme toggle (src/components/ThemeToggle.tsx) and kept on the device (localStorage
+ * `mise-theme`; public/theme-init.js applies it before the first paint). Values from the spec's Dark column (Figma
+ * variables `Espresso · Color`, mode Dark): espresso page #121011, raised #1E1A18, text #F5F1EC, muted #A79E95 (#C9C0B7 on
+ * glass over photos), fig #C2453C as fills only with white labels, signal #8FB8E3, glass white 8–16 %, lines white 11 %.
+ * Allergens stay glassy red. Photo moments are already dark and stay as they are. */
+export const MISE_THEME_KEY = 'mise-theme';
+let miseDark = (() => { try { return localStorage.getItem(MISE_THEME_KEY) === 'dark'; } catch { return false; } })();
+/** The Mise look's mode on this device. */
+export const miseMode = (): 'light' | 'dark' => (miseDark ? 'dark' : 'light');
+/** Switch the Mise look to light or dark (kept on this device). Other looks never change. */
+export function setMiseMode(m: 'light' | 'dark') {
+  miseDark = m === 'dark';
+  try { localStorage.setItem(MISE_THEME_KEY, m); } catch { /* private mode: this visit only */ }
+  apply();
+}
+const ML = THEMES.mise;
+export const MISE_DARK: Theme = {
+  ...ML,
+  dark: true,
+  colors: {
+    ...ML.colors,
+    page: '#121011', card: '#1E1A18', wash: '#221F1E', line: '#2C2A2B', // line = white 11 % on the page
+    ink: '#F5F1EC', inkMuted: '#A79E95', accentText: '#8FB8E3',
+    accent: '#C2453C', onAccent: '#FFFFFF', accentOnLight: '#C2453C', onAccentOnLight: '#FFFFFF',
+    edgeStrong: '#F5F1EC', edgeMuted: '#A79E95', edgeSoft: '#6B625A',
+    button: '#FFFFFF', onButton: '#F5F1EC',
+    new: '#8FB8E3', onNew: '#121011',
+    dataUsed: '#A79E95', dataWasted: '#C2453C',
+    focus: '#8FB8E3', focusBand: '#121011',
+    placeholder: '#2A2522',
+  },
+  logo: { ...ML.logo!, src: MISE_ON_DARK },
+  mark: { ...ML.mark, src: MISE_ON_DARK },
+  hero: { src: '/img/mise-brand/mise-academy-dark.svg', alt: 'Mise Academy', crop: [0, 25, 263.3, 81, 289, 150] },
+  demoPill: { tint: '#C2453C', tintO: .26, ink: '#F6D3CE', muted: '#A79E95' },
+  navActive: { tint: '#C2453C', tintO: .24, bar: 'transparent' },
+  primary: { fill: '#C2453C', ink: '#FFFFFF', pressed: '#A63A32' },
+  progress: { onLight: '#8FB8E3', onDark: '#8FB8E3' },
+  control: '#F5F1EC',
+  sidebarCounts: { chip: '#2A2725', unread: '#8FB8E3', onUnread: '#121011' },
+  glass: { fill: 0.08, photo: 0.16, raised: '#1A1716', chip: '#2A2725' },
+};
+
+/* The dark counterpart of each colour the light Mise paint gives a drawn page (a closed set: every drawn colour has a role,
+ * test/espresso-glass.test.mjs lists them). Colours not listed are a picture's own (a wine's colour, a map) and stay.
+ * Fills by their light value; type by contrast: of its light value and its dark twin, the one that reads better on the
+ * background it really ends up on (a light chip keeps dark type, a flipped control gets ink). */
+const DARK_FILL: Record<string, string> = {
+  '#F4F1ED': '#1A1716', '#FFFFFF': '#1E1A18', '#EFECE8': '#221F1E', '#ECE8E4': '#2A2725', '#E2DFDB': '#2C2A2B', '#E9E5E0': '#2A2522',
+  '#151211': '#F5F1EC', '#B0372F': '#C2453C', '#2F6DB0': '#8FB8E3', '#E7DECF': '#2A2522',
+};
+const DARK_TEXT: Record<string, string> = {
+  '#151211': '#F5F1EC', '#1E1C1A': '#F5F1EC', '#6B625A': '#A79E95', '#5E574F': '#A79E95', '#857C71': '#A79E95', '#3A342E': '#D9D2CA',
+  '#2F6DB0': '#8FB8E3', '#B0372F': '#F08C82', '#3F6A39': '#9FD4A8', '#2F5A2B': '#9FD4A8', '#2F5A2A': '#9FD4A8', '#8E3B22': '#E8A48C',
+  '#6E4426': '#D9B08C', '#7D2416': '#F08C82', '#5F4307': '#E0C27A', '#FFFFFF': '#121011', '#F5F1EC': '#151211',
+};
+const DARK_STROKE: Record<string, string> = { '#E2DFDB': '#2C2A2B', '#151211': '#A79E95', '#B0372F': '#C2453C', '#5A534B': '#8A8179', '#8A8179': '#8A8179' };
+const DARK_PAGE: [number, number, number] = [18, 16, 17];
+const rgbOf = (hex: string): [number, number, number] => { const n = parseInt(hex.slice(1, 7), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const lumRgb = ([r, g, b]: [number, number, number]) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+const contrastRgb = (a: [number, number, number], b: [number, number, number]) => { const [x, y] = [lumRgb(a), lumRgb(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+/** The light Mise paint of a drawn page, in the dark paint. A dark photo moment (a hero on the espresso dark, a photo with
+ *  its shade) is already dark: it's left exactly as it is. */
+export function darken(node: FNode, G: NonNullable<Theme['glass']> = MISE_DARK.glass!): FNode {
+  const walkD = (n: FNode, under: [number, number, number]): FNode => {
+    const fills = n.f || [];
+    // a photo moment or a picture: as it is
+    if (n.t !== 'T' && (fills.some((f) => f.img) || fills.some((f) => f.c && ['#121011', '#1E1A18'].includes(f.c.toUpperCase()) && (f.o ?? 1) === 1) && /^(Hero|Stats|Liquid)/.test(n.n || ''))) return n;
+    if (n.t === 'T') {
+      const out = { ...n };
+      const pick = (hex: string) => {
+        const H = hex.toUpperCase(); const alt = DARK_TEXT[H];
+        const cands = [H, ...(alt ? [alt] : [])];
+        let best = cands.reduce((a, b) => (contrastRgb(rgbOf(b), under) > contrastRgb(rgbOf(a), under) ? b : a));
+        if (contrastRgb(rgbOf(best), under) < 4.5) best = contrastRgb(rgbOf('#F5F1EC'), under) >= contrastRgb(rgbOf('#151211'), under) ? '#F5F1EC' : '#151211';
+        return best;
+      };
+      if (out.f) out.f = out.f.map((f) => (f.c ? { ...f, c: pick(f.c) } : f));
+      if (out.segs) out.segs = out.segs.map((sg) => (sg[3] ? [sg[0], sg[1], sg[2], pick(sg[3])] as typeof sg : sg));
+      return out;
+    }
+    const out: FNode = { ...n };
+    let here = under;
+    if (out.f) out.f = out.f.map((f) => {
+      if (!f.c) return f;
+      const H = f.c.toUpperCase();
+      let c = DARK_FILL[H] ?? H; let o = f.o;
+      if (H === '#FFFFFF' && o !== undefined && o < 1) { c = '#FFFFFF'; o = n.gl === 1 || n.gl === 2 || n.gl === 3 ? G.fill : Math.min(o, G.photo); } // glass: white at 8 %
+      // a big light surface a drawing left in its own colour (a pale panel): the dark raised surface
+      else if (!DARK_FILL[H] && (o ?? 1) === 1 && lumRgb(rgbOf(H)) > 0.6 && ((n.w || 0) * (n.h || 0) > 40000 || (n.w || 0) >= 300)) c = '#221F1E';
+      const a = o ?? 1; const rgb = rgbOf(c);
+      here = [0, 1, 2].map((i) => rgb[i] * a + here[i] * (1 - a)) as [number, number, number];
+      return { ...f, c, ...(o !== undefined ? { o } : {}) };
+    });
+    if (out.st) { const H = out.st.toUpperCase(); out.st = DARK_STROKE[H] ?? (lumRgb(rgbOf(H)) > 0.5 && H !== '#FFFFFF' ? '#3A3633' : H); }
+    if (out.c) out.c = out.c.map((c) => walkD(c, here));
+    if (out.meta && (out.meta as { on?: FNode }).on) { const m = { ...(out.meta as { on?: FNode; off?: FNode }) }; if (m.on) m.on = walkD(m.on, under); if (m.off) m.off = walkD(m.off, under); out.meta = m as FNode['meta']; }
+    return out;
+  };
+  return walkD(node, DARK_PAGE);
+}
+
 /* ── Looks as data (Nov 22, "Your Look from your website"; Figma 09 · Idea Board → 44) ─────────────────────────────────
  * A look made from a website is a LookSpec (src/lib/lookspec.ts): a dozen colours, three faces, its logo files, its icon
  * and its photo. `themeFromSpec` fills every role of a Theme from it, the same way Testa Barra's and J.Baldwin's looks were
@@ -475,6 +581,7 @@ export function ensureLook(id: Brand): Promise<void> {
 }
 /** The paint for a look id: a hand-built look, a registered data look, else Mise (a data look not yet here asks for it). */
 export function lookTheme(b: Brand): Theme {
+  if (b === 'mise' && miseDark) return MISE_DARK; // Dec 2: the person's own choice on this device (the theme toggle)
   if (isBuiltIn(b)) return THEMES[b];
   let t = DATA_THEMES.get(b);
   if (!t && DATA_SPECS.has(b)) { t = themeFromSpec(b, DATA_SPECS.get(b)!); DATA_THEMES.set(b, t); }
@@ -599,6 +706,7 @@ function apply() {
   if (!inBrowser) return;
   const b = currentBrand(); const root = document.documentElement; const t = lookTheme(b);
   root.classList.toggle('brand-mise', b === 'mise');
+  root.classList.toggle('mise-dark', b === 'mise' && miseDark); // Dec 2: Mise's dark mode (styles.css .brand-mise.mise-dark)
   root.classList.toggle('look-roles', t.coded === 'roles'); // Nov 17: the coded screens painted from the look's roles
   root.dataset.brand = b;
   if (t.coded !== 'roles') for (const k of LEGACY_KEYS) root.style.removeProperty(k); // back to :root (The Baldwin) or .brand-mise
@@ -856,6 +964,8 @@ function glassUp(th: Theme, G: NonNullable<Theme['glass']>, n: FNode, own: strin
   if (btn) n.r = 999;
   // an allergen pill (Dec 2, Tommy: allergens always clearly visible, then "Do a glassy red"): deep red #8E2F24 at 88 %, its own
   // red glass (styles.css .gl-allergen), white capitals, a capsule. Never white glass, never a tint
+  // the Allergen Guide's "Contains" mark is an allergen too: the same red glass, a circle with its white check
+  if (n.n === 'Contains' && (role === 'inverse' || role === 'danger')) { n.r = 999; n.f = [{ c: color(th, 'danger'), o: 0.88 }]; n.gl = 4; return ctx; }
   if (role === 'danger' && !btn) { n.r = 999; n.f = [{ c: color(th, 'danger'), o: 0.88 }, ...keepImgs(n.f)]; n.gl = 4; return ctx; }
   if (ctx.keep || bg === ON_PHOTO || n.n === 'Shade') return ctx;
   const dark = role === 'inverse' || role === 'inverseRaised' || role === 'inverseChip';
@@ -1164,6 +1274,7 @@ export const hasPageTitle = (main: FNode) => !!find(main, (x) => x.t === 'T' && 
 
 /** A page in the brand: the shared layouts first (in drawn colours), then the brand's paint and type. */
 export function themePage<P extends { main: FNode; bg?: string; name?: string }>(page: P, th: Theme = theme()): P {
+  if (th.dark) { const lit = themePage(page, THEMES.mise); return { ...lit, main: darken(lit.main, th.glass) }; } // Dec 2: Mise dark
   const main = structuredClone(page.main);
   const moment = MOMENT_PAGES.test(page.name || '') || isLesson(main);
   cinematic(th, page, main);
@@ -1193,6 +1304,11 @@ export function cropFill([x, y, w, h, W, H]: Crop) {
 /** The sidebar in the brand: its logo where the drawn one is, the same paint, and its active-item style. */
 const LOGO_INSET = 12; // = the nav items' icon inset
 export function themeSidebar(node: FNode, th: Theme = theme()): FNode {
+  if (th.dark) { // Dec 2 (Mise dark): the light sidebar, darkened, with the logo for dark backgrounds
+    const lit = darken(themeSidebar(node, THEMES.mise), th.glass);
+    const swap = (x: FNode): FNode => (x.f?.some((f) => f.img === MISE_ON_LIGHT) ? { ...x, f: x.f!.map((f) => (f.img === MISE_ON_LIGHT ? { ...f, img: MISE_ON_DARK } : f)) } : x.c ? { ...x, c: x.c.map(swap) } : x);
+    return swap(lit);
+  }
   const n = structuredClone(node);
   const logo = th.logo;
   const swapLogo = (x: FNode): FNode => {

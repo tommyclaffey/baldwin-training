@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { api } from '../lib/api';
-import { asBrand, currentBrand, theme, lookTheme, registerLook } from '../lib/theme';
+import { asBrand, currentBrand, theme, lookTheme, registerLook, THEMES } from '../lib/theme';
 import { LookLogo } from '../components/LookLogo';
 import { useSession } from '../lib/session';
 import { useModalKeys } from '../lib/modal';
@@ -29,7 +29,7 @@ export function Certificate({ c }: { c: Cert }) {
       <div className="cert-in">
         {/* Nov 18 (Mise rebrand): in a look with a big-moment logo (Mise), the band carries the Mise Academy lockup; the
             restaurant's name stays in the line under the name and in Issued By. Custom looks: their own logo, as before. */}
-        <div className="cert-band">{c.look ? <LookLogo t={(c.lookSpec && registerLook(c.look, c.lookSpec, { quiet: true }), lookTheme(asBrand(c.look)))} alt={store} big /> : theme().hero ? <LookLogo big /> : c.logo ? <img src={c.logo} alt={store} /> : <span>{store}</span>}</div>
+        <div className="cert-band">{c.look ? <LookLogo t={(c.lookSpec && registerLook(c.look, c.lookSpec, { quiet: true }), lookTheme(asBrand(c.look)))} alt={store} big /> : theme().hero ? <LookLogo big t={theme().dark ? THEMES.mise : undefined} /> /* Dec 2: the paper stays light in dark mode */ : c.logo ? <img src={c.logo} alt={store} /> : <span>{store}</span>}</div>
         <p className="cert-script">Certificate of Completion</p>
         <p className="cert-label">This certifies that</p>
         <p className="cert-name">{c.name}</p>

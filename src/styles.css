@@ -3128,7 +3128,7 @@ body:has(.admin) .tcp { top: 0; } /* the admin has no top bar */
 /* ---- the toast (688:1469) ---- */
 .chat-toast { position: fixed; right: 24px; bottom: 24px; z-index: 96; width: 380px; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; gap: 12px; align-items: flex-start; padding: 14px 12px 14px 16px;
   border-radius: 16px; background: #1E1C1A; color: #F2EEE7; box-shadow: 0 14px 34px rgba(0,0,0,.28); font-family: 'Archivo', sans-serif; animation: chat-toast-in .22s ease-out; }
-.brand-mise .chat-toast { background: var(--glass-photo); color: #151211; } /* Dec 2 (Espresso Glass): a glass sheet (.brand-mise glass block) */
+.brand-mise .chat-toast { background: var(--glass-photo); color: var(--eg-ink); } /* Dec 2 (Espresso Glass): a glass sheet (.brand-mise glass block) */
 @keyframes chat-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .chat-toast { animation: none; } }
 .chat-toast .tc-av { flex: none; display: inline-grid; place-items: center; border-radius: 999px; background: var(--tint); color: var(--ink); font-weight: 700; }
@@ -3173,7 +3173,7 @@ body.tcp-open .chat-toast { display: none; }
 .chat-btn { z-index: 1; }
 .chat-btn .menu-count { top: 0; left: 22px; right: auto; z-index: 1; }
 .menu-count.at { background: var(--alert); color: #FFFFFF; padding: 0 6px; white-space: nowrap; }
-.brand-mise .chat-btn { color: #151211; }
+.brand-mise .chat-btn { color: var(--eg-ink); }
 
 /* ---- Chat buttons on items (Nov 11, Tommy: "have those hover states where you can select the item and have the chat
    button"). One look everywhere: a small round button, white with an ink ring (one of the two always stands out, on a
@@ -3212,7 +3212,7 @@ body.tcp-open .chat-toast { display: none; }
 /* The phone table layouts (grid rows, stretched cells) never resize or re-place the button. */
 .has-chat > .item-chat, .has-chat > .row-tools > .item-chat, .pp-row-wrap > .item-chat { width: 32px !important; height: 32px !important; min-width: 0 !important; left: auto !important; bottom: auto !important; margin: 0 !important; flex: none !important; grid-column: auto !important; grid-row: auto !important; }
 /* ── Mise skin (Nov 10, branch mise-skin): only when <html class="brand-mise"> (`?brand=mise`). The Baldwin is untouched. ── */
-.brand-mise body, .brand-mise .content { background: #F4F1ED; }
+.brand-mise body, .brand-mise .content { background: var(--eg-page); }
 .brand-mise .mobile-bar { background: var(--glass-fill); } /* Dec 2 (Espresso Glass): the phone bar is glass (frost in the glass block) */
 
 /* ── The cinematic hero, every brand (Nov 12, src/lib/theme.ts; Figma 555:586, 555:388). Watch = dark, read = light: the photo
@@ -3238,58 +3238,58 @@ body.tcp-open .chat-toast { display: none; }
 /* ── The Mise demo (Nov 11, /demo/mise): the picker, demo bar, welcome card and tour in Mise's look. Light first, one red
    (deep fig #8E2A26), Char for main buttons, DM Serif Display only from 40 px up (titles in its italic, Nov 18), DM Mono labels.
    The Baldwin's demo is untouched. ── */
-.demo-pick.mise { background: #F4F1ED; color: #151211; } /* Dec 2 (Espresso Glass): daylight, the role cards are glass */
+.demo-pick.mise { background: var(--eg-page); color: var(--eg-ink); } /* Dec 2 (Espresso Glass): daylight, the role cards are glass */
 .demo-pick.mise .demo-brand img { height: 64px; width: auto; }
-.demo-pick.mise .demo-line { color: #6B625A; }
-.demo-pick.mise .demo-pill, .brand-mise .mobile-brand .demo-pill, .brand-mise .admin-demo .demo-pill { background: rgba(176, 55, 47, .14); color: #8E2C26; } /* Dec 2: the DEMO tag, fig 14% with deep fig type */
-.demo-pick.mise .demo-kicker { margin: 0; font: 500 13px 'Geist Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #6B625A; }
+.demo-pick.mise .demo-line { color: var(--eg-muted); }
+.demo-pick.mise .demo-pill, .brand-mise .mobile-brand .demo-pill, .brand-mise .admin-demo .demo-pill { background: rgba(176, 55, 47, .14); color: var(--eg-demo-ink); } /* Dec 2: the DEMO tag, fig 14% with deep fig type */
+.demo-pick.mise .demo-kicker { margin: 0; font: 500 13px 'Geist Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--eg-muted); }
 .demo-pick.mise h1 { font: italic 400 clamp(50px, 7.8vw, 72px)/1 'Instrument Serif', Georgia, serif; letter-spacing: -.01em; }
-.demo-pick.mise .demo-sub { color: #3D3733; }
-.demo-pick.mise .demo-role { background: #FFFFFF; color: #151211; border-radius: 16px; }
-.demo-pick.mise .demo-role.lead { background: #F4F1ED; box-shadow: inset 0 0 0 2px #B0372F; }
+.demo-pick.mise .demo-sub { color: var(--eg-ink-2); }
+.demo-pick.mise .demo-role { background: var(--eg-raised); color: var(--eg-ink); border-radius: 16px; }
+.demo-pick.mise .demo-role.lead { background: var(--eg-page); box-shadow: inset 0 0 0 2px var(--eg-fig); }
 .demo-pick.mise .demo-role h2 { font: 600 22px/1.25 'Geist', system-ui, sans-serif; letter-spacing: -.01em; }
-.demo-pick.mise .demo-role p { color: #6B625A; }
-.demo-pick.mise .demo-role button { background: rgba(255, 255, 255, .62); color: #151211; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(21, 18, 17, .1); }
-.demo-pick.mise .demo-role.lead button { background: #B0372F; color: #FFFFFF; box-shadow: none; } /* the screen's one fig button, white label (5.9:1) */
+.demo-pick.mise .demo-role p { color: var(--eg-muted); }
+.demo-pick.mise .demo-role button { background: var(--glass-fill); color: var(--eg-ink); border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(var(--eg-ink-rgb) / .1); }
+.demo-pick.mise .demo-role.lead button { background: var(--eg-fig); color: #FFFFFF; box-shadow: none; } /* the screen's one fig button, white label (5.9:1) */
 .demo-pick.mise .demo-role.lead button:active { background: #972F28; }
-.demo-pick.mise .demo-role button:focus-visible, .demo-pick.mise .demo-back:focus-visible { outline: 2px solid #2F6DB0; outline-offset: 2px; }
-.demo-pick.mise .demo-foot { color: #6B625A; }
-.demo-pick.mise .demo-back { color: #151211; }
-.brand-mise .demo-bar { background: #FFFFFF; color: #151211; border-bottom: 1px solid #E2DFDB; }
-.brand-mise .demo-bar button, .brand-mise .demo-bar-actions a { border-color: #8A8179; color: #151211; border-radius: 10px; }
-.brand-mise .demo-bar button.main { background: #151211; border-color: #151211; color: #F4F1ED; }
-.brand-mise .demo-bar-actions a.main { background: #151211; border-color: #151211; color: #F4F1ED; } /* Back to Mise HQ (Nov 17) */
-.brand-mise .dw, .brand-mise .tour-card { background: #FFFFFF; color: #151211; }
+.demo-pick.mise .demo-role button:focus-visible, .demo-pick.mise .demo-back:focus-visible { outline: 2px solid var(--eg-signal); outline-offset: 2px; }
+.demo-pick.mise .demo-foot { color: var(--eg-muted); }
+.demo-pick.mise .demo-back { color: var(--eg-ink); }
+.brand-mise .demo-bar { background: var(--eg-raised); color: var(--eg-ink); border-bottom: 1px solid var(--eg-line-solid); }
+.brand-mise .demo-bar button, .brand-mise .demo-bar-actions a { border-color: var(--eg-outline); color: var(--eg-ink); border-radius: 10px; }
+.brand-mise .demo-bar button.main { background: var(--eg-ink); border-color: var(--eg-ink); color: var(--eg-page); }
+.brand-mise .demo-bar-actions a.main { background: var(--eg-ink); border-color: var(--eg-ink); color: var(--eg-page); } /* Back to Mise HQ (Nov 17) */
+.brand-mise .dw, .brand-mise .tour-card { background: var(--eg-raised); color: var(--eg-ink); }
 .brand-mise .dw h2 { font-weight: 600; letter-spacing: -.01em; }
-.brand-mise .dw-pill, .brand-mise .dw-num { background: rgba(176, 55, 47, .12); color: #B0372F; }
-.brand-mise .dw-label, .brand-mise .tour-count { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; letter-spacing: .12em; color: #6B625A; }
-.brand-mise .dw-persona, .brand-mise .tour-body, .brand-mise .dw-text span, .brand-mise .dw-credit, .brand-mise .tour-skip, .brand-mise .dw-chev { color: #6B625A; }
-.brand-mise .dw-credit a { color: #B0372F; }
-.brand-mise .dw-step { border-color: #E2DFDB; border-radius: 12px; }
-.brand-mise .dw-step:hover { border-color: #A39A92; background: #EFECE8; }
-.brand-mise .tour-btn { background: #151211; border-color: #151211; color: #F4F1ED; border-radius: 10px; }
-.brand-mise .tour-btn.ghost { background: transparent; color: #151211; border-color: #8A8179; }
-.brand-mise .tour-hl { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 9999px rgba(21, 18, 17, .5); }
-.brand-mise .tour-dots span { background: #E2DFDB; }
-.brand-mise .tour-dots span.done { background: #A39A92; }
-.brand-mise .tour-dots span.on { background: #B0372F; }
-.brand-mise .demo-bar button:focus-visible, .brand-mise .tour-btn:focus-visible, .brand-mise .tour-skip:focus-visible, .brand-mise .dw-step:focus-visible { outline-color: #B0372F; }
+.brand-mise .dw-pill, .brand-mise .dw-num { background: rgba(176, 55, 47, .12); color: var(--eg-fig-text); }
+.brand-mise .dw-label, .brand-mise .tour-count { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; letter-spacing: .12em; color: var(--eg-muted); }
+.brand-mise .dw-persona, .brand-mise .tour-body, .brand-mise .dw-text span, .brand-mise .dw-credit, .brand-mise .tour-skip, .brand-mise .dw-chev { color: var(--eg-muted); }
+.brand-mise .dw-credit a { color: var(--eg-fig-text); }
+.brand-mise .dw-step { border-color: var(--eg-line-solid); border-radius: 12px; }
+.brand-mise .dw-step:hover { border-color: var(--eg-soft); background: var(--eg-wash); }
+.brand-mise .tour-btn { background: var(--eg-ink); border-color: var(--eg-ink); color: var(--eg-page); border-radius: 10px; }
+.brand-mise .tour-btn.ghost { background: transparent; color: var(--eg-ink); border-color: var(--eg-outline); }
+.brand-mise .tour-hl { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 9999px rgb(var(--eg-ink-rgb) / .5); }
+.brand-mise .tour-dots span { background: var(--eg-line-solid); }
+.brand-mise .tour-dots span.done { background: var(--eg-soft); }
+.brand-mise .tour-dots span.on { background: var(--eg-fig); }
+.brand-mise .demo-bar button:focus-visible, .brand-mise .tour-btn:focus-visible, .brand-mise .tour-skip:focus-visible, .brand-mise .dw-step:focus-visible { outline-color: var(--eg-fig); }
 /* Coded pages (My Path, quizzes, certificates…) in a Mise-brand company: the same variables, Mise's values (Nov 11). */
 /* --copper-dk is text on light: deep fig. The rest of the palette (--copper as deep fig, --copper-text for copper type on dark) is
    swapped in the "Mise look beyond the drawn pages" block at the end. */
-.brand-mise { --ink: #151211; --cream: #F4F1ED; --card: #FFFFFF; --line: #E2DFDB; --copper-dk: #2F6DB0; --muted: #6B625A; } /* Dec 2: links and live labels are signal (fig is for actions) */
-.brand-mise .mp-stage.now .mp-num { background: #B0372F; color: #FFFFFF; }
-.brand-mise .mp-track span { background: #2F6DB0; } /* Nov 21 (A2): progress is the deep tape blue on light (5.1:1 on Paper) */
-.brand-mise .loader { border-top-color: #B0372F; }
-.brand-mise .mp-script { font: 500 13px 'Geist Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #6B625A; margin-bottom: 6px; }
+.brand-mise { --ink: var(--eg-ink); --cream: var(--eg-page); --card: var(--eg-raised); --line: var(--eg-line-solid); --copper-dk: var(--eg-signal); --muted: var(--eg-muted); } /* Dec 2: links and live labels are signal (fig is for actions) */
+.brand-mise .mp-stage.now .mp-num { background: var(--eg-fig); color: #FFFFFF; }
+.brand-mise .mp-track span { background: var(--eg-signal); } /* Nov 21 (A2): progress is the deep tape blue on light (5.1:1 on Paper) */
+.brand-mise .loader { border-top-color: var(--eg-fig); }
+.brand-mise .mp-script { font: 500 13px 'Geist Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--eg-muted); margin-bottom: 6px; }
 .brand-mise .mp h1 { font: 500 64px/1 'Geist', system-ui, sans-serif; letter-spacing: -.03em; }
-.brand-mise .mp-next { background: var(--glass-fill); border-color: transparent; color: #151211; } /* Dec 2: glass (the A2 panel) */
-.brand-mise .mp-next .mp-label, .brand-mise .mp-next p, .brand-mise .mp-next span { color: #6B625A !important; }
-.brand-mise .mp-next h2, .brand-mise .mp-next h3, .brand-mise .mp-next strong { color: #151211; }
-.brand-mise .mp-next .mp-btn.dark:not(.primary), .brand-mise .mp-next .mp-btn:not(.primary) { background: rgba(255, 255, 255, .62); color: #151211; border-color: rgba(21, 18, 17, .1); }
+.brand-mise .mp-next { background: var(--glass-fill); border-color: transparent; color: var(--eg-ink); } /* Dec 2: glass (the A2 panel) */
+.brand-mise .mp-next .mp-label, .brand-mise .mp-next p, .brand-mise .mp-next span { color: var(--eg-muted) !important; }
+.brand-mise .mp-next h2, .brand-mise .mp-next h3, .brand-mise .mp-next strong { color: var(--eg-ink); }
+.brand-mise .mp-next .mp-btn.dark:not(.primary), .brand-mise .mp-next .mp-btn:not(.primary) { background: var(--glass-fill); color: var(--eg-ink); border-color: rgb(var(--eg-ink-rgb) / .1); }
 .brand-mise .mp-label { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; letter-spacing: .12em; }
-.brand-mise .mp-stage:not(.now):not(.done) .mp-num { background: #EFECE8; }
-.brand-mise .mp-tint { background: #EFECE8; border-color: #E2DFDB; }
+.brand-mise .mp-stage:not(.now):not(.done) .mp-num { background: var(--eg-wash); }
+.brand-mise .mp-tint { background: var(--eg-wash); border-color: var(--eg-line-solid); }
 @media screen and (max-width: 640px) { .brand-mise .mp h1 { font-size: 44px; } }
 
 /* ── The Mise look beyond the drawn pages (Nov 11, Tommy: "make sure both styles have all the same functions and features —
@@ -3301,14 +3301,14 @@ body.tcp-open .chat-toast { display: none; }
    Baldwin's look is unchanged. ── */
 .brand-mise {
   /* Dec 2 (Espresso Glass): fig for actions, muted ink for labels; light tints of the daylight page */
-  --copper: #B0372F; --copper-rgb: 176 55 47; --copper-text: #6B625A; --on-copper: #FFFFFF;
-  --copper-lt: #E2DFDB; --copper-lt-2: #E6E2DE;
-  --tint: #EFECE8; --tint-2: #EFECE8; --tint-3: #E8E4DF;
-  --border: #E2DFDB; --border-2: #D3CEC8; --hair: #E6E2DE;
-  --wash: #EFECE8; --wash-2: #F7F5F2; --wash-3: #F7F5F2; --wash-4: #FFFFFF;
+  --copper: var(--eg-fig); --copper-rgb: 176 55 47; --copper-text: var(--eg-muted); --on-copper: #FFFFFF;
+  --copper-lt: var(--eg-line-solid); --copper-lt-2: #E6E2DE;
+  --tint: var(--eg-wash); --tint-2: var(--eg-wash); --tint-3: #E8E4DF;
+  --border: var(--eg-line-solid); --border-2: #D3CEC8; --hair: #E6E2DE;
+  --wash: var(--eg-wash); --wash-2: #F7F5F2; --wash-3: #F7F5F2; --wash-4: #FFFFFF;
   /* what used to sit on the A2 panel now sits on glass (the panels are glass; see the Espresso Glass block at the end) */
-  --dark-2: rgba(255, 255, 255, .7); --dark-3: #ECE8E4; --dark-line: rgba(21, 18, 17, .1);
-  --on-dark-muted: #6B625A; --on-dark-2: #3D3733; --on-dark-3: #3D3733; --ink-2: #2A2522;
+  --dark-2: var(--eg-glass-strong); --dark-3: var(--eg-chip); --dark-line: rgb(var(--eg-ink-rgb) / .1);
+  --on-dark-muted: var(--eg-muted); --on-dark-2: var(--eg-ink-2); --on-dark-3: var(--eg-ink-2); --ink-2: #2A2522;
 }
 /* Headings: Archivo SemiBold below 40 px */
 .brand-mise :is(.modal h2, .admin-page h1, .editor h1, h2.sub, .card h2, .auth-card h1, .rows legend, .page-message h1, .store-home h2,
@@ -3331,20 +3331,20 @@ body.tcp-open .chat-toast { display: none; }
 .brand-mise .tc-got.done { color: var(--copper-text); }
 .brand-mise .mh-ask .mg-av { background: var(--cream); color: var(--ink); }
 /* New certificates: the moment that matters, so a Char card (watch = dark) with Bone type */
-.brand-mise .mh-certs { background: var(--glass-fill) !important; border-color: transparent !important; color: #151211; } /* Dec 2: glass */
-.brand-mise .mh-certs .mg-label { color: #6B625A; }
-.brand-mise .mh-certs p { color: #6B625A; }
-.brand-mise .mh-cert { background: rgba(255, 255, 255, .7); color: #151211; box-shadow: inset 0 0 0 1px rgba(21, 18, 17, .08); }
-.brand-mise .mh-cert:hover { background: #FFFFFF; }
-.brand-mise .mh-cert small { color: #6B625A; }
-.brand-mise .mh-cert .mg-av { background: #ECE8E4; color: #151211; }
-.brand-mise .mh-certs .mg-btn:not(.primary) { background: rgba(255, 255, 255, .62); border-color: rgba(21, 18, 17, .1); color: #151211; }
+.brand-mise .mh-certs { background: var(--glass-fill) !important; border-color: transparent !important; color: var(--eg-ink); } /* Dec 2: glass */
+.brand-mise .mh-certs .mg-label { color: var(--eg-muted); }
+.brand-mise .mh-certs p { color: var(--eg-muted); }
+.brand-mise .mh-cert { background: var(--eg-glass-strong); color: var(--eg-ink); box-shadow: inset 0 0 0 1px rgb(var(--eg-ink-rgb) / .08); }
+.brand-mise .mh-cert:hover { background: var(--eg-raised); }
+.brand-mise .mh-cert small { color: var(--eg-muted); }
+.brand-mise .mh-cert .mg-av { background: var(--eg-chip); color: var(--eg-ink); }
+.brand-mise .mh-certs .mg-btn:not(.primary) { background: var(--glass-fill); border-color: rgb(var(--eg-ink-rgb) / .1); color: var(--eg-ink); }
 /* "New": the tape blue, ink type (7.3:1; Nov 21, A2: was olive) */
-.brand-mise .mg-status.new { background: #2F6DB0; color: #FFFFFF; } /* Dec 2: signal, white type (5.1:1) */
+.brand-mise .mg-status.new { background: var(--eg-signal); color: var(--eg-on-signal); } /* Dec 2: signal, white type (5.1:1) */
 /* Team Chat: managers' faces in sand, not red */
 .brand-mise .tc-av.mgr { background: var(--copper-lt); color: var(--ink); }
 /* The certificate: serif name and title, a DM Mono line in place of the script */
-.brand-mise .cert { background: #FFFFFF; }
+.brand-mise .cert { background: var(--eg-raised); }
 .brand-mise .cert-script { font: 500 1.4cqw/1.3 'Geist Mono', ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--copper-dk); margin-top: 3.6cqw !important; }
 /* Nov 12: the mono line is shorter than the script it replaces, so the space goes back between the lines: the facts land
    where the design has them (478), and the seal keeps its place below them */
@@ -3354,7 +3354,7 @@ body.tcp-open .chat-toast { display: none; }
 .brand-mise .cert-title { font: 600 4.6cqw/1.1 'Geist', system-ui, sans-serif; text-transform: none; letter-spacing: -.03em; }
 .brand-mise .cert-band img { width: 16cqw; }
 /* The book's sidebar: the active icon is Bone (Nov 10 rule), counts are white on deep fig */
-.brand-mise .nav-item.is-active .fsvg svg [stroke] { stroke: #B0372F; } /* Dec 2: the active icon is fig */
+.brand-mise .nav-item.is-active .fsvg svg [stroke] { stroke: var(--eg-fig); } /* Dec 2: the active icon is fig */
 .brand-mise .side [data-name="Nav · Team Chat"] [data-name="Count"] { background-color: var(--c-unread) !important; }
 .brand-mise .side [data-name="Nav · Team Chat"] [data-name="Count"] .ftext { color: var(--c-on-unread) !important; }
 
@@ -3381,18 +3381,18 @@ body.tcp-open .chat-toast { display: none; }
 /* Progress is tape blue: the deep one on light (5.1:1 on Paper), the light one on the panel (5.7:1) */
 .brand-mise :is(.bar, .tr-bar, .mg-bar, .mp-track) span, .brand-mise .quiz-steps span.done { background: var(--c-progress); }
 /* The certificate: the rule under the name is the deep tape blue (A2 screen 649:2992) */
-.brand-mise .cert-rule { background: #2F6DB0; }
+.brand-mise .cert-rule { background: var(--eg-signal); }
 /* The phone bar's Team Chat count is on the tape, like the sidebar's (a mention stays the alert) */
 .brand-mise .menu-count:not(.at) { background: var(--c-unread); color: var(--c-on-unread); }
 /* Team Chat: the new-messages line is the deep tape blue, its NEW tag stays the alert (A2 screen 863:183) */
-.brand-mise .tc-new-line::before { background: #2F6DB0; }
+.brand-mise .tc-new-line::before { background: var(--eg-signal); }
 /* Quizzes: the sign-offs ring is progress on the panel */
 .brand-mise .quiz-ring circle + circle { stroke: var(--c-progress) !important; }
 /* Other filled buttons are Ink on light, Bone on the panel (Got It on Home's Team Chat card; the toast's main button) */
 .brand-mise .wc-got { background: var(--c-control); color: var(--cream); }
-.brand-mise .chat-toast-btns button.main { background: #B0372F; border-color: #B0372F; color: #FFFFFF; }
+.brand-mise .chat-toast-btns button.main { background: var(--eg-fig); border-color: var(--eg-fig); color: #FFFFFF; }
 /* Quick Check on a lesson: its options are raised on the panel */
-.brand-mise .qc-option { background: rgba(255, 255, 255, .7); border-color: rgba(21, 18, 17, .1); color: #151211; }
+.brand-mise .qc-option { background: var(--eg-glass-strong); border-color: rgb(var(--eg-ink-rgb) / .1); color: var(--eg-ink); }
 
 /* ---- Edit Mode (Nov 11, Figma 533:274): the edit bar, the sidebar card, and the page's fields ---- */
 .em-icon { display: block; flex: none; }
@@ -3589,91 +3589,91 @@ body.eip-lock .em-bar.floating, body.menu-lock .em-bar.floating { display: none;
 
 /* Edit Mode in the Mise look (Nov 11 release: same Edit Mode for both brands, each in its own look). Char edit bar with
    Bone actions, deep fig for the dashed outlines and the hint, Mise's pills, inputs and labels. The Baldwin's is above. */
-.brand-mise .em-bar { background: var(--glass-photo); color: #151211; border-radius: 24px; box-shadow: 0 10px 28px rgba(0,0,0,.10), inset 1px 1px 0 rgba(255,255,255,.9); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
-.brand-mise .em-pen { background: #F4F1ED; }
-.brand-mise .em-copy strong { color: #151211; }
-.brand-mise .em-copy span, .brand-mise .em-scope > span { color: #6B625A; }
-.brand-mise .em-copy .em-error { color: #B0372F; }
-.brand-mise .em-btn { border-color: #6B625A; color: #151211; border-radius: 999px; }
-.brand-mise .em-btn:hover:not(:disabled) { border-color: #151211; background: rgba(21, 18, 17, .08); }
-.brand-mise .em-btn.primary { background: #B0372F; border-color: #B0372F; color: #FFFFFF; }
-.brand-mise .em-btn.primary:hover:not(:disabled) { background: #FFFFFF; border-color: #FFFFFF; }
-.brand-mise .em-btn.quiet { border-color: transparent; color: #3D3733; }
-.brand-mise .em-btn.quiet:hover { border-color: #8A8179; }
-.brand-mise :is(.em-btn, .em-card-btn, .em-toggle):focus-visible { outline-color: #2F6DB0; }
-.brand-mise .em-card { background: rgba(255, 255, 255, .7); border-color: rgba(21, 18, 17, .1); border-radius: 20px; }
-.brand-mise .em-card.on { border-color: #B0372F; }
-.brand-mise .em-card-eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; letter-spacing: .12em; color: #6B625A; }
-.brand-mise .em-card-title { color: #151211; }
-.brand-mise .em-card-body { color: #6B625A; }
-.brand-mise .em-card-btn { background: #151211; border-color: #151211; color: #FFFFFF; border-radius: 999px; }
-.brand-mise .em-card-btn:hover { background: #FFFFFF; }
-.brand-mise .em-card.on .em-card-btn { background: transparent; border-color: #6B625A; color: #151211; }
-.brand-mise .em-toggle { background: #ECE8E4; color: #151211; }
-.brand-mise .em-toggle img { background: #F4F1ED; }
-.brand-mise .em-toggle.on { background: #151211; color: #FFFFFF; }
-.brand-mise .ed-text { outline-color: #B0372F; }
+.brand-mise .em-bar { background: var(--glass-photo); color: var(--eg-ink); border-radius: 24px; box-shadow: 0 10px 28px rgba(0,0,0,.10), inset 1px 1px 0 var(--eg-edge-hi); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+.brand-mise .em-pen { background: var(--eg-page); }
+.brand-mise .em-copy strong { color: var(--eg-ink); }
+.brand-mise .em-copy span, .brand-mise .em-scope > span { color: var(--eg-muted); }
+.brand-mise .em-copy .em-error { color: var(--eg-fig-text); }
+.brand-mise .em-btn { border-color: var(--eg-muted); color: var(--eg-ink); border-radius: 999px; }
+.brand-mise .em-btn:hover:not(:disabled) { border-color: var(--eg-ink); background: rgb(var(--eg-ink-rgb) / .08); }
+.brand-mise .em-btn.primary { background: var(--eg-fig); border-color: var(--eg-fig); color: #FFFFFF; }
+.brand-mise .em-btn.primary:hover:not(:disabled) { background: var(--c-primary-pressed); border-color: var(--c-primary-pressed); }
+.brand-mise .em-btn.quiet { border-color: transparent; color: var(--eg-ink-2); }
+.brand-mise .em-btn.quiet:hover { border-color: var(--eg-outline); }
+.brand-mise :is(.em-btn, .em-card-btn, .em-toggle):focus-visible { outline-color: var(--eg-signal); }
+.brand-mise .em-card { background: var(--eg-glass-strong); border-color: rgb(var(--eg-ink-rgb) / .1); border-radius: 20px; }
+.brand-mise .em-card.on { border-color: var(--eg-fig); }
+.brand-mise .em-card-eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; letter-spacing: .12em; color: var(--eg-muted); }
+.brand-mise .em-card-title { color: var(--eg-ink); }
+.brand-mise .em-card-body { color: var(--eg-muted); }
+.brand-mise .em-card-btn { background: var(--eg-ink); border-color: var(--eg-ink); color: var(--eg-on-ink); border-radius: 999px; }
+.brand-mise .em-card-btn:hover { background: var(--eg-raised); }
+.brand-mise .em-card.on .em-card-btn { background: transparent; border-color: var(--eg-muted); color: var(--eg-ink); }
+.brand-mise .em-toggle { background: var(--eg-chip); color: var(--eg-ink); }
+.brand-mise .em-toggle img { background: var(--eg-page); }
+.brand-mise .em-toggle.on { background: var(--eg-ink); color: var(--eg-on-ink); }
+.brand-mise .ed-text { outline-color: var(--eg-fig); }
 .brand-mise .ed-text:hover { background-color: rgba(176, 55, 47,.08); }
-.brand-mise .ed-text:focus-within { outline-color: #B0372F; background-color: rgba(176, 55, 47,.06); }
-.brand-mise .ed-input { caret-color: #B0372F; }
+.brand-mise .ed-text:focus-within { outline-color: var(--eg-fig); background-color: rgba(176, 55, 47,.06); }
+.brand-mise .ed-input { caret-color: var(--eg-fig-text); }
 .brand-mise :is(.ed-card .ed-text, .ed-text.ed-cell) { outline-color: transparent; }
-.brand-mise :is([data-name^="Pill"], [data-name^="Tag · "]) .ed-text { outline-color: #151211; }
-.brand-mise :is(.ed-card .ed-text, .ed-text.ed-cell):focus-within { outline: 2px solid #B0372F; }
-.brand-mise .ed-hint { background: #B0372F; color: #FFFFFF; }
+.brand-mise :is([data-name^="Pill"], [data-name^="Tag · "]) .ed-text { outline-color: var(--eg-ink); }
+.brand-mise :is(.ed-card .ed-text, .ed-text.ed-cell):focus-within { outline: 2px solid var(--eg-fig); }
+.brand-mise .ed-hint { background: var(--eg-fig); color: #FFFFFF; }
 .brand-mise .ed-hint img { filter: invert(1); }
-.brand-mise .ed-card { outline-color: #B0372F; }
-.brand-mise .ed-spec-card { border-color: #B0372F !important; background-color: #FFFFFF !important; }
-.brand-mise .ed-photo-btn { background: #FFFFFF; color: #151211; border-radius: 10px; box-shadow: 0 4px 14px rgba(21, 18, 17,.25); }
-.brand-mise .ed-photo-btn:focus-visible { outline-color: #F4F1ED; }
-.brand-mise .ed-pill { background: #EFECE8; color: #B0372F; }
+.brand-mise .ed-card { outline-color: var(--eg-fig); }
+.brand-mise .ed-spec-card { border-color: var(--eg-fig) !important; background-color: var(--eg-raised) !important; }
+.brand-mise .ed-photo-btn { background: var(--eg-raised); color: var(--eg-ink); border-radius: 10px; box-shadow: 0 4px 14px rgb(var(--eg-ink-rgb) / .25); }
+.brand-mise .ed-photo-btn:focus-visible { outline-color: var(--eg-page); }
+.brand-mise .ed-pill { background: var(--eg-wash); color: var(--eg-fig-text); }
 .brand-mise .ed-pill button:hover { background: rgba(176, 55, 47,.12); }
-.brand-mise .ed-pill button:focus-visible { outline-color: #B0372F; }
-.brand-mise .ed-pill-add { background: transparent; border-color: #B0372F; color: #6B625A; }
-.brand-mise .ed-pill-add input { color: #151211; }
-.brand-mise .ed-pill-add input::placeholder { color: #6B625A; }
-.brand-mise .ed-chip { border-color: #A39A92; color: #6B625A; }
+.brand-mise .ed-pill button:focus-visible { outline-color: var(--eg-fig); }
+.brand-mise .ed-pill-add { background: transparent; border-color: var(--eg-fig); color: var(--eg-muted); }
+.brand-mise .ed-pill-add input { color: var(--eg-ink); }
+.brand-mise .ed-pill-add input::placeholder { color: var(--eg-muted); }
+.brand-mise .ed-chip { border-color: var(--eg-soft); color: var(--eg-muted); }
 .brand-mise .ed-chip.on { background: rgba(142, 47, 36, .88); border-color: transparent; color: #FFFFFF; text-transform: uppercase; font-weight: 600; font-size: 11px; letter-spacing: .08em; } /* Dec 2: allergens are the glassy deep red, never fig (styles at the end) */
-.brand-mise :is(.ed-chip, .ed-drag, .ed-remove, .ed-add, .ed-segments button):focus-visible { outline-color: #B0372F; }
-.brand-mise .ed-spec { color: #151211; }
-.brand-mise .ed-spec-note, .brand-mise .ed-method-note { color: #6B625A; }
-.brand-mise .ed-remove:hover { background: #F4F1ED; }
-.brand-mise :is(.ed-spec input, .ed-select select) { border-color: #E2DFDB; color: #151211; }
-.brand-mise :is(.ed-spec input:focus, .ed-select select:focus, .ed-spec input.ed-amount.changed) { border-color: #B0372F; }
-.brand-mise .ed-was { color: #B0372F; }
-.brand-mise .ed-label { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; letter-spacing: .12em; color: #6B625A; }
-.brand-mise .ed-segments { border-color: #E2DFDB; }
-.brand-mise .ed-segments button { color: #151211; }
-.brand-mise .ed-segments button.on { background: #151211; color: #F4F1ED; }
-.brand-mise .ed-add { border-color: #A39A92; color: #151211; }
-.brand-mise .ed-add:hover:not(:disabled) { background: rgba(176, 55, 47,.06); border-color: #B0372F; }
-.brand-mise .ed-add:disabled { color: #6B625A; }
+.brand-mise :is(.ed-chip, .ed-drag, .ed-remove, .ed-add, .ed-segments button):focus-visible { outline-color: var(--eg-fig); }
+.brand-mise .ed-spec { color: var(--eg-ink); }
+.brand-mise .ed-spec-note, .brand-mise .ed-method-note { color: var(--eg-muted); }
+.brand-mise .ed-remove:hover { background: var(--eg-page); }
+.brand-mise :is(.ed-spec input, .ed-select select) { border-color: var(--eg-line-solid); color: var(--eg-ink); }
+.brand-mise :is(.ed-spec input:focus, .ed-select select:focus, .ed-spec input.ed-amount.changed) { border-color: var(--eg-fig); }
+.brand-mise .ed-was { color: var(--eg-fig-text); }
+.brand-mise .ed-label { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; letter-spacing: .12em; color: var(--eg-muted); }
+.brand-mise .ed-segments { border-color: var(--eg-line-solid); }
+.brand-mise .ed-segments button { color: var(--eg-ink); }
+.brand-mise .ed-segments button.on { background: var(--eg-ink); color: var(--eg-page); }
+.brand-mise .ed-add { border-color: var(--eg-soft); color: var(--eg-ink); }
+.brand-mise .ed-add:hover:not(:disabled) { background: rgba(176, 55, 47,.06); border-color: var(--eg-fig); }
+.brand-mise .ed-add:disabled { color: var(--eg-muted); }
 .brand-mise img[src$="/img/edit/plus.svg"] { content: url(/img/edit/plus-mise.svg); }
 .brand-mise img[src$="/img/edit/chevron.svg"] { content: url(/img/edit/chevron-mise.svg); }
 /* The Training Acknowledgment in the Mise look: Bone on the Char band (fig on Char is too dark to read) */
-.brand-mise .ack-card { background: var(--glass-fill); color: #151211; border-radius: 24px; }
-.brand-mise .ack-card h2 { font: 600 30px/1.1 'Geist', system-ui, sans-serif; letter-spacing: -.02em; text-transform: none; color: #151211; }
-.brand-mise .ack-kicker { font: 500 12px/1.3 'Geist Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #6B625A; }
-.brand-mise .ack-statement { color: #151211; }
+.brand-mise .ack-card { background: var(--glass-fill); color: var(--eg-ink); border-radius: 24px; }
+.brand-mise .ack-card h2 { font: 600 30px/1.1 'Geist', system-ui, sans-serif; letter-spacing: -.02em; text-transform: none; color: var(--eg-ink); }
+.brand-mise .ack-kicker { font: 500 12px/1.3 'Geist Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--eg-muted); }
+.brand-mise .ack-statement { color: var(--eg-ink); }
 @media screen and (max-width: 640px) { .brand-mise .ack-card h2 { font-size: 32px; } }
-.brand-mise .ack { color: #151211; border-top-color: rgba(21, 18, 17, .1); }
-.brand-mise .ack-field { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; color: #3D3733; }
-.brand-mise .ack-field input { border-radius: 12px; border-color: #8A8179; background: #FFFFFF; color: #151211; font-family: 'Geist', system-ui, sans-serif; }
-.brand-mise .ack-field input:focus { outline-color: #2F6DB0; border-color: #2F6DB0; }
-.brand-mise .ack-check input { accent-color: #B0372F; }
-.brand-mise .ack-btn { background: #B0372F; border-color: #B0372F; color: #FFFFFF; border-radius: 999px; }
-.brand-mise .ack-btn:disabled { background: #B0372F; border-color: #B0372F; color: #FFFFFF; opacity: .4; }
-.brand-mise :is(.ack-note, .ack-sub) { color: #6B625A; }
+.brand-mise .ack { color: var(--eg-ink); border-top-color: rgb(var(--eg-ink-rgb) / .1); }
+.brand-mise .ack-field { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; color: var(--eg-ink-2); }
+.brand-mise .ack-field input { border-radius: 12px; border-color: var(--eg-outline); background: var(--eg-raised); color: var(--eg-ink); font-family: 'Geist', system-ui, sans-serif; }
+.brand-mise .ack-field input:focus { outline-color: var(--eg-signal); border-color: var(--eg-signal); }
+.brand-mise .ack-check input { accent-color: var(--eg-fig); }
+.brand-mise .ack-btn { background: var(--eg-fig); border-color: var(--eg-fig); color: #FFFFFF; border-radius: 999px; }
+.brand-mise .ack-btn:disabled { background: var(--eg-fig); border-color: var(--eg-fig); color: #FFFFFF; opacity: .4; }
+.brand-mise :is(.ack-note, .ack-sub) { color: var(--eg-muted); }
 /* Mise Edit Mode on a dark panel (the cocktail hero, The Spirit): ash outlines, Bone while typing (fig is too dark on Char) */
 .brand-mise .ed-text.ed-dark, .brand-mise .ed-card.ed-dark { outline-color: #A8A097; }
 .brand-mise .ed-text.ed-dark:hover { background-color: rgba(255, 255, 255,.08); }
-.brand-mise .ed-text.ed-dark:focus-within { outline-color: #F4F1ED; background-color: rgba(255, 255, 255,.06); }
-.brand-mise .ed-dark .ed-input, .brand-mise .ed-text.ed-dark .ed-input { caret-color: #F4F1ED; }
-.brand-mise .ed-card.ed-dark .ed-text:focus-within { outline-color: #F4F1ED; }
+.brand-mise .ed-text.ed-dark:focus-within { outline-color: var(--eg-page); background-color: rgba(255, 255, 255,.06); }
+.brand-mise .ed-dark .ed-input, .brand-mise .ed-text.ed-dark .ed-input { caret-color: var(--eg-page); }
+.brand-mise .ed-card.ed-dark .ed-text:focus-within { outline-color: var(--eg-page); }
 
 /* Mise: play buttons are a cream circle with a Char triangle and a soft shadow, so they read on any photo; deep fig is for
    things that need attention (Nov 11, Tommy: "Do you feel like this color button is the right call?" → "Sounds good") */
-.brand-mise [data-name="Play"] { background: #F4F1ED !important; box-shadow: 0 4px 16px rgba(21, 18, 17, .35); }
-.brand-mise [data-name="Play"] svg path, .brand-mise [data-name="Play"] svg polygon { fill: #151211 !important; stroke: none; }
+.brand-mise [data-name="Play"] { background: var(--eg-page) !important; box-shadow: 0 4px 16px rgb(var(--eg-ink-rgb) / .35); }
+.brand-mise [data-name="Play"] svg path, .brand-mise [data-name="Play"] svg polygon { fill: var(--eg-ink) !important; stroke: none; }
 
 /* ---- Archive where items live (Nov 12; src/edit/archive.tsx). The Archive button on rows and cards is the chat button's
    twin (same 32 px circle, same show-on-hover rules via .item-chat), just left of it. The confirm and the Undo toast use
@@ -3902,7 +3902,7 @@ body.eip-lock .em-bar.floating, body.menu-lock .em-bar.floating { display: none;
 .cd-check input { width: 18px; height: 18px; accent-color: #8C1D18; }
 .btn.danger { background: #8C1D18; color: #fff; }
 .btn.danger:hover:not(:disabled) { background: #6F1612; }
-.brand-mise .btn.danger { background: #B0372F; }
+.brand-mise .btn.danger { background: var(--eg-fig); }
 .cd-status { display: inline-flex; align-items: center; justify-content: center; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .cd-status.waiting { background: #FFF1D6; color: #6B4500; }
 .cd-status.ready { background: #FCECEA; color: #8C1D18; }
@@ -5006,7 +5006,7 @@ td > .temp-tag { display: flex; width: max-content; }
 .temp-dot { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: #E3EADF; color: #2F5D3A; } /* 6.2:1 */
 .temp-actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
 .temp-actions .btn { min-height: 48px; padding: 12px 22px; }
-.brand-mise .temp-go { background: #B0372F; color: #FFFFFF; } /* white on fig 8.4:1: the one fig button on the dialog */
+.brand-mise .temp-go { background: var(--eg-fig); color: #FFFFFF; } /* white on fig 8.4:1: the one fig button on the dialog */
 @media screen and (max-width: 520px) { .modal.temp-box { padding: 22px 18px; } .temp-actions .btn { flex: 1; } }
 
 /* Choose Your Own Password */
@@ -5167,7 +5167,7 @@ td > .temp-tag { display: flex; width: max-content; }
 /* phone: four steps, full screen */
 .ab-phone { position: fixed; inset: 0; z-index: 200; background: var(--tint, #EFE8DC); }
 .ab-screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--page, #EDE6DA); }
-.brand-mise .ab-screen { background: #F4F1ED; }
+.brand-mise .ab-screen { background: var(--eg-page); }
 .ab-phone .ab-head { padding: calc(14px + env(safe-area-inset-top)) 16px 8px; }
 .ab-phone .ab-head h2 { font: 700 22px/1.15 'Archivo', sans-serif; letter-spacing: -.01em; }
 .ab-phone .ab-head p { margin-top: 2px; font-size: 14px; }
@@ -5229,15 +5229,15 @@ td > .temp-tag { display: flex; width: max-content; }
    sheets and controls (translucent fill, blur 20 + saturate 160 %, a 1 px light top/left edge, a soft 0 10 28 shadow),
    capsules for every control, Geist / Geist Mono / Instrument Serif Italic (moment titles only) / Reenie Beanie. ══ */
 .brand-mise {
-  --glass-edge: inset 1px 1px 0 rgba(255, 255, 255, .9), inset -1px -1px 0 rgba(255, 255, 255, .3);
-  --glass-line: 0 0 0 1px rgba(21, 18, 17, .06);
+  --glass-edge: inset 1px 1px 0 var(--eg-edge-hi), inset -1px -1px 0 rgba(255, 255, 255, .3);
+  --glass-line: 0 0 0 1px rgb(var(--eg-ink-rgb) / .06);
   --glass-shadow: 0 10px 28px rgba(0, 0, 0, .10);
   --glass-blur: blur(20px) saturate(160%);
   --tb: 0px; /* the floating tab bar's room (phones) */
 }
 /* The page: daylight with faint fig and signal light, so the glass has something to show */
 .brand-mise body {
-  background-color: #F4F1ED;
+  background-color: var(--eg-page);
   background-image: radial-gradient(70vw 60vh at 4% -6%, rgba(176, 55, 47, .09), transparent 62%),
     radial-gradient(60vw 55vh at 100% 18%, rgba(47, 109, 176, .08), transparent 60%),
     radial-gradient(70vw 50vh at 40% 104%, rgba(176, 55, 47, .05), transparent 60%);
@@ -5280,7 +5280,7 @@ td > .temp-tag { display: flex; width: max-content; }
 .brand-mise :is(.mh-band, .tc-pinned, .quick-check, .quiz-progress, .mp-next, .mp-readbar, .mh-certs, .ack-card, .mg-card, .mp-card, .quiz-card, .mh-tile, .wc, .tip-card, .prp-card, .auth-card) { border-radius: 24px; }
 /* sheets and toasts sit over the page: more white, so their words stay crisp over anything */
 .brand-mise :is(.chat-toast, .tour-card, .dw, .em-bar) { background-color: var(--glass-photo) !important; }
-.brand-mise .glass.gl-btn, .brand-mise .glass.gl-chip { box-shadow: var(--glass-edge), 0 0 0 1px rgba(21, 18, 17, .08), 0 4px 12px rgba(0, 0, 0, .06); }
+.brand-mise .glass.gl-btn, .brand-mise .glass.gl-chip { box-shadow: var(--glass-edge), 0 0 0 1px rgb(var(--eg-ink-rgb) / .08), 0 4px 12px rgba(0, 0, 0, .06); }
 .brand-mise .glass.gl-chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* a glass surface that opens a dialog inside it lets go of its blur while it's open (a blur would hold the dialog inside it) */
 .brand-mise :is(.glass, .mg-card, .mp-card, .quiz-card, .tip-card, .prp-card, .wc, .mh-band, .quick-check):has(.modal-back, .modal, [role="dialog"], .tip-sheet-back) { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -5288,58 +5288,58 @@ td > .temp-tag { display: flex; width: max-content; }
 .brand-mise .carousel:has(> .glass) { padding-bottom: 18px; margin-bottom: -18px; }
 /* no transparency wanted: solid surfaces, same layout */
 @media (prefers-reduced-transparency: reduce) {
-  .brand-mise { --glass-fill: #FFFFFF; --glass-photo: #FFFFFF; --glass-blur: none; }
-  .brand-mise .glass { background-color: #FFFFFF !important; }
+  .brand-mise { --glass-fill: var(--eg-raised) !important; --glass-photo: var(--eg-raised) !important; --glass-blur: none; } /* !important: the look sets them on <html> */
+  .brand-mise .glass { background-color: var(--eg-raised) !important; }
   .brand-mise body { background-image: none; }
 }
 
 /* ── What used to sit on the dark panel now sits on glass: the panel's own tokens turn to ink (light/dark pairs swap
    together, so a Bone button with Ink type becomes an Ink button with white type) ── */
 .brand-mise :is(.side, .admin-side, .mobile-bar, .mh-band, .tc-pinned, .quick-check, .quiz-progress, .mp-readbar) {
-  --ink-fill: var(--glass-fill); --cream: #151211; --ink: #FFFFFF;
-  --on-dark-2: #3D3733; --on-dark-3: #3D3733; --on-dark-muted: #6B625A; --copper-text: #6B625A;
-  --dark-2: rgba(255, 255, 255, .7); --dark-3: #ECE8E4; --dark-line: rgba(21, 18, 17, .1);
-  color: #151211;
+  --ink-fill: var(--glass-fill); --cream: var(--eg-ink); --ink: var(--eg-on-ink);
+  --on-dark-2: var(--eg-ink-2); --on-dark-3: var(--eg-ink-2); --on-dark-muted: var(--eg-muted); --copper-text: var(--eg-muted);
+  --dark-2: var(--eg-glass-strong); --dark-3: var(--eg-chip); --dark-line: rgb(var(--eg-ink-rgb) / .1);
+  color: var(--eg-ink);
 }
-.brand-mise .side { border-right: 1px solid rgba(21, 18, 17, .06); }
+.brand-mise .side { border-right: 1px solid rgb(var(--eg-ink-rgb) / .06); }
 .brand-mise .side .sidebar > .fn { background-color: transparent !important; }
 /* the sidebar's nav: ink labels, muted icons; the active item is a fig pill at 14 % with ink type and a fig icon */
-.brand-mise .nav-item .ftext { color: #3D3733 !important; }
-.brand-mise .nav-item:hover { background-color: rgba(21, 18, 17, .05) !important; }
-.brand-mise .nav-item .fsvg svg [stroke] { stroke: #6B625A; }
-.brand-mise .nav-item.is-active, .brand-mise .admin-side nav a.active, .brand-mise .hq-nav a.active { background-color: var(--nav-active-tint) !important; box-shadow: none; border-radius: 999px !important; color: #151211; }
-.brand-mise .nav-item.is-active .ftext { color: #151211 !important; }
-.brand-mise .admin-side nav a { color: #3D3733; border-radius: 999px; }
-.brand-mise .admin-side nav a:hover { background: rgba(21, 18, 17, .05); }
-.brand-mise .admin-back { color: #3D3733; background: transparent; box-shadow: none; }
+.brand-mise .nav-item .ftext { color: var(--eg-ink-2) !important; }
+.brand-mise .nav-item:hover { background-color: rgb(var(--eg-ink-rgb) / .05) !important; }
+.brand-mise .nav-item .fsvg svg [stroke] { stroke: var(--eg-muted); }
+.brand-mise .nav-item.is-active, .brand-mise .admin-side nav a.active, .brand-mise .hq-nav a.active { background-color: var(--nav-active-tint) !important; box-shadow: none; border-radius: 999px !important; color: var(--eg-ink); }
+.brand-mise .nav-item.is-active .ftext { color: var(--eg-ink) !important; }
+.brand-mise .admin-side nav a { color: var(--eg-ink-2); border-radius: 999px; }
+.brand-mise .admin-side nav a:hover { background: rgb(var(--eg-ink-rgb) / .05); }
+.brand-mise .admin-back { color: var(--eg-ink-2); background: transparent; box-shadow: none; }
 .brand-mise .side [data-name="Your Training"], .brand-mise .side [data-name^="Count"] { border-radius: 999px; }
 .brand-mise .side [data-name="Your Training"] { border-radius: 20px; }
 /* hard-coded light-on-dark colours inside those panels */
-.brand-mise .qc-option.right { background: #E3F1E6; border-color: #3F8A4F; color: #151211; }
-.brand-mise .qc-option.wrong { background: #F8E4E1; border-color: #B0372F; color: #151211; }
-.brand-mise .qc-good, .brand-mise .mh-band-msg { color: #2E6B3A; }
-.brand-mise .qc-bad, .brand-mise .mh-band-msg.error { color: #B0372F; }
-.brand-mise .quiz-ring circle:first-child { stroke: rgba(21, 18, 17, .08); }
+.brand-mise .qc-option.right { background: var(--eg-right-bg); border-color: var(--eg-right-edge); color: var(--eg-ink); }
+.brand-mise .qc-option.wrong { background: var(--eg-wrong-bg); border-color: var(--eg-fig); color: var(--eg-ink); }
+.brand-mise .qc-good, .brand-mise .mh-band-msg { color: var(--eg-right-text); }
+.brand-mise .qc-bad, .brand-mise .mh-band-msg.error { color: var(--eg-fig-text); }
+.brand-mise .quiz-ring circle:first-child { stroke: rgb(var(--eg-ink-rgb) / .08); }
 /* the phone bar: glass, ink controls */
-.brand-mise .mobile-bar { border-bottom: 1px solid rgba(21, 18, 17, .06); }
-.brand-mise .menu-btn { background: rgba(255, 255, 255, .7); color: #151211; border-radius: 999px; box-shadow: var(--glass-edge), 0 0 0 1px rgba(21, 18, 17, .08); }
+.brand-mise .mobile-bar { border-bottom: 1px solid rgb(var(--eg-ink-rgb) / .06); }
+.brand-mise .menu-btn { background: var(--eg-glass-strong); color: var(--eg-ink); border-radius: 999px; box-shadow: var(--glass-edge), 0 0 0 1px rgb(var(--eg-ink-rgb) / .08); }
 @media screen and (max-width: 1239px) {
   .brand-mise .side { --glass-fill: rgb(255 255 255 / .86); }
-  .brand-mise .menu-backdrop { background: rgba(21, 18, 17, .25); }
+  .brand-mise .menu-backdrop { background: rgb(var(--eg-ink-rgb) / .25); }
 }
 
 /* the screens painted from the look's roles (Tips, Prep, Import, HQ, the legal pages' bar): their dark cards are glass too,
    with the on-dark roles turned to ink inside them */
 .brand-mise :is(.tip-owedcard, .tip-stat.dark, .prp-usefirst, .prp-send, .prp-stepcard.dark, .prp-savebar, .mi-darkcard, .mi-reading, .mi-donehero, .legal-bar, .hq-band, .hq-working, .hq-phone-menu) {
-  --c-inverse: var(--glass-fill); --c-inverse-raised: rgba(255, 255, 255, .7); --c-inverse-chip: #ECE8E4; --c-inverse-line: rgba(21, 18, 17, .1);
-  --c-on-inverse: #151211; --c-on-inverse-muted: #6B625A; --c-on-inverse-label: #6B625A; --c-outline-on-dark: #8A8179; --c-accent-on-dark: #6B625A;
-  --c-button-on-dark: #151211; --c-on-button-on-dark: #FFFFFF;
+  --c-inverse: var(--glass-fill); --c-inverse-raised: var(--eg-glass-strong); --c-inverse-chip: var(--eg-chip); --c-inverse-line: rgb(var(--eg-ink-rgb) / .1);
+  --c-on-inverse: var(--eg-ink); --c-on-inverse-muted: var(--eg-muted); --c-on-inverse-label: var(--eg-muted); --c-outline-on-dark: var(--eg-outline); --c-accent-on-dark: var(--eg-muted);
+  --c-button-on-dark: var(--eg-ink); --c-on-button-on-dark: var(--eg-on-ink);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge), var(--glass-line), var(--glass-shadow); border-color: transparent;
 }
 .brand-mise :is(.tip-owedcard, .prp-usefirst, .prp-send, .prp-stepcard.dark, .mi-darkcard, .mi-reading, .mi-donehero, .hq-band) { border-radius: 24px; }
-.brand-mise .prp-savebar .prp-av { color: #FFFFFF; }
-.brand-mise .legal-bar { box-shadow: inset 0 -1px 0 rgba(21, 18, 17, .08); border-radius: 0; }
+.brand-mise .prp-savebar .prp-av { color: var(--eg-on-ink); }
+.brand-mise .legal-bar { box-shadow: inset 0 -1px 0 rgb(var(--eg-ink-rgb) / .08); border-radius: 0; }
 /* the sidebar's mention count stays the alert, with white type (5.6:1) */
 .brand-mise .side [data-name="Count · Mentions"] .ftext { color: #FFFFFF !important; }
 
@@ -5347,21 +5347,21 @@ td > .temp-tag { display: flex; width: max-content; }
    Capsules, Geist SemiBold 15, 44 px tall on phones; hover / pressed / focus / disabled as the component ── */
 .brand-mise :is(.btn, .mg-btn, .mp-btn, .qb-btn, .hq-btn, .quiz-btn, .tour-btn, .tip-btn, .prp-btn, .em-btn, .ack-btn, .qc-btn, .wc-got, .wc-open, .demo-bar button, .demo-bar-actions a, .chat-toast-btns button, .tc-got, .si .btn) { border-radius: 999px; font-family: 'Geist', system-ui, sans-serif; }
 .brand-mise :is(.btn, .mg-btn.dark, .mg-btn.copper, .mp-btn.dark, .qb-btn, .quiz-btn, .tour-btn, .prp-btn.dark, .prp-btn.tan, .tip-btn.dark, .hq-btn.dark, .wc-got, .wc-open, .qc-btn, .demo-bar button.main, .demo-bar-actions a.main, .tc-got:not(.done)):not(.primary):not(.ghost):not(.danger):not(.link):not(:disabled) {
-  background: rgba(255, 255, 255, .62); color: #151211; border: 1px solid transparent;
-  box-shadow: var(--glass-edge), 0 0 0 1px rgba(21, 18, 17, .08), 0 4px 12px rgba(0, 0, 0, .06);
+  background: var(--glass-fill); color: var(--eg-ink); border: 1px solid transparent;
+  box-shadow: var(--glass-edge), 0 0 0 1px rgb(var(--eg-ink-rgb) / .08), 0 4px 12px rgba(0, 0, 0, .06);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
-.brand-mise :is(.btn, .mg-btn.dark, .mg-btn.copper, .mp-btn.dark, .qb-btn, .quiz-btn, .tour-btn, .prp-btn.dark, .prp-btn.tan, .tip-btn.dark, .hq-btn.dark, .wc-got, .wc-open, .qc-btn, .demo-bar button.main, .demo-bar-actions a.main, .tc-got:not(.done)):not(.primary):not(.ghost):not(.danger):not(.link):not(:disabled):hover { background: rgba(255, 255, 255, .76); }
-.brand-mise :is(.btn, .mg-btn.dark, .mg-btn.copper, .mp-btn.dark, .qb-btn, .quiz-btn, .tour-btn, .prp-btn.dark, .prp-btn.tan, .tip-btn.dark, .hq-btn.dark, .wc-got, .wc-open, .qc-btn, .demo-bar button.main, .demo-bar-actions a.main, .tc-got:not(.done)):not(.primary):not(.ghost):not(.danger):not(.link):not(:disabled):active { background: #E9E6E2; }
+.brand-mise :is(.btn, .mg-btn.dark, .mg-btn.copper, .mp-btn.dark, .qb-btn, .quiz-btn, .tour-btn, .prp-btn.dark, .prp-btn.tan, .tip-btn.dark, .hq-btn.dark, .wc-got, .wc-open, .qc-btn, .demo-bar button.main, .demo-bar-actions a.main, .tc-got:not(.done)):not(.primary):not(.ghost):not(.danger):not(.link):not(:disabled):hover { background: var(--eg-glass-hover); }
+.brand-mise :is(.btn, .mg-btn.dark, .mg-btn.copper, .mp-btn.dark, .qb-btn, .quiz-btn, .tour-btn, .prp-btn.dark, .prp-btn.tan, .tip-btn.dark, .hq-btn.dark, .wc-got, .wc-open, .qc-btn, .demo-bar button.main, .demo-bar-actions a.main, .tc-got:not(.done)):not(.primary):not(.ghost):not(.danger):not(.link):not(:disabled):active { background: var(--eg-press); }
 .brand-mise :is(.btn, .mg-btn, .mp-btn, .qb-btn, .hq-btn, .quiz-btn, .tour-btn, .tip-btn, .prp-btn).primary:not(:disabled), .brand-mise .si .btn:not(.ghost):not(:disabled), .brand-mise .tour-btn:not(.ghost) { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-on-primary); box-shadow: 0 10px 28px rgba(176, 55, 47, .22); }
 .brand-mise :is(.btn, .mg-btn, .mp-btn, .qb-btn, .hq-btn, .quiz-btn, .tip-btn, .prp-btn).primary:not(:disabled):active, .brand-mise .si .btn:not(.ghost):not(:disabled):active, .brand-mise .is-primary:active { background-color: var(--c-primary-pressed) !important; }
 .brand-mise :is(.btn, .mg-btn, .mp-btn, .qb-btn, .hq-btn, .quiz-btn, .tour-btn, .tip-btn, .prp-btn, .em-btn, .ack-btn):disabled { opacity: .4; }
 /* a disabled main action is the fig at 40 % (Figma Kind=Fig, State=Disabled), not a grey button */
 .brand-mise :is(.btn, .mg-btn, .mp-btn, .qb-btn, .hq-btn, .quiz-btn, .tip-btn, .prp-btn).primary:disabled, .brand-mise .si .btn:not(.ghost):disabled { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-on-primary); opacity: .4; }
-.brand-mise :is(.btn, .mg-btn, .mp-btn, .qb-btn, .hq-btn, .quiz-btn, .tour-btn, .tip-btn, .prp-btn).ghost:not(:disabled):hover { background: rgba(21, 18, 17, .08); }
-.brand-mise :is(button, a, .flink, input, select, textarea, [tabindex]):focus-visible { outline-color: #2F6DB0; }
+.brand-mise :is(.btn, .mg-btn, .mp-btn, .qb-btn, .hq-btn, .quiz-btn, .tour-btn, .tip-btn, .prp-btn).ghost:not(:disabled):hover { background: rgb(var(--eg-ink-rgb) / .08); }
+.brand-mise :is(button, a, .flink, input, select, textarea, [tabindex]):focus-visible { outline-color: var(--eg-signal); }
 .brand-mise .is-primary { box-shadow: 0 10px 28px rgba(176, 55, 47, .22); }
 /* drawn glass buttons: their icons take the ink */
-.brand-mise .glass.gl-btn .fsvg svg [stroke] { stroke: #151211; }
+.brand-mise .glass.gl-btn .fsvg svg [stroke] { stroke: var(--eg-ink); }
 @media screen and (max-width: 699px) {
   .brand-mise :is(.btn, .mg-btn, .mp-btn, .qb-btn, .hq-btn, .quiz-btn, .tour-btn, .tip-btn, .prp-btn, .em-btn, .ack-btn, .qc-btn) { min-height: 44px; }
   .brand-mise [data-name^="Button"] { min-height: 44px; }
@@ -5371,22 +5371,22 @@ td > .temp-tag { display: flex; width: max-content; }
 .brand-mise :is(.mg-status, .mp-pill, .mg-sum-pill, .mg-menu-chip, .qb-chip, .tip-pill, .prp-pill, .prp-state, .pill) { border-radius: 999px; }
 
 /* ── The certificate (a print): white paper, the band in daylight with the light Mise Academy lockup, a signal rule ── */
-.brand-mise .cert { background: #FFFFFF; }
-.brand-mise .cert-band { background: #F4F1ED; box-shadow: inset 0 -1px 0 rgba(21, 18, 17, .08); }
-.brand-mise .cert-band span { color: #151211; }
-.brand-mise .cert-rule { background: #2F6DB0; }
+.brand-mise .cert { background: var(--eg-raised); }
+.brand-mise .cert-band { background: var(--eg-page); box-shadow: inset 0 -1px 0 rgb(var(--eg-ink-rgb) / .08); }
+.brand-mise .cert-band span { color: var(--eg-ink); }
+.brand-mise .cert-rule { background: var(--eg-signal); }
 
 /* ── The demo picker (/demo/mise): daylight, glass role cards ── */
-.demo-pick.mise { background-color: #F4F1ED; background-image: radial-gradient(70vw 60vh at 4% -6%, rgba(176, 55, 47, .09), transparent 62%), radial-gradient(60vw 55vh at 100% 18%, rgba(47, 109, 176, .08), transparent 60%); }
-.demo-pick.mise .demo-role { background: var(--glass-fill, rgba(255, 255, 255, .62)); border-radius: 24px; -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px rgba(21, 18, 17, .06), 0 10px 28px rgba(0, 0, 0, .10); }
-.demo-pick.mise .demo-role.lead { background: rgba(255, 255, 255, .74); box-shadow: inset 0 0 0 2px #B0372F, 0 10px 28px rgba(0, 0, 0, .10); }
+.demo-pick.mise { background-color: var(--eg-page); background-image: radial-gradient(70vw 60vh at 4% -6%, rgba(176, 55, 47, .09), transparent 62%), radial-gradient(60vw 55vh at 100% 18%, rgba(47, 109, 176, .08), transparent 60%); }
+.demo-pick.mise .demo-role { background: var(--glass-fill, var(--glass-fill)); border-radius: 24px; -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 1px 1px 0 var(--eg-edge-hi), 0 0 0 1px rgb(var(--eg-ink-rgb) / .06), 0 10px 28px rgba(0, 0, 0, .10); }
+.demo-pick.mise .demo-role.lead { background: var(--glass-photo); box-shadow: inset 0 0 0 2px var(--eg-fig), 0 10px 28px rgba(0, 0, 0, .10); }
 .demo-pick.mise .demo-role h2 { font: 600 22px/1.25 'Geist', system-ui, sans-serif; letter-spacing: -.02em; }
-.demo-pick.mise .demo-role button:focus-visible, .demo-pick.mise .demo-back:focus-visible { outline: 2px solid #2F6DB0; }
-.brand-mise .demo-bar { color: #151211; border-bottom: 1px solid rgba(21, 18, 17, .06); }
+.demo-pick.mise .demo-role button:focus-visible, .demo-pick.mise .demo-back:focus-visible { outline: 2px solid var(--eg-signal); }
+.brand-mise .demo-bar { color: var(--eg-ink); border-bottom: 1px solid rgb(var(--eg-ink-rgb) / .06); }
 
 /* ── Sign-in: the photo side stays dark (white type on a photo); the form card is glass on daylight ── */
 .brand-mise .si .auth-card, .brand-mise .auth-card { border-radius: 28px; }
-.brand-mise :is(.si, .auth-card) input { border-radius: 14px; border-color: rgba(21, 18, 17, .16); background: rgba(255, 255, 255, .8); }
+.brand-mise :is(.si, .auth-card) input { border-radius: 14px; border-color: rgb(var(--eg-ink-rgb) / .16); background: var(--eg-sheet); }
 
 /* ── The phone's floating tab bar (Figma Espresso/Tab bar + Tab item): a glass capsule 16 px in from the bottom and sides;
    the active tab in a fig pill at 14 %. Mise only (src/components/TabBar.tsx renders it for the Mise look). ── */
@@ -5396,14 +5396,14 @@ td > .temp-tag { display: flex; width: max-content; }
     display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 6px; border-radius: 999px;
     background: var(--glass-photo); }
   .brand-mise .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; border-radius: 999px;
-    color: #6B625A; text-decoration: none; font: 500 12px/1.1 'Geist', system-ui, sans-serif; letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
-  .brand-mise .tab.on { background: rgba(176, 55, 47, .14); color: #151211; font-weight: 600; }
-  .brand-mise .tab.on svg { color: #B0372F; }
-  .brand-mise .tab:focus-visible { outline: 2px solid #2F6DB0; outline-offset: 2px; }
+    color: var(--eg-muted); text-decoration: none; font: 500 12px/1.1 'Geist', system-ui, sans-serif; letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
+  .brand-mise .tab.on { background: rgba(176, 55, 47, .14); color: var(--eg-ink); font-weight: 600; }
+  .brand-mise .tab.on svg { color: var(--eg-fig-text); }
+  .brand-mise .tab:focus-visible { outline: 2px solid var(--eg-signal); outline-offset: 2px; }
   .brand-mise .tab-icon { position: relative; display: grid; place-items: center; width: 24px; height: 24px; }
   .brand-mise .tab-count { position: absolute; top: -6px; left: 14px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px;
-    display: grid; place-items: center; background: #2F6DB0; color: #FFFFFF; font: 500 10.5px/1 'Geist Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .brand-mise .tab-count.at { background: var(--alert, #B0372F); }
+    display: grid; place-items: center; background: var(--eg-signal); color: var(--eg-on-signal); font: 500 10.5px/1 'Geist Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .brand-mise .tab-count.at { background: var(--alert, var(--eg-fig)); }
   /* the page leaves room for it, and whatever sat at the bottom of the screen moves up above it */
   .brand-mise body.has-tabbar { --tb: calc(84px + env(safe-area-inset-bottom)); }
   .brand-mise body.has-tabbar .content { padding-bottom: var(--tb); }
@@ -5416,10 +5416,10 @@ td > .temp-tag { display: flex; width: max-content; }
 }
 @media print { .tabbar { display: none !important; } }
 /* dialogs over the dimmed page: near-solid glass, so the question reads crisp (Figma: sheets sit above the glass) */
-.brand-mise :is(.modal-back, .qm-scrim) :is(.quiz-card, .modal), .brand-mise .qm.quiz-card { background-color: rgba(255, 255, 255, .94) !important; }
+.brand-mise :is(.modal-back, .qm-scrim) :is(.quiz-card, .modal), .brand-mise .qm.quiz-card { background-color: var(--eg-sheet) !important; }
 /* a dialog covers the floating tab bar while it's open */
 .brand-mise body:has(.qm-scrim, .modal-back, .tip-sheet-back, [aria-modal="true"]) .tabbar { display: none; }
-.brand-mise .quiz-steps span { background: rgba(21, 18, 17, .1); }
+.brand-mise .quiz-steps span { background: rgb(var(--eg-ink-rgb) / .1); }
 .brand-mise .quiz-steps span.done { background: var(--c-progress); }
 /* Allergens (Dec 2, Tommy: "allergens must always be clearly visible", then "Do a glassy red"): deep red glass, #8E2F24 at
    88 %, white capitals in Geist SemiBold 11 with +8 % tracking, a capsule; on every surface (dish pages, the Food Matrix,
@@ -5435,17 +5435,224 @@ td > .temp-tag { display: flex; width: max-content; }
 }
 /* Home's Waiting for You card keeps its fig ring: it's waiting on you */
 .brand-mise .wc { box-shadow: var(--glass-edge), inset 0 0 0 1.5px rgba(176, 55, 47, .7), var(--glass-shadow); }
-/* ── Dark mode: PREPARED, NOT SWITCHED ON (Dec 2). The spec's dark values, ready for when Tommy decides whether dark
-   follows the phone. Not wired to prefers-color-scheme yet: the drawn pages are painted with light hex values by
-   lib/theme.ts, so dark needs a second Mise paint (a dark theme object) plus the coded screens' ink/glass values here
-   swapped, then the same contrast audit. Values from the spec (Figma variables `Espresso · Color`, mode Dark). ── */
-.brand-mise {
-  --eg-dark-page: #121011; --eg-dark-raised: #1E1A18; --eg-dark-text: #F5F1EC;
-  --eg-dark-muted: #A79E95; --eg-dark-muted-on-photo: #C9C0B7;
-  --eg-dark-fig: #C2453C; --eg-dark-on-fig: #FFFFFF; /* fills only: 3.8:1 as text */
-  --eg-dark-signal: #8FB8E3; --eg-dark-glass: rgb(255 255 255 / .10); --eg-dark-glass-strong: rgb(255 255 255 / .16); --eg-dark-line: rgb(255 255 255 / .11);
-}
 /* a lesson's Mark Complete sits on glass now (its panel was dark): ink label, a muted box, a Ghost button's outline */
-.brand-mise .complete-toggle { color: #151211; border-color: #6B625A; }
-.brand-mise .complete-toggle:hover:not(:disabled) { border-color: #151211; background: rgba(21, 18, 17, .08); }
-.brand-mise .complete-toggle .ct-box { border-color: #6B625A; }
+.brand-mise .complete-toggle { color: var(--eg-ink); border-color: var(--eg-muted); }
+.brand-mise .complete-toggle:hover:not(:disabled) { border-color: var(--eg-ink); background: rgb(var(--eg-ink-rgb) / .08); }
+.brand-mise .complete-toggle .ct-box { border-color: var(--eg-muted); }
+
+/* ── Espresso Glass colour tokens (Dec 2). Every Mise rule above reads these, so light and dark are one set of rules. ── */
+.brand-mise {
+  --eg-page: #F4F1ED; --eg-raised: #FFFFFF; --eg-ink: #151211; --eg-ink-rgb: 21 18 17; --eg-ink-2: #3D3733; --eg-muted: #6B625A;
+  --eg-signal: #2F6DB0; --eg-on-signal: #FFFFFF; --eg-fig: #B0372F; --eg-fig-text: #B0372F; --eg-on-ink: #FFFFFF;
+  --eg-line-solid: #E2DFDB; --eg-wash: #EFECE8; --eg-chip: #ECE8E4; --eg-soft: #A39A92; --eg-outline: #8A8179; --eg-press: #E9E6E2;
+  --eg-demo-ink: #8E2C26; --eg-right-bg: #E3F1E6; --eg-right-edge: #3F8A4F; --eg-right-text: #2E6B3A; --eg-wrong-bg: #F8E4E1;
+  --eg-glass-strong: rgb(255 255 255 / .7); --eg-glass-hover: rgb(255 255 255 / .76); --eg-sheet: rgb(255 255 255 / .94); --eg-edge-hi: rgb(255 255 255 / .9);
+}
+/* ── Dark mode (Dec 2, Tommy: "a dark mode / light mode option, maybe a button"). Mise only, on <html class="brand-mise
+   mise-dark"> (the theme toggle; public/theme-init.js before the first paint). Spec Dark column: espresso page #121011,
+   raised #1E1A18, text #F5F1EC, muted #A79E95, fig #C2453C as fills only (white labels; its text tone is lighter),
+   signal #8FB8E3, glass white 8–16 %, lines white 11 %. Allergens stay glassy red; photo moments stay as they are. ── */
+.brand-mise.mise-dark {
+  color-scheme: dark;
+  --eg-page: #121011; --eg-raised: #1E1A18; --eg-ink: #F5F1EC; --eg-ink-rgb: 245 241 236; --eg-ink-2: #D9D2CA; --eg-muted: #A79E95;
+  --eg-signal: #8FB8E3; --eg-on-signal: #121011; --eg-fig: #C2453C; --eg-fig-text: #F08C82; --eg-on-ink: #121011;
+  --eg-line-solid: #2C2A2B; --eg-wash: #221F1E; --eg-chip: #2A2725; --eg-soft: #6B625A; --eg-outline: #8A8179; --eg-press: rgb(255 255 255 / .16);
+  --eg-demo-ink: #F6D3CE; --eg-right-bg: rgb(111 175 122 / .18); --eg-right-edge: #6FAF7A; --eg-right-text: #9FD4A8; --eg-wrong-bg: rgb(194 69 60 / .22);
+  --eg-glass-strong: rgb(255 255 255 / .12); --eg-glass-hover: rgb(255 255 255 / .14); --eg-sheet: rgb(30 26 24 / .96); --eg-edge-hi: rgb(255 255 255 / .14);
+  --glass-edge: inset 1px 1px 0 rgb(255 255 255 / .14), inset -1px -1px 0 rgb(255 255 255 / .04);
+  --glass-line: 0 0 0 1px rgb(255 255 255 / .08);
+  --glass-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+  /* the shared screens' palette tokens, in the dark */
+  --copper: #C2453C; --copper-rgb: 194 69 60; --copper-text: #A79E95; --on-copper: #FFFFFF;
+  --copper-lt: #2C2A2B; --copper-lt-2: #34302E;
+  --tint: #221F1E; --tint-2: #221F1E; --tint-3: #2A2725;
+  --border: #2C2A2B; --border-2: #3A3633; --hair: #2A2725;
+  --wash: #1A1716; --wash-2: #1E1A18; --wash-3: #1E1A18; --wash-4: #1E1A18;
+  --dark-2: rgb(255 255 255 / .08); --dark-3: #2A2725; --dark-line: rgb(255 255 255 / .11);
+  --on-dark-muted: #A79E95; --on-dark-2: #D9D2CA; --on-dark-3: #D9D2CA; --ink-2: #D9D2CA;
+}
+.brand-mise.mise-dark body {
+  background-color: #121011;
+  background-image: radial-gradient(60vw 50vh at 30% -10%, rgba(194, 69, 60, .10), transparent 62%),
+    radial-gradient(60vw 55vh at 100% 18%, rgba(143, 184, 227, .08), transparent 60%),
+    radial-gradient(70vw 50vh at 40% 104%, rgba(194, 69, 60, .06), transparent 60%);
+  color: #F5F1EC;
+}
+@media (prefers-reduced-transparency: reduce) { .brand-mise.mise-dark body { background-image: none; } }
+.brand-mise.mise-dark .demo-pick.mise { background-color: #121011; background-image: none; }
+
+/* ── The theme toggle (src/components/ThemeToggle.tsx): a glass capsule with a sun or a moon ── */
+.brand-mise .theme-toggle { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--eg-glass-strong); color: var(--eg-ink); box-shadow: var(--glass-edge), 0 0 0 1px rgb(var(--eg-ink-rgb) / .1);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.brand-mise .theme-toggle:hover { background: var(--eg-glass-hover); }
+.brand-mise .theme-toggle:active { background: var(--eg-press); }
+.brand-mise .theme-toggle:focus-visible { outline: 2px solid var(--eg-signal); outline-offset: 2px; }
+.brand-mise .theme-toggle.account-theme { margin-left: auto; }
+.brand-mise .theme-toggle.admin-theme { margin: auto 0 4px 12px; }
+.brand-mise .theme-toggle.bar-theme { display: none; }
+@media screen and (max-width: 1239px) { .brand-mise .theme-toggle.bar-theme { display: grid; width: 44px; height: 44px; } }
+@media screen and (max-width: 699px) { .brand-mise .theme-toggle { width: 44px; height: 44px; } }
+/* the floating tab bar over busy content in the dark: denser glass, so its labels stay clear */
+@media screen and (max-width: 699px) { .brand-mise.mise-dark .tabbar { background: rgb(30 26 24 / .86); } }
+
+/* ── mise-dark-surfaces: generated by scripts/mise-body-css.mjs, do not edit by hand ── */
+.brand-mise.mise-dark .search input::placeholder { color: #D9D2CA; }
+.brand-mise.mise-dark .search-results { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .toast { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .toast.error { color: #F08C82; }
+.brand-mise.mise-dark .modal { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .tabs button[aria-selected="true"] { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .lib-item { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .field input, .brand-mise.mise-dark .field textarea, .brand-mise.mise-dark .field select, .brand-mise.mise-dark .row input { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .btn.ghost { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .link-btn.danger { color: #F08C82; }
+.brand-mise.mise-dark .tile { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .card { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .list { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .table { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .media-card { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .chip { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .auth-card { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .quiz-option:hover:not(:disabled) { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .quiz-why.right { color: #9FD4A8; }
+.brand-mise.mise-dark .quiz-why.wrong { color: #F08C82; }
+.brand-mise.mise-dark .quiz-name input { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .quiz-saved { color: #9FD4A8; }
+.brand-mise.mise-dark .quiz-error { color: #F08C82; }
+.brand-mise.mise-dark .table-finder small { color: #F08C82; }
+.brand-mise.mise-dark .scanner-sample { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .scan-mode { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .scan-tab { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .scan-list { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .scan-src.spin, .brand-mise.mise-dark .scan-src.scanned { color: #9FD4A8; }
+@media screen and (max-width: 900px) { .brand-mise.mise-dark .scan-row { background-color: var(--eg-raised); } }
+.brand-mise.mise-dark .scan-card { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .scan-src.scanned { color: #9FD4A8; }
+.brand-mise.mise-dark .scan-src.none { color: #F08C82; }
+.brand-mise.mise-dark .is-deleted td { color: #D9D2CA; }
+.brand-mise.mise-dark .deleted-note { color: #F08C82; }
+.brand-mise.mise-dark .table select { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .qb-name input { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .qb-saved { color: #9FD4A8; }
+.brand-mise.mise-dark .qm .quiz-option { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .qb-tile { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .qb-tile .qb-check { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .find-box { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .find-box input::placeholder { color: #D9D2CA; }
+.brand-mise.mise-dark .eip-body .field input, .brand-mise.mise-dark .eip-body .field textarea, .brand-mise.mise-dark .eip-body .field select { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .eip-lib { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .eip-or { color: #D9D2CA; }
+.brand-mise.mise-dark .demo-bar p.demo-bar-err { color: #F08C82; }
+.brand-mise.mise-dark .tour-body { color: #D9D2CA; }
+.brand-mise.mise-dark .dw-pill { color: #E0C27A; }
+.brand-mise.mise-dark .dw-persona { color: #D9D2CA; }
+.brand-mise.mise-dark .dw-step { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .dw-num { color: #E0C27A; }
+.brand-mise.mise-dark .dw-credit a { color: #E0C27A; }
+.brand-mise.mise-dark .mp-stage-copy small.late { color: #F08C82; }
+.brand-mise.mise-dark .mp-kind.read { color: #E0C27A; }
+.brand-mise.mise-dark .mp-result { color: #9FD4A8; }
+.brand-mise.mise-dark .mp-program small.mp-cert.on { color: #9FD4A8; }
+.brand-mise.mise-dark .mp-pick-btn { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .mp-err { color: #F08C82; }
+.brand-mise.mise-dark .tr-date input { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .tr-stage-head small.late { color: #F08C82; }
+.brand-mise.mise-dark .mp-cert-row .mp-cert.on { color: #9FD4A8; }
+.brand-mise.mise-dark .mg-find input::placeholder { color: #D9D2CA; }
+.brand-mise.mise-dark .mg-btn { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .mg-chip { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .mg-menu { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .mg-menu button.danger { color: #F08C82; }
+.brand-mise.mise-dark .pp-stats .bad strong { color: #F08C82; }
+.brand-mise.mise-dark .pp-icon.late { color: #F08C82; }
+.brand-mise.mise-dark .pp-step.late .pp-step-main small { color: #F08C82; }
+.brand-mise.mise-dark .pp-result { color: #9FD4A8; }
+.brand-mise.mise-dark .pp-due select { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .pp-job-btn { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .pp-job-menu { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .pp-link-row input { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .team-roles li { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .tc-error { color: #F08C82; }
+.brand-mise.mise-dark .tc-search { color: #D9D2CA; }
+.brand-mise.mise-dark .tc-search input::placeholder { color: #D9D2CA; }
+.brand-mise.mise-dark .tc-pop input { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .tc-act.danger { color: #F08C82; }
+.brand-mise.mise-dark .tc-compose textarea::placeholder { color: #D9D2CA; }
+.brand-mise.mise-dark .tc-compose-note.err { color: #F08C82; }
+.brand-mise.mise-dark .tc .tc-chan.muted { color: #D9D2CA; }
+.brand-mise.mise-dark .tc .tc-chan.muted .tc-hash { color: #D9D2CA; }
+.brand-mise.mise-dark .tc-muted-icon { color: #D9D2CA; }
+.brand-mise.mise-dark .tc .tc-card { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .tc-toolbar { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .tc-menu { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .tc-menu button.danger, .brand-mise.mise-dark .tc-menu button.danger svg { color: #F08C82; }
+.brand-mise.mise-dark .tc-picker-search { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .tc .tc-compose { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .tc-sheet-list > button.danger { color: #F08C82; }
+.brand-mise.mise-dark .tc-sheet-confirm button.danger { color: #F08C82; }
+.brand-mise.mise-dark .item-chat { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .ed-photo-btn:hover { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .ed-pill-add { color: #D9D2CA; }
+.brand-mise.mise-dark .ed-pill-add input { color: #D9D2CA; }
+.brand-mise.mise-dark .ed-pill-add input::placeholder { color: #D9D2CA; }
+.brand-mise.mise-dark .ed-chip { color: #D9D2CA; }
+.brand-mise.mise-dark .ed-spec { color: #D9D2CA; }
+.brand-mise.mise-dark .ed-spec-note { color: #D9D2CA; }
+.brand-mise.mise-dark .ed-spec input, .brand-mise.mise-dark .ed-select select { background-color: var(--eg-raised); color: #D9D2CA; }
+.brand-mise.mise-dark .ed-was { color: #F08C82; }
+.brand-mise.mise-dark .ed-add { color: #D9D2CA; }
+.brand-mise.mise-dark .ed-add:disabled { color: #D9D2CA; }
+.brand-mise.mise-dark .ed-label { color: #F08C82; }
+.brand-mise.mise-dark .ed-segments { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .ed-segments button { color: #D9D2CA; }
+.brand-mise.mise-dark .ed-method-note { color: #D9D2CA; }
+.brand-mise.mise-dark .arc-confirm .arc-error { color: #F08C82; }
+.brand-mise.mise-dark .si .field input { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .si .name-btn { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .cd-delete h2 { color: #F08C82; }
+.brand-mise.mise-dark .cd-pending p { color: #E0C27A; }
+.brand-mise.mise-dark .hq-btn.bone:hover { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .hq-pill.raised { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .hq-role.manager { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .hq-picker-find { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .hq-pick.owner .hq-av { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .yl-url { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .yl-select { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .yl-hex { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .yl-scaled { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .co-match.co-yes { color: #9FD4A8; }
+.brand-mise.mise-dark .si .field select { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .su-link { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .si .field small.su-ok { color: #9FD4A8; }
+.brand-mise.mise-dark .su-chip { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .su-plan { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .su-go { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .ab-close { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .ab-sec h3, .brand-mise.mise-dark .ab-step, .brand-mise.mise-dark .ab-chips-label, .brand-mise.mise-dark .ab-check dt { color: #D9D2CA; }
+.brand-mise.mise-dark .ab-kind-copy small { color: #D9D2CA; }
+.brand-mise.mise-dark .ab-radio { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .ab-photo-copy p, .brand-mise.mise-dark .ab-hint { color: #D9D2CA; }
+.brand-mise.mise-dark .ab-field input { background-color: var(--eg-raised); }
+.brand-mise.mise-dark .ab-money i { color: #D9D2CA; }
+.brand-mise.mise-dark .ab-dupe a { color: #E0C27A; }
+.brand-mise.mise-dark .ab-foot-note { color: #D9D2CA; }
+.brand-mise.mise-dark .ab-tips ul { color: #D9D2CA; }
+.brand-mise.mise-dark .ab-phone-photo p { color: #D9D2CA; }
+/* ── end mise-dark-surfaces ── */
+/* dark: muted type on a raised glass card inside the glass sidebar takes the spec's "on glass" muted, #C9C0B7 */
+.brand-mise.mise-dark :is(.em-card-eyebrow, .em-card-body, .mh-cert small) { color: #C9C0B7; }
+/* dark: a selected chip stays the ink one (the generated dark surfaces would otherwise darken its "on" state too) */
+.brand-mise.mise-dark .mg-chip.on { background-color: var(--eg-ink); border-color: var(--eg-ink); color: var(--eg-on-ink); }
+/* the certificate is a sheet of paper (it prints): it stays light in the dark, with the light tokens inside it */
+.brand-mise.mise-dark .cert {
+  --eg-page: #F4F1ED; --eg-raised: #FFFFFF; --eg-ink: #151211; --eg-ink-rgb: 21 18 17; --eg-ink-2: #3D3733; --eg-muted: #6B625A;
+  --eg-signal: #2F6DB0; --eg-on-signal: #FFFFFF; --eg-fig: #B0372F; --eg-fig-text: #B0372F; --eg-on-ink: #FFFFFF; --eg-line-solid: #E2DFDB;
+  --ink: #151211; --cream: #F4F1ED; --muted: #6B625A; --copper: #B0372F; --copper-rgb: 176 55 47; --copper-dk: #2F6DB0; --copper-text: #6B625A; --ink-2: #2A2522;
+  background: #FFFFFF; color: #151211;
+}
+/* the admin on phones: the theme toggle sits at the top right, beside the logo, not on a row of its own */
+@media screen and (max-width: 900px) {
+  .brand-mise .admin-side { position: relative; }
+  .brand-mise .theme-toggle.admin-theme { position: absolute; top: 10px; right: 16px; margin: 0; }
+}

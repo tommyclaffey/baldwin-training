@@ -1,4 +1,5 @@
 // The /admin area: everything a manager needs to change the book.
+import { ThemeToggle } from '../components/ThemeToggle';
 import { ArchivedPage } from './archived';
 import { NavLink, Navigate, Route, Routes, Link, useLocation } from 'react-router-dom';
 import { ACADEMY_NAME } from '../lib/brand';
@@ -144,6 +145,7 @@ function ManagerShell({ user, refresh }: { user: NonNullable<ReturnType<typeof u
         </nav>
         {/* Nov 16: Privacy · Terms · Help, once they're public (phones: on Your Account) */}
         <LegalLinks className="admin-legal" />
+        <ThemeToggle className="admin-theme" />{/* Dec 2: Mise's light / dark */}
         <Link to="/" className="admin-back">← Back to the Book</Link>
       </aside>
       )}
