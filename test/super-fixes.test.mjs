@@ -31,6 +31,17 @@ test('Mise: every admin page title is Instrument Serif Italic, 72 (50 on phones)
   assert.match(css, /^\.admin-page h1, \.editor h1 \{ margin: 0; font-size: 32px;/m, 'the shared (every look) admin title is unchanged');
 });
 
+test('HQ sidebar counts follow the mode in Mise; Companies and Log stack on phones; Prep\'s title is 50 on phones', () => {
+  const css = read('src/styles.css'), sup = read('src/admin/super.tsx');
+  assert.match(css, /\.brand-mise \.hq-count:not\(\.alert\) \{ background: rgb\(var\(--eg-ink-rgb\) \/ \.12\); color: var\(--eg-ink\); \}/);
+  assert.match(css, /\.brand-mise \.hq-count\.alert \{ background: var\(--eg-fig\); color: #FFFFFF; \}/);
+  assert.match(css, /\.stack:has\(> \.companies-table\) \{ container-type: inline-size; \}\n@container \(max-width: 899px\)/);
+  assert.match(sup, /<table className="table stack-table companies-table">/);
+  assert.match(sup, /<table className="table stack-table log-table">/);
+  for (const l of ['Plan and Look', 'Owners and managers', 'Staff', 'Join code', 'Last active', 'Who', 'What', 'Company']) assert.ok(sup.includes(`data-label="${l}"`), l);
+  assert.match(css, /@media screen and \(max-width: 859px\) \{ \.brand-mise \.prp-title \{ font-size: 50px !important; line-height: 1 !important; \} \}/);
+});
+
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
 const BROWSER = CHROME && fs.existsSync(path.join(root, 'dist/index.html')) ? {} : { skip: 'needs a build (npm run build) and Chrome' };
 
@@ -87,6 +98,30 @@ test('browser: Super admin open, the sign-in changes in another tab (Sign In As)
     await sleep(2200); // the check runs at most every 2 s
     await ev(`window.dispatchEvent(new Event('focus'))`);
     assert.match(await until(`document.querySelector('.session-note')?.innerText || ''`), /This tab is now signed in as Tommy\./);
+
+    // back from Sign In As, the super admin works in that company: work in Mise HQ again (its sidebar has the counts)
+    const hq = (await call('/api/super/overview')).data.companies.find((x) => x.hq);
+    assert.equal((await call('/api/super/act', { method: 'POST', body: { companyId: hq.id } })).status, 200);
+    await cookie(jar);
+    // Super admin → Companies fits a phone, a tablet and a 1024 laptop: nothing past the card, the page never widens
+    for (const [w, mobile] of [[402, true], [768, false], [1024, false], [1440, false]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile });
+      await send('Page.navigate', { url: base + '/admin/super' });
+      assert.ok(await until(`!!document.querySelector('.companies-table tbody tr')`), 'Companies at ' + w);
+      assert.equal(await ev(`document.documentElement.scrollWidth`), w, 'the page stays ' + w + ' wide');
+      assert.ok(await ev(`(()=>{const t=document.querySelector('.companies-table');return t.scrollWidth<=t.clientWidth+1})()`), 'nothing past the card at ' + w);
+    }
+    // the HQ sidebar's counts: a visible circle in light and dark, the number centred
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+    for (const mode of ['light', 'dark']) {
+      await ev(`localStorage.setItem('mise-theme','${mode}')`);
+      await send('Page.navigate', { url: base + '/admin/super' });
+      assert.ok(await until(`!!document.querySelector('.hq-side-bar .hq-count')`), await ev(`location.pathname+' '+(document.querySelector('.hq-side-bar')?.innerText||'no sidebar').slice(0,200)`));
+      const c = await ev(`(()=>{const e=document.querySelector('.hq-side-bar .hq-count:not(.alert)');const s=getComputedStyle(e);const r=e.getBoundingClientRect();const g=document.createRange();g.selectNodeContents(e);const t=g.getBoundingClientRect();return {bg:s.backgroundColor,fg:s.color,dx:Math.abs(t.left+t.width/2-(r.left+r.width/2)),dy:Math.abs(t.top+t.height/2-(r.top+r.height/2)),dark:document.documentElement.classList.contains('mise-dark')}})()`);
+      assert.equal(c.dark, mode === 'dark');
+      assert.equal(c.bg, mode === 'dark' ? 'rgba(245, 241, 236, 0.12)' : 'rgba(21, 18, 17, 0.12)', mode + ': the circle follows the mode');
+      assert.ok(c.dx < 0.6 && c.dy < 0.6, mode + ': the number is centred both ways');
+    }
   } finally {
     try { ws?.close(); } catch { /* gone */ }
     proc.kill(); server.kill();
