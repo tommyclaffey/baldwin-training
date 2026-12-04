@@ -13,7 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
 import { useSession } from '../lib/session';
-import { brandTitle, color, fontCss, registerLook, lookTheme, themeFromSpec, cropFill, type Brand, type Theme } from '../lib/theme';
+import { brandTitle, color, fontCss, registerLook, lookTheme, setLookGlass, themeFromSpec, cropFill, type Brand, type Theme } from '../lib/theme';
 import { COLOR_ROLES, type LookSpec, type LookColors, type PairResult, type Fix } from '../lib/lookspec.ts';
 import { ErrorNote, Loading } from './ui';
 import { cardInk, paint, READY_LINE, readyCase, ReadyWords } from '../components/AuthCard';
@@ -24,7 +24,7 @@ type StoreRow = { id: number; name: string; look: string; lookName: string; kind
 type State = { access: Access; demo: boolean; plan: string; company: string; link: string | null; store: { id: number; name: string } | null; canGroup: boolean; stores: StoreRow[];
   current: StoreRow | null; companyLook: { id: string; name: string }; aiOn: boolean; reading: number | null;
   lastChange: { id: number; scope: string; at: string; look: string | null; lookName: string | null; storeNames: string[]; before: string | null; beforeLook: string | null } | null;
-  draft: { id: string; name: string; status: string; source: string | null } | null };
+  draft: { id: string; name: string; status: string; source: string | null } | null; /** Dec 4: the liquid glass switch */ glass?: boolean };
 type LogoOpt = { src: string; w: number; h: number; crop: [number, number, number, number, number, number]; variant: 'dark' | 'light'; from: string };
 type Look = { id: Brand; name: string; status: 'draft' | 'saved'; source: string | null; spec: LookSpec; pairs: PairResult[]; fixes: Fix[]; checked: number; passedAsFound: number | null;
   options: { logos: LogoOpt[]; photos: { src: string; w: number; h: number; from: string }[]; icon: string | null };
@@ -64,7 +64,7 @@ export function YourLookPage() {
   if (error) return <Shell><ErrorNote error={error} retry={() => void load()} /></Shell>;
   if (!st) return <Shell><Loading /></Shell>;
   const tryMode = st.access === 'try';
-  if (st.access === 'upgrade' || (tryMode && !sub.length)) return <Shell><Gate st={st} /></Shell>;
+  if (st.access === 'upgrade' || (tryMode && !sub.length)) return <Shell><Gate st={st} reload={load} /></Shell>;
   const ctx = { st, reload: load, refresh };
   if (sub[0] === 'paste') return <Shell><Paste {...ctx} /></Shell>;
   if (sub[0] === 'read' && sub[1]) return <Shell><Reading {...ctx} id={Number(sub[1])} /></Shell>;
@@ -106,6 +106,31 @@ function Swatches({ colors }: { colors: string[] }) {
   return <span className="yl-swatches" aria-hidden="true">{colors.map((c, i) => <span key={i} style={{ background: c }} />)}</span>;
 }
 
+/** Dec 4 (Tommy: "switch option would be nice"): liquid glass on the company's own looks, on unless turned off. Off: each
+ *  look exactly as it was (flat cards, square buttons). The Mise look always wears it. */
+function GlassSwitch({ st, reload }: { st: State; reload: () => Promise<void> }) {
+  const on = st.glass !== false;
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const flip = async () => {
+    setBusy(true); setErr('');
+    try { await api('/api/your-look/glass', { method: 'POST', body: { on: !on } }); setLookGlass(!on); await reload(); location.reload(); }
+    catch (e) { setErr((e as Error).message); setBusy(false); }
+  };
+  return (
+    <section className="yl-card yl-glass" aria-labelledby="yl-glass-h">
+      <div className="yl-glass-text">
+        <h2 id="yl-glass-h" className="yl-strong">Liquid Glass</h2>
+        <p className="yl-muted">Frosted, light-catching cards and capsule buttons over your own colours, fonts and logo. Turn it off to keep your look flat. It covers every store’s own look; the Mise look always has it.</p>
+        {err && <p className="yl-error" role="alert">{err}</p>}
+      </div>
+      <button type="button" role="switch" aria-checked={on} aria-labelledby="yl-glass-h" className={'yl-switch' + (on ? ' is-on' : '')} disabled={busy || st.access === 'upgrade'} onClick={() => void flip()}>
+        <span className="yl-switch-knob" aria-hidden="true" />
+      </button>
+    </section>
+  );
+}
+
 /* ── 1 · Entry (877:1393) ─────────────────────────────────────────────────────────────────────────────────────────── */
 function Entry({ st, reload }: Ctx) {
   const nav = useNavigate();
@@ -142,6 +167,7 @@ function Entry({ st, reload }: Ctx) {
           <button type="button" className="yl-btn ghost small" disabled={!!busy} onClick={() => void undo()}>Undo</button>
         </section>
       )}
+      <GlassSwitch st={st} reload={reload} />
       <div className="yl-three">
         <section className="yl-card yl-dark">
           <p className="yl-label">Recommended</p>
@@ -188,13 +214,14 @@ function Entry({ st, reload }: Ctx) {
 }
 
 /* ── 7 · Foundation: the Custom Brand card (882:1434, no price) ───────────────────────────────────────────────────── */
-function Gate({ st }: { st: State }) {
+function Gate({ st, reload }: { st: State; reload: () => Promise<void> }) {
   const nav = useNavigate();
   const store = st.store?.name || st.company;
   const tryIt = st.access === 'try';
   return (
     <div className="yl-page">
       <Head crumbs={['Settings', store]} title="Your Look" sub={`${store} is on Foundation: every feature, in the Mise look.`} />
+      {tryIt && st.current && st.current.kind !== 'mise' && <GlassSwitch st={st} reload={reload} />}{/* Dec 4: a demo wearing a custom look can try the switch */}
       <section className="yl-card yl-dark yl-gate">
         <div>
           <p className="yl-label yl-lock"><Lock /> Custom Brand</p>

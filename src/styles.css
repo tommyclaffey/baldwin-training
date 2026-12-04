@@ -5850,3 +5850,467 @@ td > .temp-tag { display: flex; width: max-content; }
 .brand-mise .side [data-name="Count · Mentions"] { box-sizing: border-box !important; height: 22px !important; min-width: 22px !important; width: auto !important; padding: 0 7px !important; border-radius: 999px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
 .brand-mise .side [data-name="Count · Mentions"] > * { font: 500 12px/1 'Geist Mono', ui-monospace, monospace !important; letter-spacing: 0 !important; text-align: center !important; width: auto !important; height: auto !important; margin: 0 !important; }
 .brand-mise .admin-side nav .admin-count, .brand-mise .admin-count { box-sizing: border-box; height: 22px; min-width: 22px; padding: 0 7px; font: 500 12px/1 'Geist Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+/* ══ Dec 4: liquid glass and light / dark for every look (Tommy: "we also need to give the liquid glass look to the custom
+   brands", "switch option would be nice and a light and dark mode button would be good too"). The Baldwin, Testa Barra,
+   J.Baldwin's and website-made looks. src/lib/theme.ts sets <html class="look-glass"> when the company's look wears its
+   glass (Your Look's switch, on by default) and "look-dark" for the device's dark choice; neither is ever on Mise, so
+   nothing here reaches it (Mise's own rules above). The glass is the same recipe as Mise's liquid glass (Dec 4), in the
+   look's paint: tinted from its card (--lg-tint), the page light from its accents (--lg-glow-a / -b), its own main button
+   with the glass's rim (.gl-solid), its own faces, logo and dark sidebar (vault: Idea 54, app file 1119:5081). ══ */
+
+/* the light / dark button in every look: round, light on the look's dark sidebar and phone bar */
+html:not(.brand-mise) .theme-toggle { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgb(255 255 255 / .1); color: var(--c-on-inverse); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); }
+html:not(.brand-mise) .theme-toggle:hover { background: rgb(255 255 255 / .18); }
+html:not(.brand-mise) .theme-toggle:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+html:not(.brand-mise) .theme-toggle.account-theme { margin-left: auto; }
+html:not(.brand-mise) .theme-toggle.admin-theme { margin: auto 0 4px 12px; }
+html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
+@media screen and (max-width: 1239px) { html:not(.brand-mise) .theme-toggle.bar-theme { display: grid; width: 44px; height: 44px; } }
+@media screen and (max-width: 900px) {
+  html:not(.brand-mise) .admin-side { position: relative; }
+  html:not(.brand-mise) .theme-toggle.admin-theme { position: absolute; top: 10px; right: 16px; margin: 0; }
+}
+
+/* the glass recipe, in the look's paint */
+.look-glass {
+  --lg-rim: inset 0 1px 0 rgb(255 255 255 / .95), inset 1px 0 0 rgb(255 255 255 / .8), inset 0 0 0 1px rgb(255 255 255 / .45),
+    inset 0 -1px 0 rgb(var(--lg-ink) / .1), inset 0 -18px 28px -22px rgb(var(--lg-ink) / .16), inset 0 16px 24px -18px rgb(255 255 255 / .9);
+  --lg-sheen: linear-gradient(140deg, rgb(255 255 255 / .62) 0%, rgb(255 255 255 / .18) 26%, rgb(255 255 255 / 0) 52%, rgb(255 255 255 / 0) 78%, rgb(255 255 255 / .2) 100%);
+  --lg-lift: 0 1px 2px rgb(var(--lg-ink) / .06), 0 6px 16px -6px rgb(var(--lg-ink) / .22);
+  --lg-line: 0 0 0 1px rgb(var(--lg-ink) / .09);
+  --lg-shadow: 0 1px 3px rgb(var(--lg-ink) / .06), 0 18px 40px -12px rgb(var(--lg-ink) / .22);
+  --lg-blur: blur(20px) saturate(160%);
+  --lg-glass: rgb(var(--lg-tint) / var(--lg-fill));
+  --lg-capfill: rgb(var(--lg-tint) / var(--lg-cap));
+  --lg-dark-rim: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 -1px 0 rgb(0 0 0 / .3);
+}
+.look-glass.look-dark {
+  --lg-rim: inset 0 1px 0 rgb(255 255 255 / .3), inset 1px 0 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .09),
+    inset 0 -1px 0 rgb(0 0 0 / .35), inset 0 -18px 28px -22px rgb(0 0 0 / .45), inset 0 16px 24px -18px rgb(255 255 255 / .08);
+  --lg-sheen: linear-gradient(140deg, rgb(255 255 255 / .035) 0%, rgb(255 255 255 / .012) 30%, rgb(255 255 255 / 0) 56%, rgb(255 255 255 / .025) 100%);
+  --lg-lift: 0 1px 2px rgb(0 0 0 / .4), 0 8px 18px -6px rgb(0 0 0 / .55);
+  --lg-line: 0 0 0 1px rgb(255 255 255 / .06);
+  --lg-shadow: 0 2px 4px rgb(0 0 0 / .25), 0 18px 40px -10px rgb(0 0 0 / .6);
+}
+/* the light the glass bends: the look's two accents, faint (peaks at 10 %, so muted type on the page stays 4.5:1) */
+.look-glass body {
+  background-color: var(--c-page);
+  background-image: radial-gradient(64vw 58vh at 2% -4%, rgb(var(--lg-glow-a) / .1), transparent 62%),
+    radial-gradient(56vw 56vh at 100% 14%, rgb(var(--lg-glow-b) / .09), transparent 62%),
+    radial-gradient(60vw 50vh at 22% 100%, rgb(var(--lg-glow-a) / .08), transparent 62%),
+    radial-gradient(50vw 46vh at 92% 96%, rgb(var(--lg-glow-b) / .07), transparent 62%);
+  background-attachment: fixed;
+}
+.look-glass.look-dark body {
+  background-image: radial-gradient(60vw 54vh at 4% -8%, rgb(var(--lg-glow-a) / .14), transparent 62%),
+    radial-gradient(56vw 56vh at 100% 16%, rgb(var(--lg-glow-b) / .1), transparent 62%),
+    radial-gradient(60vw 50vh at 24% 102%, rgb(var(--lg-glow-a) / .1), transparent 62%),
+    radial-gradient(50vw 46vh at 94% 96%, rgb(var(--lg-glow-b) / .08), transparent 62%);
+}
+.look-glass .content { background: transparent; }
+
+/* drawn glass (lib/theme.ts marks it): cards, glass buttons and chips, each its own piece, with the rim, sheen and lift */
+.look-glass .glass {
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-rim), var(--lg-line), var(--lg-shadow); background-image: var(--lg-sheen); border-color: transparent;
+}
+.look-glass :is(.glass.gl-chip, .glass.gl-btn) { background-color: var(--lg-capfill) !important; box-shadow: var(--lg-rim), var(--lg-line), var(--lg-lift) !important; }
+.look-glass .glass.gl-chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.look-glass :is(.glass.gl-chip, .glass.gl-btn).flink:hover { background-color: rgb(var(--lg-tint) / .92) !important; opacity: 1; }
+.look-glass.look-dark :is(.glass.gl-chip, .glass.gl-btn).flink:hover { background-color: rgb(255 255 255 / .18) !important; }
+/* the look's own main button (The Baldwin's copper, Testa Barra's navy, J.Baldwin's black): solid, with the glass's rim and lift */
+.look-glass .gl-solid {
+  background-image: linear-gradient(160deg, rgb(255 255 255 / .22), rgb(255 255 255 / 0) 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .42), inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 -1px 0 rgb(0 0 0 / .14), 0 1px 2px rgb(0 0 0 / .08), 0 8px 18px -8px rgb(0 0 0 / .35);
+}
+/* a glass surface that opens a dialog inside it lets go of its blur while it's open */
+.look-glass :is(.glass, .mg-card, .mp-card, .quiz-card, .tip-card, .prp-card, .wc, .mh-tile):has(.modal-back, .modal, [role="dialog"], .tip-sheet-back) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.look-glass .carousel:has(> .glass) { padding-bottom: 18px; margin-bottom: -18px; }
+/* nothing square: the one or two plain boxes around a glass object let its shadow and capsules hang out (as in Mise) */
+.look-glass :is(.fn:has(> :is(.glass, .gl-allergen, .gl-solid)), .fn:has(> .fn > :is(.glass, .gl-allergen, .gl-solid))):not(.glass, .gl-allergen, .gl-solid, .carousel, .swipe-x, .hero-flow, [style*="border-radius"], [style*="background"], [style*="overflow-x"], [data-name="Cards"], [data-name="Docs"], [data-name^="Carousel"], [data-name="Key points"], [data-name="Track"], [data-name="Thermometer"]) {
+  overflow: visible !important;
+}
+/* Allergens: the glassy deep red (Tommy, Dec 2: "in every look"), white capitals in the look's own face */
+.look-glass :is(.gl-allergen, .ed-chip.on) {
+  background-color: rgba(142, 47, 36, .88) !important; border-radius: 999px !important;
+  -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 4px 10px rgba(90, 20, 12, .22);
+}
+.look-glass .gl-allergen .ftext { color: #FFFFFF !important; text-transform: uppercase; }
+/* the bottles in On Our Shelf: capsules of glass too */
+.look-glass [data-name^="Bottle · "] {
+  background-color: var(--lg-capfill) !important; background-image: var(--lg-sheen); border-color: transparent !important;
+  box-shadow: var(--lg-rim), var(--lg-line), var(--lg-lift) !important; border-radius: 999px !important;
+}
+
+/* the coded screens' light cards (admin, My Path, quizzes, Tips, Prep, sign-in, search): the same glass. Their dark panels
+   stay the look's dark panel */
+.look-glass :is(.mg-card, .mp-card, .quiz-card, .mh-tile, .wc, .tip-card, .tip-stat, .prp-card, .auth-card, .search) {
+  background-color: var(--lg-glass) !important; background-image: var(--lg-sheen); border-color: transparent;
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-rim), var(--lg-line), var(--lg-shadow);
+}
+.look-glass :is(.mg-card, .mp-card, .quiz-card, .mh-tile, .wc, .tip-card, .prp-card, .auth-card) { border-radius: 24px; }
+.look-glass .search { border-radius: 999px; }
+/* sheets over the dimmed page: near-solid, so the question reads crisp */
+.look-glass :is(.modal-back, .qm-scrim) :is(.quiz-card, .modal), .look-glass .qm.quiz-card { background-color: rgb(var(--lg-tint) / .97) !important; }
+.look-glass.look-dark :is(.modal-back, .qm-scrim) :is(.quiz-card, .modal), .look-glass.look-dark .qm.quiz-card { background-color: var(--c-card) !important; }
+/* page tools (Send to Team): capsules of glass */
+.look-glass .eip-edit.send-team, .look-glass .page-tools .eip-edit {
+  border-radius: 999px; border-color: transparent; background-color: var(--lg-capfill); background-image: var(--lg-sheen); color: var(--c-ink);
+  box-shadow: var(--lg-rim), var(--lg-line), var(--lg-lift); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+}
+
+/* the phone bar: no band, floating capsules over a soft fade. The logo's capsule is the look's dark panel, so its own
+   logo (made for dark) sits on what it always sat on */
+@media screen and (max-width: 1239px) {
+  .look-glass .mobile-bar {
+    background: linear-gradient(to bottom, rgb(var(--lg-page) / .92), rgb(var(--lg-page) / .55) 70%, rgb(var(--lg-page) / 0)) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; border-bottom: 0 !important;
+  }
+  .look-glass .mobile-brand {
+    display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 12px; border-radius: 999px;
+    background-color: rgb(var(--lg-panel) / .88); box-shadow: var(--lg-dark-rim), var(--lg-lift);
+    -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  }
+  .look-glass .mobile-brand .look-logo-box { max-height: 26px; }
+  .look-glass .mobile-tools :is(.chat-btn, .menu-btn, .theme-toggle) {
+    width: 44px; height: 44px; border-radius: 999px; color: var(--lg-on-panel);
+    background-color: rgb(var(--lg-panel) / .88); box-shadow: var(--lg-dark-rim), var(--lg-lift);
+    -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  }
+}
+
+/* the phone's floating tab bar: a glass capsule, the active tab in a pill of the look's accent */
+@media screen and (max-width: 699px) {
+  .look-glass .tabbar { position: fixed; z-index: 64; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 6px; border-radius: 999px;
+    background-color: rgb(var(--lg-tint) / .82); background-image: var(--lg-sheen);
+    -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-line), var(--lg-shadow); }
+  .look-glass.look-dark .tabbar { background-color: rgb(var(--lg-panel) / .9); }
+  .look-glass .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; border-radius: 999px;
+    color: var(--c-ink-muted); text-decoration: none; font: 500 12px/1.1 var(--font-body); letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
+  .look-glass .tab.on { background: color-mix(in srgb, var(--c-accent) 24%, transparent); color: var(--c-ink); font-weight: 600; }
+  .look-glass .tab.on svg { color: var(--c-accent-text); }
+  .look-glass .tab:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+  .look-glass .tab-icon { position: relative; display: grid; place-items: center; width: 24px; height: 24px; }
+  .look-glass .tab-count { position: absolute; top: -6px; left: 14px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px;
+    display: grid; place-items: center; background: var(--c-accent-on-light); color: var(--c-on-accent-on-light); font: 600 10.5px/1 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .look-glass .tab-count.at { background: var(--alert); color: #FFFFFF; }
+  .look-glass body.has-tabbar { --tb: calc(84px + env(safe-area-inset-bottom)); }
+  .look-glass body.has-tabbar .content { padding-bottom: var(--tb); }
+  .look-glass body.has-tabbar :is(.corner, .demo-flag, .chat-toast, .eip-edit.floating) { bottom: calc(var(--tb) + 12px) !important; }
+  .look-glass body.has-tabbar :is(.toast, .eip-toast, .ab-toast) { bottom: calc(var(--tb) + 16px) !important; }
+  .look-glass body.has-tabbar :is(.em-bar.floating, .prp-savebar) { bottom: var(--tb) !important; }
+  .look-glass body.has-tabbar .tip-dock { bottom: var(--tb); }
+  .look-glass body.menu-lock .tabbar { display: none; }
+}
+.look-glass body:has(.qm-scrim, .modal-back, .tip-sheet-back, [aria-modal="true"]) .tabbar { display: none; }
+
+/* no transparency wanted: solid surfaces, same layout */
+@media (prefers-reduced-transparency: reduce) {
+  .look-glass { --lg-glass: var(--c-card); --lg-capfill: var(--c-card); --lg-blur: none; }
+  .look-glass .glass { background-color: var(--c-card) !important; }
+  .look-glass body { background-image: none !important; }
+  .look-glass :is(.gl-allergen, .ed-chip.on) { background-color: #8E2F24 !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .look-glass .tabbar { background-color: var(--c-card); }
+}
+
+/* a look's dark (with or without its glass): the page and type from its dark roles (theme.ts darkOf; the coded screens'
+   palette tokens come from them too, legacyTokens) */
+.look-dark body { background-color: var(--c-page); color: var(--c-ink); }
+.look-dark { color-scheme: dark; }
+/* buttons: capsules; a drawn glass button's icon takes the ink, the main action's its label colour */
+.look-glass :is(.btn, .mg-btn, .mp-btn, .qb-btn, .hq-btn, .quiz-btn, .tour-btn, .tip-btn, .prp-btn, .em-btn, .ack-btn, .qc-btn, .wc-got, .wc-open, .tc-got, .si .btn) { border-radius: 999px; }
+.look-glass :is(.mg-btn.dark, .mp-btn.dark, .prp-btn.dark, .tip-btn.dark, .hq-btn.dark, .wc-open, .wc-got, .mg-btn.copper):not(:disabled) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 -1px 0 rgb(0 0 0 / .14), 0 8px 18px -8px rgb(0 0 0 / .35); }
+.look-glass .glass.gl-btn .fsvg svg [stroke] { stroke: var(--c-ink); }
+.look-glass .glass.gl-btn .fsvg svg [fill]:not([fill="none"]) { fill: var(--c-ink); }
+.look-glass .is-primary .fsvg svg [stroke] { stroke: var(--c-on-primary) !important; }
+.look-glass .is-primary:active { background-color: var(--c-primary-pressed) !important; }
+/* a row of glass cards that doesn't scroll (desktop): it clips with room for the cards' shadows, never square at their edge */
+@media screen and (min-width: 700px) {
+  .look-glass .fn[data-name="Cards"]:has(> .glass) { overflow: clip !important; overflow-clip-margin: 36px; }
+}
+
+/* ── look-dark-surfaces: generated by scripts/mise-body-css.mjs, do not edit by hand ── */
+.look-dark .side { background-color: var(--c-inverse); }
+.look-dark .nav-item.is-active .ftext { color: var(--c-on-inverse) !important; }
+.look-dark .search input::placeholder { color: #D9D2CA; }
+.look-dark .search-results { background-color: var(--c-card); }
+.look-dark .search-initials { background-color: var(--c-inverse); }
+.look-dark .mobile-name { color: var(--c-on-inverse); }
+.look-dark .btn { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .demo-flag { color: var(--c-on-inverse); }
+@media screen and (max-width: 1239px) { .look-dark .mobile-bar { background-color: var(--c-inverse); } }
+@media screen and (max-width: 1239px) { .look-dark .menu-btn { color: var(--c-on-inverse); } }
+.look-dark .edit-bar { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .edit-bar a { color: var(--c-on-inverse); }
+.look-dark .toast { background-color: var(--c-card); }
+.look-dark .toast.error { color: #F08C82; }
+.look-dark .modal { background-color: var(--c-card); }
+.look-dark .tabs button[aria-selected="true"] { background-color: var(--c-card); }
+.look-dark .lib-item { background-color: var(--c-card); }
+.look-dark .vid-icon { color: var(--c-on-inverse); }
+.look-dark .field input, .look-dark .field textarea, .look-dark .field select, .look-dark .row input { background-color: var(--c-card); }
+.look-dark .btn.ghost { background-color: var(--c-card); }
+.look-dark .link-btn.danger { color: #F08C82; }
+.look-dark .admin-side { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .admin-side nav a.active { color: var(--c-on-inverse); }
+@media screen and (min-width: 901px) { .look-dark .admin-back { background-color: var(--c-inverse); } }
+.look-dark .tile { background-color: var(--c-card); }
+.look-dark .card { background-color: var(--c-card); }
+.look-dark .list { background-color: var(--c-card); }
+.look-dark .table { background-color: var(--c-card); }
+.look-dark .media-card { background-color: var(--c-card); }
+.look-dark .row-num { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .chip { background-color: var(--c-card); }
+.look-dark .chip.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .auth { background-color: var(--c-inverse); }
+.look-dark .auth-card { background-color: var(--c-card); }
+.look-dark .auth-logo { background-color: var(--c-inverse); }
+.look-dark .quiz-option:hover:not(:disabled) { background-color: var(--c-card); }
+.look-dark .quiz-why.right { color: #9FD4A8; }
+.look-dark .quiz-why.wrong { color: #F08C82; }
+.look-dark .quiz-btn { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .quiz-name input { background-color: var(--c-card); }
+.look-dark .quiz-saved { color: #9FD4A8; }
+.look-dark .quiz-error { color: #F08C82; }
+.look-dark .quiz-progress { background-color: var(--c-inverse); }
+.look-dark .quiz-ring-count strong { color: var(--c-on-inverse); }
+.look-dark .quiz-who { color: var(--c-on-inverse); }
+.look-dark .avatar { background-color: var(--c-inverse); }
+.look-dark .photo-modal { color: var(--c-on-inverse); }
+.look-dark .table-finder small { color: #F08C82; }
+.look-dark .assign-input { color: var(--c-on-inverse); }
+.look-dark .scanner-note { color: var(--c-on-inverse); }
+.look-dark .scanner-sample { background-color: var(--c-card); }
+.look-dark .scan-mode { background-color: var(--c-card); }
+.look-dark .scan-mode.on .scan-radio::after { background-color: var(--c-ink); border-color: var(--c-ink); }
+.look-dark .scan-tab { background-color: var(--c-card); }
+.look-dark .scan-tab.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .scan-list { background-color: var(--c-card); }
+.look-dark .scan-src.spin, .look-dark .scan-src.scanned { color: #9FD4A8; }
+@media screen and (max-width: 900px) { .look-dark .scan-row { background-color: var(--c-card); } }
+.look-dark .scan-card { background-color: var(--c-card); }
+.look-dark .scan-src.scanned { color: #9FD4A8; }
+.look-dark .scan-src.none { color: #F08C82; }
+.look-dark .is-deleted td { color: #D9D2CA; }
+.look-dark .deleted-note { color: #F08C82; }
+.look-dark .store-switch select { color: var(--c-on-inverse); }
+.look-dark .table select { background-color: var(--c-card); }
+.look-dark .hq-tag { background-color: var(--c-inverse); }
+.look-dark .qb-chip.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .qb-seg button.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .qb-btn { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .qb-name input { background-color: var(--c-card); }
+.look-dark .qb-saved { color: #9FD4A8; }
+.look-dark .qm .quiz-option { background-color: var(--c-card); }
+.look-dark .qb-tile { background-color: var(--c-card); }
+.look-dark .qb-tile.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .qb-tile .qb-check { background-color: var(--c-card); }
+.look-dark .find-box { background-color: var(--c-card); }
+.look-dark .find-box input::placeholder { color: #D9D2CA; }
+.look-dark .account-tools a { color: var(--c-on-inverse); }
+.look-dark .account-who strong { color: var(--c-on-inverse); }
+.look-dark .account-out:hover { color: var(--c-on-inverse); }
+.look-dark .eip-jump button.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .eip-body .field input, .look-dark .eip-body .field textarea, .look-dark .eip-body .field select { background-color: var(--c-card); }
+.look-dark .eip-toast { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .eip-lib { background-color: var(--c-card); }
+.look-dark .eip-or { color: #D9D2CA; }
+.look-dark .eip-scope button.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .spin-hint { color: var(--c-on-inverse); }
+.look-dark .quick-check { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .qc-q { color: var(--c-on-inverse); }
+.look-dark .qc-option { color: var(--c-on-inverse); }
+.look-dark .complete-toggle { color: var(--c-on-inverse); }
+.look-dark .demo-pick { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .demo-role button { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .account-out { color: var(--c-on-inverse); }
+.look-dark .account-out:hover { color: var(--c-on-inverse); }
+.look-dark .adjust-stage { background-color: var(--c-inverse); }
+.look-dark .demo-bar p.demo-bar-err { color: #F08C82; }
+.look-dark .demo-bar button.main { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .tour-body { color: #D9D2CA; }
+.look-dark .tour-btn { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .demo-bar-actions a.main { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .dw-pill { color: #E0C27A; }
+.look-dark .dw-persona { color: #D9D2CA; }
+.look-dark .dw-step { background-color: var(--c-card); }
+.look-dark .dw-num { color: #E0C27A; }
+.look-dark .dw-credit a { color: #E0C27A; }
+.look-dark .mp-job.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .mp-stage-copy small.late { color: #F08C82; }
+.look-dark .mp-kind.read { color: #E0C27A; }
+.look-dark .mp-result { color: #9FD4A8; }
+.look-dark .mp-btn.dark { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .mp-program small.mp-cert.on { color: #9FD4A8; }
+.look-dark .mp-pick-btn { background-color: var(--c-card); }
+.look-dark .mp-err { color: #F08C82 !important; }
+.look-dark .mp-readbar { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .mp-readbar-actions a:not(.mp-btn) { color: var(--c-on-inverse); }
+.look-dark .tr-date input { background-color: var(--c-card); }
+.look-dark .tr-stage-head small.late { color: #F08C82; }
+.look-dark .cert-band { background-color: var(--c-inverse); }
+.look-dark .cert-band span { color: var(--c-on-inverse); }
+.look-dark .cert-seal { background-color: var(--c-inverse); }
+.look-dark .cert-seal b { color: var(--c-on-inverse); }
+.look-dark .mp-cert-row .mp-cert.on { color: #9FD4A8; }
+.look-dark .cp-full-close { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .mg-find input::placeholder { color: #D9D2CA; }
+.look-dark .mg-btn { background-color: var(--c-card); }
+.look-dark .mg-btn.dark { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .mg-btn.dark-ghost { color: var(--c-on-inverse); }
+.look-dark .mg-chip { background-color: var(--c-card); }
+.look-dark .mg-chip.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .mh-band { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .mg-menu { background-color: var(--c-card); }
+.look-dark .mg-menu button.danger { color: #F08C82; }
+.look-dark .pp-stats .bad strong { color: #F08C82; }
+.look-dark .pp-icon.late { color: #F08C82; }
+.look-dark .pp-step.late .pp-step-main small { color: #F08C82; }
+.look-dark .pp-result { color: #9FD4A8; }
+.look-dark .pp-due select { background-color: var(--c-card); }
+.look-dark .pp-job-btn { background-color: var(--c-card); }
+.look-dark .pp-job-menu { background-color: var(--c-card); }
+.look-dark .pp-link-row input { background-color: var(--c-card); }
+.look-dark .team-roles li { background-color: var(--c-card); }
+.look-dark .tc-av.more { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .tc-error { color: #F08C82; }
+.look-dark .tc-new { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .tc-search { color: #D9D2CA; }
+.look-dark .tc-search input::placeholder { color: #D9D2CA; }
+.look-dark .tc-chan.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .tc-dm.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .tc-pop input { background-color: var(--c-card); }
+.look-dark .tc-pinned { background-color: var(--c-inverse); }
+.look-dark .tc-pinned-notes strong { color: var(--c-on-inverse); }
+.look-dark .tc-got-count { color: var(--c-on-inverse); }
+.look-dark .tc-got-name { color: var(--c-on-inverse); }
+.look-dark .tc-act.danger { color: #F08C82; }
+.look-dark .tc-compose textarea::placeholder { color: #D9D2CA; }
+.look-dark .tc-send { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .tc-compose-note.err { color: #F08C82; }
+.look-dark .tc-at-count { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .tc-store-tile { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .tc .tc-chan.muted { color: #D9D2CA; }
+.look-dark .tc .tc-chan.muted .tc-hash { color: #D9D2CA; }
+.look-dark .tc .tc-chan.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
+.look-dark .tc-muted-icon { color: #D9D2CA; }
+.look-dark .tc .tc-got-count:hover:not(.plain) { color: var(--c-on-inverse); }
+.look-dark .tc .tc-pinned-notes { color: var(--c-on-inverse); }
+.look-dark .tc .tc-card { background-color: var(--c-card); }
+.look-dark .tc-toolbar { background-color: var(--c-card); }
+.look-dark .tc-menu { background-color: var(--c-card); }
+.look-dark .tc-menu button.danger, .look-dark .tc-menu button.danger svg { color: #F08C82; }
+.look-dark .tc-picker-search { background-color: var(--c-card); }
+.look-dark .tc .tc-compose { background-color: var(--c-card); }
+.look-dark .tc .tc-send { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .tc-flash { background-color: var(--c-inverse); color: var(--c-on-inverse); }
+.look-dark .tc-sheet-list > button.danger { color: #F08C82; }
+.look-dark .tc-sheet-confirm button.danger { color: #F08C82; }
+.look-dark .wc-tile { background-color: var(--c-inverse); }
+.look-dark .wc-open { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
+.look-dark .chat-btn { color: var(--c-on-inverse); }
+.look-dark .item-chat { background-color: var(--c-card); }
+.look-dark .item-chat:hover { background-color: var(--c-inverse); }
+.look-dark .ed-photo-btn:hover { background-color: var(--c-card); }
+.look-dark .ed-pill-add { color: #D9D2CA; }
+.look-dark .ed-pill-add input { color: #D9D2CA; }
+.look-dark .ed-pill-add input::placeholder { color: #D9D2CA; }
+.look-dark .ed-chip { color: #D9D2CA; }
+.look-dark .ed-spec { color: #D9D2CA; }
+.look-dark .ed-spec-note { color: #D9D2CA; }
+.look-dark .ed-spec input, .look-dark .ed-select select { background-color: var(--c-card); color: #D9D2CA; }
+.look-dark .ed-was { color: #F08C82; }
+.look-dark .ed-add { color: #D9D2CA; }
+.look-dark .ed-add:disabled { color: #D9D2CA; }
+.look-dark .ed-label { color: #F08C82; }
+.look-dark .ed-segments { background-color: var(--c-card); }
+.look-dark .ed-segments button { color: #D9D2CA; }
+.look-dark .ed-method-note { color: #D9D2CA; }
+.look-dark .item-archive:hover { background-color: var(--c-inverse); }
+.look-dark .arc-confirm .arc-error { color: #F08C82; }
+.look-dark .arc-undo { color: var(--c-on-inverse); }
+.look-dark .si .field input { background-color: var(--c-card); }
+.look-dark .si .name-btn { background-color: var(--c-card); }
+.look-dark .cd-delete h2 { color: #F08C82; }
+.look-dark .cd-pending p { color: #E0C27A; }
+.look-dark .hq-btn.bone:hover { background-color: var(--c-card); }
+.look-dark .hq-pill.raised { background-color: var(--c-card); }
+.look-dark .hq-role.manager { background-color: var(--c-card); }
+.look-dark .hq-bar span { background-color: var(--c-inverse); }
+.look-dark .hq-picker-find { background-color: var(--c-card); }
+.look-dark .hq-pick.owner .hq-av { background-color: var(--c-card); }
+@media screen and (max-width: 900px) { .look-dark .hq-phone-menu .hq-nav a.active { color: var(--c-on-inverse); } }
+.look-dark .temp-seg button.on { background-color: var(--c-ink); border-color: var(--c-ink); }
+.look-dark .co-match.co-yes { color: #9FD4A8; }
+.look-dark .si .field select { background-color: var(--c-card); }
+.look-dark .su-link { background-color: var(--c-card); }
+.look-dark .si .field small.su-ok { color: #9FD4A8; }
+.look-dark .su-chip { background-color: var(--c-card); }
+.look-dark .su-plan { background-color: var(--c-card); }
+.look-dark .su-go { background-color: var(--c-card); }
+.look-dark .gr-bar span { background-color: var(--c-inverse); }
+.look-dark .gr-list li.done .gr-num { background-color: var(--c-inverse); }
+.look-dark .ab-close { background-color: var(--c-card); }
+.look-dark .ab-sec h3, .look-dark .ab-step, .look-dark .ab-chips-label, .look-dark .ab-check dt { color: #D9D2CA; }
+.look-dark .ab-kind-copy small { color: #D9D2CA; }
+.look-dark .ab-radio { background-color: var(--c-card); }
+.look-dark .ab-photo-copy p, .look-dark .ab-hint { color: #D9D2CA; }
+.look-dark .ab-field input { background-color: var(--c-card); }
+.look-dark .ab-money i { color: #D9D2CA; }
+.look-dark .ab-dupe a { color: #E0C27A; }
+.look-dark .ab-foot-note { color: #D9D2CA; }
+.look-dark .ab-tips ul { color: #D9D2CA; }
+.look-dark .ab-phone-photo p { color: #D9D2CA; }
+/* ── end look-dark-surfaces ── */
+/* a look's dark: the admin sidebar's pinned foot fades into the dark panel, not into light */
+@media screen and (min-width: 901px) { .look-dark .admin-back { box-shadow: 0 -12px 16px -6px var(--c-inverse); } }
+
+/* ══ Dec 4 (Tommy, on The Baldwin's admin Home: "can you fix header h1 h2 h3 etc sizing"): one heading scale per custom
+   look, the same role the same size on every screen (lib/theme.ts HEADS / headsOf, read here as --h-* desktop and --hp-*
+   phone). The drawn pages carry their sizes from the theme (and .hr-1…4 for phones); the coded screens' headings are put on
+   the same roles below. Mise keeps its own sizes (nothing here matches .brand-mise). Your Look (.yl) keeps the Mise look. ══ */
+/* coded page titles */
+html:not(.brand-mise) :is(.mp-head h1, .mg-head h1, .tip-title, .prp-title, .editor-head h1, .admin-page > h1, .stores-page > h1, .cp h1) {
+  font-family: var(--h-ff); font-weight: var(--h-weight); letter-spacing: var(--h-ls); font-size: var(--h-pt) !important; line-height: 1 !important;
+}
+/* coded card headings: the title of a card or panel (the admin Home's sign-offs, The team, the certificates, Your book) */
+html:not(.brand-mise) :is(.mh-band-head h2, .mh-team-head h2, .mh-certs h2, .mh-book h2, .mg-card > h2, .mg-card > div > h2, .mp-next h2, .pp-path-head h2,
+  .prp-stepcard h2, .prp-list-head h2, .prp-wait h3, h2.prp-h3, .stores-add h2, .admin-page h2.sub, .rq-title) {
+  font-family: var(--h-ff); font-weight: var(--h-weight); letter-spacing: var(--h-ls); font-size: var(--h-ch) !important; line-height: 1.15 !important;
+}
+/* coded script lines above a page title */
+html:not(.brand-mise) :is(.mg-script, .mp-script) { font-size: var(--h-sx) !important; line-height: 1.15 !important; }
+/* drawn script lines (sized by the theme): the same on phones as the coded ones */
+@media screen and (max-width: 859px) {
+  html:not(.brand-mise) :is(.mp-head h1, .mg-head h1, .tip-title, .prp-title, .editor-head h1, .admin-page > h1, .stores-page > h1, .cp h1) { font-size: var(--hp-pt) !important; }
+  html:not(.brand-mise) :is(.mh-band-head h2, .mh-team-head h2, .mh-certs h2, .mh-book h2, .mg-card > h2, .mg-card > div > h2, .mp-next h2, .pp-path-head h2,
+    .prp-stepcard h2, .prp-list-head h2, .prp-wait h3, h2.prp-h3, .stores-add h2, .admin-page h2.sub, .rq-title) { font-size: var(--hp-ch) !important; }
+  html:not(.brand-mise) :is(.mg-script, .mp-script) { font-size: var(--hp-sx) !important; }
+  html:not(.brand-mise) .ftext.hr-1.hr-1.hr-1 { font-size: min(var(--hp-pt), 11.5vw) !important; line-height: 1.02 !important; } /* (over the hero's own phone size) */
+  html:not(.brand-mise) .ftext.hr-1.hr-1.hr-1.fit { font-size: min(var(--hp-pt), 11.5vw, calc((100vw - 120px) / (var(--lw) * 0.74))) !important; }
+  html:not(.brand-mise) .ftext.hr-2 { font-size: var(--hp-ct) !important; }
+  html:not(.brand-mise) .ftext.hr-3 { font-size: var(--hp-sh) !important; }
+  html:not(.brand-mise) .ftext.hr-4 { font-size: var(--hp-ch) !important; }
+  html:not(.brand-mise) .ftext.sx-1 { font-size: var(--hp-sx) !important; }
+  html:not(.brand-mise) .ftext.sx-2 { font-size: var(--hp-s) !important; }
+}
+
+/* ── Your Look → Liquid Glass (Dec 4): one row, its words and a switch (Your Look's own A2 paint) ── */
+.yl-glass { flex-direction: row; align-items: center; gap: 24px; padding: 20px 24px; }
+.yl-glass-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.yl-card.yl-glass h2 { font-size: 20px; }
+.yl-switch { flex: none; position: relative; width: 56px; height: 32px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--y-line); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); transition: background-color .18s ease; }
+.yl-switch.is-on { background: var(--y-fig); }
+.yl-switch-knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 999px; background: rgb(255 255 255); box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .18s ease; } /* (rgb: a knob, white in every look and mode) */
+.yl-switch.is-on .yl-switch-knob { transform: translateX(24px); }
+.yl-switch:focus-visible { outline: 2px solid var(--y-blue); outline-offset: 3px; }
+.yl-switch:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .yl-switch, .yl-switch-knob { transition: none; } }
+@media screen and (max-width: 699px) { .yl-glass { align-items: flex-start; } }
