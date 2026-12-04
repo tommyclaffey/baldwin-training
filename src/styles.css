@@ -5777,3 +5777,11 @@ td > .temp-tag { display: flex; width: max-content; }
 }
 .brand-mise [data-name^="Bottle · "].flink:hover { background-color: rgb(255 255 255 / .9) !important; opacity: 1; }
 .brand-mise.mise-dark [data-name^="Bottle · "].flink:hover { background-color: rgb(255 255 255 / .16) !important; }
+/* Dec 4: the admin sidebar's pinned "Back to the Book": the menu scrolls under it (as in every look), so in Mise it sits
+   on a frosted band the colour of the sidebar glass, with a short fade above. It was see-through, so "Company Data"
+   ran under its words */
+@media screen and (min-width: 901px) {
+  .brand-mise .admin-back { background-color: rgb(249 247 245 / .96); box-shadow: 0 -16px 14px -4px rgb(249 247 245 / .96);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .brand-mise.mise-dark .admin-back { background-color: rgb(38 35 35 / .96); box-shadow: 0 -16px 14px -4px rgb(38 35 35 / .96); }
+}
