@@ -31,7 +31,7 @@ test('a drawn page comes out unchanged in The Baldwin, repainted in Mise', () =>
   assert.equal(b.c[0].c[0].hd, 2, 'the section heading is an h2');
   const m = T.themePage(page(main), T.THEMES.mise).main.c[0];
   // Dec 2 (Espresso Glass): the card is glass (white at 62 %, 24 corners), its line ink 8 %, Geist SemiBold, Geist Mono labels
-  assert.equal(m.f[0].c, '#FFFFFF'); assert.equal(m.f[0].o, 0.62); assert.equal(m.gl, 1); assert.equal(m.r, 24); assert.equal(m.st, '#E2DFDB');
+  assert.equal(m.f[0].c, '#FFFFFF'); assert.equal(m.f[0].o, 0.46); assert.equal(m.gl, 1); assert.equal(m.r, 24); assert.equal(m.st, '#E2DFDB');
   assert.equal(m.c[0].s, 'Section'); assert.equal(m.c[0].fs, 'SemiBold'); assert.equal(m.c[0].ff, 'Geist');
   assert.equal(m.c[2].ff, 'Geist Mono');
 });

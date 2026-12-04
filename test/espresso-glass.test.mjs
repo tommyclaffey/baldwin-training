@@ -23,10 +23,10 @@ test('the Mise look has the Espresso Glass type and glass; no other look does', 
   assert.equal(M.type.body.ff, 'Geist'); assert.equal(M.type.accent.ff, 'Reenie Beanie');
   assert.deepEqual([M.moment.ff, M.moment.fs, M.moment.z], ['Instrument Serif', 'Italic', 72]);
   assert.equal(M.numbers.ff, 'Geist Mono');
-  assert.ok(M.glass && M.glass.fill >= 0.5 && M.glass.fill <= 0.7, 'glass: white at 50–70 %');
+  assert.ok(M.glass && M.glass.fill >= 0.4 && M.glass.fill <= 0.7, 'glass: white at 40–70 % (Dec 4: 46 %, liquid glass)');
   for (const id of CUSTOM) for (const k of ['glass', 'moment', 'numbers']) assert.equal(T.THEMES[id][k], undefined, `${id}.${k}`);
   const vars = T.themeVars(M);
-  assert.equal(vars['--font-moment'], "'Instrument Serif', Georgia, serif"); assert.equal(vars['--glass-fill'], 'rgb(255 255 255 / 0.62)');
+  assert.equal(vars['--font-moment'], "'Instrument Serif', Georgia, serif"); assert.equal(vars['--glass-fill'], 'rgb(255 255 255 / 0.46)');
   for (const id of CUSTOM) for (const k of ['--font-moment', '--font-numbers', '--glass-fill', '--glass-photo']) assert.equal(T.themeVars(T.THEMES[id])[k], undefined, `${id} ${k}`);
 });
 
@@ -66,7 +66,7 @@ test('glass: light cards and dark bands without a photo become glass; a photo he
       { t: 'R', n: 'Photo', w: 580, h: 420, f: [{ img: '/img/x.jpg', m: 'FILL' }] }] },
   ];
   const out = T.themePage(page('Home', main), M).main.c;
-  assert.deepEqual([out[0].gl, out[0].f[0].c, out[0].f[0].o, out[0].r], [1, '#FFFFFF', 0.62, 24], 'a light card: glass, 24 corners');
+  assert.deepEqual([out[0].gl, out[0].f[0].c, out[0].f[0].o, out[0].r], [1, '#FFFFFF', 0.46, 24], 'a light card: glass, 24 corners');
   assert.deepEqual([out[1].gl, out[1].f[0].c], [1, '#FFFFFF'], 'a dark band without a photo: glass');
   assert.equal(out[1].c[0].f[0].c, '#6B625A', 'its small capitals label: muted'); assert.equal(out[1].c[1].f[0].c, '#151211', 'its type: ink');
   assert.equal(out[2].gl, undefined, 'the photo hero: not glass'); assert.equal(out[2].f[0].c, '#121011', 'espresso');

@@ -38,7 +38,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const over = (fg, bg, o) => '#' + [1, 3, 5].map((i) => Math.round(o * parseInt(fg.slice(i, i + 2), 16) + (1 - o) * parseInt(bg.slice(i, i + 2), 16)).toString(16).padStart(2, '0')).join('').toUpperCase();
 
 test('every changed pair passes on glass over the daylight page: body 4.5:1, large text and UI 3:1 (Dec 2)', () => {
-  const G = over('#FFFFFF', '#F4F1ED', 0.62); // the glass over the page
+  const G = over('#FFFFFF', '#F4F1ED', 0.46); // the glass over the page
   const tint = over(M.navActive.tint, G, M.navActive.tintO);
   const body = [
     ['#151211', G, 'ink on glass'], ['#6B625A', G, 'muted on glass'], ['#6B625A', '#F4F1ED', 'muted on the page'], ['#3D3733', G, 'nav labels'],
@@ -103,9 +103,9 @@ test('Dec 2: a dark button is a Glass button; a dark band without a photo is lig
     { t: 'F', n: 'Band', w: 1080, h: 300, r: 22, f: [{ c: '#1E1C1A' }], c: [{ t: 'T', n: 'Copy', s: 'Copy', ff: 'Archivo', z: 16, w: 80, h: 18, f: [{ c: '#F2EEE7' }] }] },
   ] };
   const out = T.themePage({ id: 'x', name: 'Some page', bg: '#F2EEE7', main }, M).main;
-  assert.deepEqual([out.c[0].f[0].c, out.c[0].f[0].o, out.c[0].gl, out.c[0].r], ['#FFFFFF', 0.62, 2, 999], 'the button: Glass, a capsule');
+  assert.deepEqual([out.c[0].f[0].c, out.c[0].f[0].o, out.c[0].gl, out.c[0].r], ['#FFFFFF', 0.46, 2, 999], 'the button: Glass, a capsule');
   assert.equal(out.c[0].c[0].f[0].c, '#151211', 'its label: ink');
-  assert.deepEqual([out.c[1].f[0].c, out.c[1].f[0].o, out.c[1].gl], ['#FFFFFF', 0.62, 1], 'the band: glass');
+  assert.deepEqual([out.c[1].f[0].c, out.c[1].f[0].o, out.c[1].gl], ['#FFFFFF', 0.46, 1], 'the band: glass');
   assert.equal(out.c[1].c[0].f[0].c, '#151211', 'its type: ink');
   for (const b of CUSTOM) { const o = T.themePage({ id: 'x', name: 'Some page', bg: '#F2EEE7', main }, T.THEMES[b]).main; assert.equal(o.c[0].f[0].c, o.c[1].f[0].c, `${b}: both the look’s panel, as drawn`); }
 });
