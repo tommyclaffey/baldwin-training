@@ -94,7 +94,7 @@ test('/the-baldwin/join and /the-baldwin/sign-in: the account (name and look) an
   for (const sub of ['join', 'sign-in', 'set-up-sign-in']) {
     const r = await bot('/the-baldwin/' + sub);
     assert.equal(r.status, 200, sub);
-    assert.deepEqual(account(r.html), { slug: 'the-baldwin', name: 'Baldwin Restaurant Group', brand: 'baldwin' }, sub);
+    assert.deepEqual(account(r.html), { slug: 'the-baldwin', name: 'Baldwin Restaurant Group', brand: 'baldwin', glass: true }, sub); // Dec 4: and its glass switch
     assert.equal(meta(r.html, 'og:url'), 'https://www.miseacademy.app/the-baldwin/' + sub);
     assert.equal(meta(r.html, 'og:title'), meta((await bot('/the-baldwin')).html, 'og:title'), 'the same card as /the-baldwin');
     assert.ok(!r.html.includes(code), 'the join code is not in the page');
@@ -125,7 +125,7 @@ test('branding by plan: a Foundation account’s link pages wear Mise and show t
   for (const p of ['/harbor-lane', '/harbor-lane/sign-in', '/harbor-lane/join']) {
     const r = await bot(p);
     assert.equal(r.status, 200, p);
-    assert.deepEqual(account(r.html), { slug: 'harbor-lane', name: 'Harbor Lane', brand: 'mise' }, p);
+    assert.deepEqual(account(r.html), { slug: 'harbor-lane', name: 'Harbor Lane', brand: 'mise', glass: true }, p);
     assert.equal(meta(r.html, 'og:title'), 'Mise Academy', p);
     assert.match(meta(r.html, 'og:image'), /\/img\/mise-brand\/share-card\.jpg\?v=/, p);
   }

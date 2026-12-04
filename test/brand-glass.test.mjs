@@ -130,9 +130,20 @@ test('the CSS for every other look never reaches Mise; reduced transparency is s
   assert.ok(from > 0);
   const rules = css.slice(from).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]*\{/g, '').split('}').map((r) => r.split('{')).filter((r) => r.length === 2 && r[0].trim());
   const split = (sel) => { const out = []; let d = 0, cur = ''; for (const ch of sel) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur); cur = ''; } else cur += ch; } return [...out, cur]; };
-  for (const [sel] of rules) for (const one of split(sel)) assert.match(one.trim(), /^(\.look-glass|\.look-dark|html:not\(\.brand-mise\)|\.yl-|\.yl\b)/, one.trim().slice(0, 90));
+  // (and the phone top bar's fix for every look, Mise included: .mobile-bar / .mobile-tools / .mobile-brand)
+  for (const [sel] of rules) for (const one of split(sel)) assert.match(one.trim(), /^(\.look-glass|\.look-dark|html:not\(\.brand-mise\)|\.yl-|\.yl\b|\.mobile-(bar|tools|brand)\b)/, one.trim().slice(0, 90));
   assert.match(css, /@media \(prefers-reduced-transparency: reduce\) \{\s*\.look-glass \{ --lg-glass: var\(--c-card\)/);
   const yl = read('src/admin/yourlook.tsx');
   assert.match(yl, /role="switch" aria-checked=\{on\}/); assert.match(yl, /Liquid Glass/); assert.match(yl, /\/api\/your-look\/glass/);
   assert.match(read('server/db.mjs'), /look_glass INTEGER NOT NULL DEFAULT 1/, 'on by default');
+});
+
+test('phone top bar (every look): with the DEMO tag, Edit is its round pen and the logo capsule never crosses the tools', () => {
+  const css = read('src/styles.css');
+  assert.match(css, /\.mobile-bar:has\(\.mobile-brand\.has-pill\) \.em-toggle span \{ display: none; \}/);
+  assert.match(css, /\.mobile-tools \{ flex: none; \}/);
+  assert.match(css, /\.mobile-brand \.look-logo \{ width: var\(--lw, auto\); max-width: 100%;/);
+  assert.match(read('src/components/LookLogo.tsx'), /'--lw'/, 'the logo knows its width, so it scales down evenly');
+  assert.match(read('src/edit/EditModeBar.tsx'), /aria-label=\{on \? 'Turn off Edit Mode' : 'Turn on Edit Mode'\}/, 'the pen keeps its name');
+  assert.match(css, /html:not\(\.brand-mise\) \.side \[data-name="Count"\] \{[^}]*height: 22px !important/, 'one count capsule in the custom looks too');
 });
