@@ -3243,7 +3243,7 @@ body.tcp-open .chat-toast { display: none; }
 .demo-pick.mise .demo-line { color: #6B625A; }
 .demo-pick.mise .demo-pill, .brand-mise .mobile-brand .demo-pill, .brand-mise .admin-demo .demo-pill { background: rgba(176, 55, 47, .14); color: #8E2C26; } /* Dec 2: the DEMO tag, fig 14% with deep fig type */
 .demo-pick.mise .demo-kicker { margin: 0; font: 500 13px 'Geist Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #6B625A; }
-.demo-pick.mise h1 { font: 500 clamp(36px, 6vw, 60px)/1 'Geist', system-ui, sans-serif; letter-spacing: -.03em; }
+.demo-pick.mise h1 { font: italic 400 clamp(50px, 7.8vw, 72px)/1 'Instrument Serif', Georgia, serif; letter-spacing: -.01em; }
 .demo-pick.mise .demo-sub { color: #3D3733; }
 .demo-pick.mise .demo-role { background: #FFFFFF; color: #151211; border-radius: 16px; }
 .demo-pick.mise .demo-role.lead { background: #F4F1ED; box-shadow: inset 0 0 0 2px #B0372F; }
@@ -5254,18 +5254,17 @@ td > .temp-tag { display: flex; width: max-content; }
 .brand-mise :is(.quiz-ring-count strong, .mh-stats strong, .mh-tile strong) { font-weight: 500; }
 /* labels: Geist Mono Medium, capitals, +12 % (the classes the Nov 18 rules gave DM Mono, and the HQ / Your Look / dialog ones) */
 .brand-mise :is(.hq-label, .hq-times, .hq-act-time, .hq-err-cell pre, .hq-table td[data-label]::before, .temp-kicker, .temp-label, .temp-field > span:first-child, .temp-days > span:first-child, .temp-code, .yl-crumbs, .yl-label, .yl-num, .yl-chip code, .yl-roles code, .yl-hex, .yl-card-meta code) { font-family: 'Geist Mono', ui-monospace, monospace; }
-/* titles: Geist Medium −3 % (60 desktop, 36 phones); no italic serif outside moment titles */
-.brand-mise :is(.admin-page.mg .mg-head h1, .cp h1, .mp h1, .admin-page.hq .hq-head h1, .yl-title, .legal-title, .tip-title, .prp-title) { font-family: 'Geist', system-ui, sans-serif !important; font-style: normal !important; font-weight: 500 !important; letter-spacing: -.03em !important; }
-.brand-mise :is(.admin-page.mg .mg-head h1, .cp h1, .mp h1, .admin-page.hq .hq-head h1, .yl-title, .legal-title) { font-size: 60px; line-height: 1; }
+/* page titles: Instrument Serif Italic, the one serif (Tommy, Dec 2, final): 72 desktop, 50 phones (112 % of the Nov 18 sizes) */
+.brand-mise :is(.admin-page.mg .mg-head h1, .cp h1, .mp h1, .admin-page.hq .hq-head h1, .yl-title, .legal-title, .tip-title, .prp-title) { font-family: 'Instrument Serif', Georgia, serif !important; font-style: italic !important; font-weight: 400 !important; letter-spacing: -.01em !important; }
+.brand-mise :is(.admin-page.mg .mg-head h1, .cp h1, .mp h1, .admin-page.hq .hq-head h1, .yl-title, .legal-title) { font-size: 72px; line-height: 1; }
 .brand-mise :is(.modal.temp-box h2, .ab-head h2, .ab-ask, .tip-serif, .tip-sheet.panel .tip-sheet-title) { font-family: 'Geist', system-ui, sans-serif; font-style: normal; font-weight: 600; letter-spacing: -.02em; }
-.brand-mise .cert-name { font: 500 6.2cqw/1.1 'Geist', system-ui, sans-serif; letter-spacing: -.03em; }
+.brand-mise .cert-name { font: italic 400 7.4cqw/1.1 'Instrument Serif', Georgia, serif; letter-spacing: -.01em; } /* the certificate's title line: the one serif */
 .brand-mise .cert-title { font: 600 4.2cqw/1.1 'Geist', system-ui, sans-serif; letter-spacing: -.02em; }
 @media screen and (max-width: 859px) {
-  .brand-mise :is(.admin-page.mg .mg-head h1, .cp h1, .mp h1, .admin-page.hq .hq-head h1, .yl-title, .legal-title, .tip-title, .prp-title) { font-size: 36px !important; line-height: 1.05; }
+  .brand-mise :is(.admin-page.mg .mg-head h1, .cp h1, .mp h1, .admin-page.hq .hq-head h1, .yl-title, .legal-title) { font-size: 50px !important; line-height: 1; }
 }
-/* Drawn page titles on phones: a page title 36, the moment title (Instrument Serif Italic) 50, each by its longest word */
+/* Drawn titles on phones: the moment title (Instrument Serif Italic) 50; page titles size as they did on Nov 18 */
 @media screen and (max-width: 859px) {
-  .brand-mise .ftext.mt-title { font-size: min(36px, 10.5vw) !important; line-height: 1.05 !important; }
   .brand-mise .ftext.mt-moment { font-size: min(50px, 13vw) !important; line-height: 1 !important; }
 }
 

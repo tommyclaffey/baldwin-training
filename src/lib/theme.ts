@@ -244,9 +244,10 @@ export const THEMES: Record<Brand, Theme> = {
    * Espresso Glass (Dec 2 2026)", Figma app file YEaa2NZIPbFqldCyUxrIEi: brand guide 1111:155, components 1108:127, variables
    * `Espresso · Color` Light). Light first: a daylight page, frosted white glass for cards, bars and controls, one action
    * colour (fig #B0372F, the screen's main button and active states) and one progress colour (signal #2F6DB0: progress,
-   * live, links, "new"). Type: Geist to read fast (titles, headings, names, body, buttons), Instrument Serif Italic only for
-   * the moment title (a dish, drink, wine, bottle or lesson page's name), Geist Mono for labels and numbers, Reenie Beanie
-   * for the one hand-written note. Replaces the Nov 18 type (DM Serif Display, Archivo, DM Mono) and the Nov 21 A2 colours.
+   * live, links, "new"). Type: one serif, Instrument Serif Italic, for page titles and for the moment title (the name of
+   * the thing a page is about: a dish, drink, wine, bottle or lesson); Geist for everything read fast (headings, names,
+   * body, buttons), Geist Mono for labels and numbers, Reenie Beanie for the one hand-written note. Replaces the Nov 18
+   * type (DM Serif Display, Archivo, DM Mono) and the Nov 21 A2 colours.
    * The dark panel roles below are for photo moments only (heroes with a photo, where the type sits on a dark scrim); every
    * other drawn dark panel becomes light glass (`glass`, see walk). Logo: plain "mise" (Tommy's garlic + fig, Sauce TM
    * outlined), its light-background version now the bars are light; the Mise Academy lockup for big moments. */
@@ -275,7 +276,9 @@ export const THEMES: Record<Brand, Theme> = {
       placeholder: '#E9E5E0',
     },
     type: {
-      pageTitle: { ff: 'Geist', fs: 'Medium', z: 60, lh: '100%', ls: '-3%', case: 'title', em: 0.56 },
+      // Dec 2 (Tommy, final): page titles are Instrument Serif Italic too, about 112 % of the old DM Serif Display size
+      // (72, 100 %, −1 %): one serif for page titles and moment titles. `scale` sizes the sign-in's "Ready for service."
+      pageTitle: { ff: 'Instrument Serif', fs: 'Italic', z: 72, lh: '100%', ls: '-1%', case: 'title', em: 0.4, scale: 1.12 },
       cardTitle: { ff: 'Geist', fs: 'SemiBold', z: 30, lh: '110%', ls: '-2%', case: 'title' },
       sectionHeading: { ff: 'Geist', fs: 'SemiBold', z: 24, lh: '120%', ls: '-1.5%', case: 'title' },
       cardHeading: { ff: 'Geist', fs: 'SemiBold', z: 19, lh: '125%', ls: '-1%', case: 'title' },
@@ -772,7 +775,7 @@ function themeText(th: Theme, t: FNode, bg: string | undefined, drawnBg: string 
     const z0 = sp.z ?? spec.z;
     const fit = t.lw && t.w ? Math.floor(t.w / (t.lw * (sp.em ?? 0.5))) : Infinity;
     Object.assign(t, { ff: sp.ff, fs: sp.fs, z: Math.min(z0, Math.max(34, fit)), lh: sp.lh, ls: sp.ls }); delete t.lw;
-    if (th.moment) t.mt = ctx.moment ? 1 : 2; // styles.css sizes each on phones (.ftext.mt-moment / .mt-title)
+    if (th.moment) t.mt = ctx.moment ? 1 : 2; // styles.css sizes the moment title on phones (.ftext.mt-moment)
   }
   else if (role === 'cardTitle') {
     // a big title in a card: wrapping inside the card (never one long line that the card cuts off)
@@ -784,6 +787,8 @@ function themeText(th: Theme, t: FNode, bg: string | undefined, drawnBg: string 
     Object.assign(t, { ff: h.ff, fs: h.fs, z: h.z, lh: h.lh, ls: h.ls, tb: 1 }); delete t.lw;
   }
   if (role !== 'pageTitle') numeric(th, t);
+  // Dec 2 (Espresso Glass): Home's greeting ("Good afternoon, Marisol") reads as the page's title: the page-title face
+  if (th.glass && t.n === 'Hello') { const pt = th.type.pageTitle; Object.assign(t, { ff: pt.ff, fs: pt.fs, z: 54, lh: '100%', ls: pt.ls, mt: 2 as const }); }
 }
 /** Dec 2 (Espresso Glass, Tommy likes it): a number on its own, money, a price, a count, a time, a score, "5 of 116", is in
  *  the look's number face (Geist Mono), at a weight it has (500 for anything bolder), with even figures. */

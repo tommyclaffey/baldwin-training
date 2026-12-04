@@ -25,7 +25,8 @@
 .tip-titlerow.top { align-items: center; margin-bottom: 6px; }
 .tip-titlerow.top .tip-crumbs { margin: 0; }
 .tip-title { margin: 0; font-size: 64px; line-height: 1.05; color: var(--c-ink); overflow-wrap: anywhere; }
-/* Dec 2 (Espresso Glass): Mise's titles are Geist Medium now, not italic; money is in Geist Mono (the number face) */
+/* Dec 2 (Espresso Glass): the page title is the one serif, Instrument Serif Italic; money is in Geist Mono */
+.brand-mise .tip-title { font-style: italic; }
 .brand-mise .tip-money { font-family: var(--font-numbers); font-weight: 500; letter-spacing: 0; }
 .tip-serif { margin: 0; font: 400 32px/1.1 var(--font-page-title); color: var(--c-ink); }
 .tip-lockline { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 16px; color: var(--c-ink-muted); }
