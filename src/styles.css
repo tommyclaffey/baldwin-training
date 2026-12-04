@@ -328,6 +328,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, .flink:focus-visible
   .content { width: 100%; }
 }
 
+/* Dec 4: the service timeline's last label ("Goodbye · at the door") is centred under the last step and runs 3 px past the
+   drawn track; the card's padding has room for it, so the track doesn't cut it off (every look) */
+[data-name="Service timeline"] [data-name="Track"] { overflow: visible !important; }
+
 /* ---- phone: rows reflow ---- */
 @media screen and (max-width: 859px) {
   .page > .fn { padding: 16px 14px 48px !important; gap: 20px !important; }
@@ -338,6 +342,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, .flink:focus-visible
   .ftext.nowrap { white-space: normal !important; }
   .fx-abs { max-width: 100%; overflow: hidden; }
   .fixh { height: auto !important; min-height: 0; }
+  .swipe-x .ftext.nowrap { white-space: nowrap !important; } /* Dec 4: a wide diagram's labels stay on one line, as drawn */
   .demo-flag { left: 50%; right: auto; transform: translateX(-50%); bottom: 10px; }
   /* Wine list rows: prices stay on the right, the name wraps instead. */
   [data-name^="Pour · "] { flex-wrap: nowrap !important; }

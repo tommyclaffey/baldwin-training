@@ -78,6 +78,10 @@ export const SlotContext = createContext<Record<string, Slot>>({});
 export const NavContext = createContext<string>('Home');
 /** True on phones, where rows reflow instead of the page scaling. */
 export const CompactContext = createContext(false);
+/** Dec 4: inside a wide diagram that swipes sideways on a phone (the service timeline, the thermometer), every part keeps
+ *  the size it was drawn at: the phone reflow helpers (.wide, .mid, .big, .fixh) would squeeze it into the card. */
+const DiagramContext = createContext(false);
+const REFLOW = new Set(['wide', 'mid', 'big', 'fixh']);
 /** How much a phone has shrunk the frame we're inside (1 = not shrunk). Text never drops below 11px on screen. */
 const ScaleContext = createContext(1);
 
@@ -482,7 +486,9 @@ function Node({ node: drawn, parentLm, parentH, rootStyle }: { node: FNode; pare
     return wrapLink(node, <Tag className={cls.join(' ')} style={st} role={node.tbl ? TBL_ROLE[node.tbl] : undefined} aria-colspan={node.tspan} data-label={node.lab} data-empty={node.empty}>{content}</Tag>, st, cls, inLink);
   }
 
-  const { st, cls } = boxStyle(node, parentLm, parentH);
+  const { st, cls: drawnCls } = boxStyle(node, parentLm, parentH);
+  const inDiagram = useContext(DiagramContext);
+  const cls = inDiagram ? drawnCls.filter((c) => !REFLOW.has(c)) : drawnCls;
   if (rootStyle) Object.assign(st, rootStyle);
 
   if (node.t === 'S') {
@@ -550,7 +556,7 @@ function Node({ node: drawn, parentLm, parentH, rootStyle }: { node: FNode; pare
     if (node.ca) st.alignItems = ALIGN[node.ca];
     else st.alignItems = 'flex-start';
     if (node.wrap) { st.flexWrap = 'wrap'; st.rowGap = node.cg || 0; st.columnGap = node.gap; }
-    if (st.height !== undefined) cls.push('fixh');
+    if (st.height !== undefined && !inDiagram) cls.push('fixh');
   } else if (node.c) {
     st.position = st.position || 'relative';
     cls.push('fx-abs');
@@ -665,8 +671,8 @@ function Node({ node: drawn, parentLm, parentH, rootStyle }: { node: FNode; pare
     }
     // A wide diagram (the service timeline, the thermometer): full size, swipe sideways.
     if (node.w >= 900) {
-      const box = <div className={cls.join(' ')} style={{ ...inner, position: 'relative', width: node.w, height: node.h, maxWidth: 'none' }} data-name={node.n}>{kids}</div>;
-      return <div className="swipe-x" style={{ flex, alignSelf, width: '100%', overflowX: 'auto', overflowY: 'hidden' }} role="region" aria-label={node.n} tabIndex={0}>{box}</div>;
+      const box = <div className={cls.filter((c) => !REFLOW.has(c)).join(' ')} style={{ ...inner, position: 'relative', width: node.w, height: node.h, maxWidth: 'none' }} data-name={node.n}>{kids}</div>;
+      return <div className="swipe-x" style={{ flex, alignSelf, width: '100%', overflowX: 'auto', overflowY: 'hidden' }} role="region" aria-label={node.n} tabIndex={0}><DiagramContext.Provider value>{box}</DiagramContext.Provider></div>;
     }
     const box = <div className={cls.join(' ')} style={{ ...inner, position: 'relative', width: node.w, height: node.h, maxWidth: 'none' }} data-name={node.n}>{kids}</div>;
     const scaled = <Scaled w={node.w} h={node.h} outer={{ flex, alignSelf, minWidth, flexShrink }}>{box}</Scaled>;
