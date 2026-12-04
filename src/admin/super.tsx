@@ -114,7 +114,8 @@ function Companies() {
     <div className="stack">
       {err && <ErrorNote error={err} />}
       {link && <InviteSentCard link={link.link} email={link.email} mail={link.mail} days={link.days} note="It’s an owner invite." onDone={() => setLink(null)} />}
-      <table className="table">
+      {/* Dec 4: one card per company on phones (stack-table), nothing past the card's edge */}
+      <table className="table stack-table companies-table">
         <thead><tr><th>Company</th><th>Plan and Look</th><th>Owners and managers</th><th>Staff</th><th>Join code</th><th>Last active</th><th /></tr></thead>
         <tbody>{data.companies.map((c) => (
           <tr key={c.id} className={c.deletedAt ? 'is-deleted' : ''}>
@@ -127,8 +128,8 @@ function Companies() {
                   <StoreLook c={c} st={st} canChange={can.planLook} onChange={(look) => run(() => api(`/api/super/companies/${c.id}/stores/${st.id}`, { method: 'PATCH', body: { look } }))} /></li>
               ))}
               {!c.deletedAt && can.editCompany && <li><button className="link-btn" onClick={() => { const n = prompt(`New store for ${c.name}`); if (n) void run(() => api(`/api/super/companies/${c.id}/stores`, { method: 'POST', body: { name: n } })); }}>+ Add Store</button></li>}</ul></td>
-            <td><PlanLook c={c} plans={data.plans} canChange={can.planLook} onChange={(body) => run(() => api(`/api/super/companies/${c.id}`, { method: 'PATCH', body }))} /></td>
-            <td>{c.leads}</td><td>{c.staff}</td><td><code>{c.joinCode}</code></td><td>{when(c.lastSeenAt)}</td>
+            <td data-label="Plan and Look" className="stack-block"><PlanLook c={c} plans={data.plans} canChange={can.planLook} onChange={(body) => run(() => api(`/api/super/companies/${c.id}`, { method: 'PATCH', body }))} /></td>
+            <td data-label="Owners and managers">{c.leads}</td><td data-label="Staff">{c.staff}</td><td data-label="Join code" className={c.joinCode ? undefined : 'stack-hide'}><code>{c.joinCode}</code></td><td data-label="Last active">{when(c.lastSeenAt)}</td>
             <td className="row-actions">
               {c.deletedAt
                 ? can.editCompany && <button className="link-btn" onClick={() => void run(() => api(`/api/super/companies/${c.id}/restore`, { method: 'POST' }))}>Restore</button>
@@ -163,8 +164,8 @@ function DemoRow({ d }: { d: Demo }) {
       <td><span className="demo-name"><strong>{d.name}</strong><span className="demo-tag">DEMO</span></span>
         <span className="demo-copies">{d.note ? `${d.note} · ${copies.charAt(0).toLowerCase()}${copies.slice(1)}` : copies}</span>
         <small className="muted demo-note">A private copy for each visitor, removed when they leave or after a day.</small></td>
-      <td><small className="muted">Demo · {d.lookName}</small></td>
-      <td className="muted">—</td><td className="muted">—</td><td className="muted">—</td><td>{when(d.lastActiveAt)}</td>
+      <td data-label="Plan and Look"><small className="muted">Demo · {d.lookName}</small></td>
+      <td className="muted stack-hide">—</td><td className="muted stack-hide">—</td><td className="muted stack-hide">—</td><td data-label="Last active">{when(d.lastActiveAt)}</td>
       <td className="row-actions"><a className="link-btn" href={d.path} target="_blank" rel="noopener">Open Demo<span className="sr-only"> (opens in a new tab)</span></a></td>
     </tr>
   );
@@ -431,9 +432,9 @@ function Log() {
   if (!rows) return <Loading />;
   // Who did it, and their Mise team role at the time (Nov 16)
   return (
-    <table className="table">
+    <table className="table stack-table log-table">
       <thead><tr><th>When</th><th>Who</th><th>What</th><th>Company</th></tr></thead>
-      <tbody>{rows.map((r) => <tr key={r.id}><td>{when(r.at)}</td><td>{r.name || '—'}{r.teamRole && <><br /><small className="muted">{TEAM_ROLE_LABEL[r.teamRole]}</small></>}</td><td>{r.action}{r.detail ? ` · ${r.detail}` : ''}</td><td>{r.company || '—'}</td></tr>)}</tbody>
+      <tbody>{rows.map((r) => <tr key={r.id}><td>{when(r.at)}</td><td data-label="Who">{r.name || '—'}{r.teamRole && <><br /><small className="muted">{TEAM_ROLE_LABEL[r.teamRole]}</small></>}</td><td data-label="What">{r.action}{r.detail ? ` · ${r.detail}` : ''}</td><td data-label="Company">{r.company || '—'}</td></tr>)}</tbody>
     </table>
   );
 }

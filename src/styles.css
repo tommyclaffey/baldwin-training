@@ -2356,6 +2356,29 @@ button.demo-pill:focus-visible { outline: 2px solid var(--copper); outline-offse
   .stack-table td.row-actions:empty, .stack-table td:empty { display: none; }
   .stack-table select { margin-top: 4px; }
 }
+/* Super admin → Companies and Log on a phone (Dec 4): one card per row; a dash cell with nothing to say isn't shown;
+   Plan and Look puts its label over its two pickers; pickers and store lists use the card's width */
+@media screen and (max-width: 700px) {
+  .stack-table td.stack-hide { display: none; }
+  .stack-table td.stack-block[data-label]::before { display: block; margin-bottom: 2px; }
+}
+/* Companies needs ~890 px as a table: below that width of its own column (tablets, a 1024 laptop with the sidebar), it
+   is one card per company too, so nothing runs past the card and the page never widens */
+.stack:has(> .companies-table) { container-type: inline-size; }
+@container (max-width: 899px) {
+  .companies-table, .companies-table tbody, .companies-table tr, .companies-table td { display: block; width: 100%; box-sizing: border-box; }
+  .companies-table thead { display: none; }
+  .companies-table tr { padding: 12px 14px; border-top: 1px solid var(--line); }
+  .companies-table tr:first-child { border-top: 0; }
+  .companies-table td { border: 0; padding: 3px 0; min-width: 0; overflow-wrap: anywhere; }
+  .companies-table.companies-table td:first-child { font-weight: 400; font-size: inherit; } /* the name is already <strong> */
+  .companies-table td[data-label]::before { content: attr(data-label) ': '; display: inline; font: inherit; letter-spacing: 0; text-transform: none; color: var(--muted); margin: 0; }
+  .companies-table td.stack-block[data-label]::before { display: block; margin-bottom: 2px; }
+  .companies-table td.row-actions { padding-top: 10px; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 16px; text-align: left; }
+  .companies-table td.row-actions:empty, .companies-table td:empty, .companies-table td.stack-hide { display: none; }
+  .companies-table select { margin-top: 4px; max-width: 100%; }
+  .companies-table .store-list { padding-left: 0; }
+}
 .so-quizzes { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
 .so-quizzes h2, .mh-empty-card h2 { margin: 0; font-size: 20px; }
 .mh-empty-card { padding: 20px; }
