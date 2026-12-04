@@ -916,6 +916,9 @@ function buttonFace(th: Theme, t: FNode) {
 const FLIP: Partial<Record<ColorRole, ColorRole>> = { onInverse: 'ink', onInverseMuted: 'inkMuted', onInverseLabel: 'inkMuted' };
 function flipText(th: Theme, hex: string, t: FNode): string | undefined {
   const ref = DRAWN.textOnDark[hex];
+  // Dec 4: pure white type on the old dark panel (the Safety thermometer's zone names) is ink on the glass too; it stayed
+  // white, white on light glass
+  if (!ref && hex === '#FFFFFF') return color(th, 'ink');
   if (!ref) return paint(th, 'textOnLight', hex);
   const [role, step] = ref.split('.') as [ColorRole, string?];
   if (role === 'onInverse' && step === '2') return color(th, 'ink'); // dark type a drawing left on a dark chip
