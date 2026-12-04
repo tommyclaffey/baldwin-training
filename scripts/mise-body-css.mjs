@@ -81,6 +81,10 @@ export function buildLookDark(css) {
   const cut = (c, a0, b0) => { const a = c.indexOf(a0), b = c.indexOf(b0); return a >= 0 && b > a ? c.slice(0, a) + c.slice(b + b0.length) : c; };
   const src = cut(cut(css, L_START, L_END), D_START, D_END).replace(/\/\*[\s\S]*?\*\//g, '');
   const out = [];
+  // the classes that carry their own pastel background somewhere (a status chip, a late row): their type keeps its own
+  // dark colour in the dark, since the pastel stays too
+  const pastel = new Set();
+  for (const m of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/(?:^|;)\s*background(?:-color)?\s*:\s*#[0-9a-f]{3,6}\b/i.test(m[2]) && !/(?:^|;)\s*background(?:-color)?\s*:\s*(#fff\b|#ffffff\b)/i.test(m[2])) for (const c of m[1].matchAll(/\.([a-z][\w-]*)/gi)) pastel.add(c[1]);
   const rules = (text, media) => {
     let j = 0;
     while (j < text.length) {
@@ -104,9 +108,10 @@ export function buildLookDark(css) {
       const col = colDecl ? colDecl[1].trim() : '';
       const creamText = /^var\(--cream\)/.test(col);
       const ink = /^(#[0-9a-f]{6})\b/i.exec(col);
-      const twin = ink && !ownBg && !inkFill ? darkTwin(ink[1]) : null;
-      // (Your Look keeps its own Mise A2 paint in every look: .yl)
-      const sels = head.split(/,(?![^(]*\))/).map((x) => x.trim()).filter((x) => x && !/^(\.brand-mise|\.look-roles|\.look-glass|\.look-dark|\.demo-pick\.mise|html|:root|body\b|\.yl\b|\.yl-)/.test(x) && !KEEP_WHITE.test(x));
+      const onPastel = [...head.matchAll(/\.([a-z][\w-]*)/gi)].some((c) => pastel.has(c[1]));
+      const twin = ink && !ownBg && !inkFill && !onPastel ? darkTwin(ink[1]) : null;
+      // (Your Look keeps its own Mise A2 paint in every look: .yl; a certificate is paper, light in the dark: .cert)
+      const sels = head.split(/,(?![^(]*\))/).map((x) => x.trim()).filter((x) => x && !/^(\.brand-mise|\.look-roles|\.look-glass|\.look-dark|\.demo-pick\.mise|html|:root|body\b|\.yl\b|\.yl-|\.cert\b|\.cert-)/.test(x) && !KEEP_WHITE.test(x));
       if (!sels.length) { j = close + 1; continue; }
       const btn = BUTTONISH.test(head);
       const chosen = /\.(on|is-on|active|sel|selected)\b|aria-(pressed|selected|checked)="true"/.test(head) && !/is-active/.test(head); // a chosen chip or tab: inverted, light with the page's type

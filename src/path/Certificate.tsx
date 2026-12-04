@@ -4,7 +4,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { api } from '../lib/api';
-import { asBrand, currentBrand, theme, lookTheme, registerLook, THEMES } from '../lib/theme';
+import { asBrand, currentBrand, theme, lookTheme, registerLook, THEMES, themeVars, legacyTokens } from '../lib/theme';
+import type { CSSProperties } from 'react';
+
+/** Dec 4: a certificate is paper (it prints): in a look's dark it keeps the look's light paint (Mise's: styles.css). */
+function paperVars(): CSSProperties | undefined {
+  const t = theme();
+  if (!t.dark || !t.lit) return undefined;
+  const lit = { ...t.lit, glass: undefined };
+  return { ...themeVars(lit), ...legacyTokens(lit), background: 'var(--c-card)', color: 'var(--c-ink)' } as CSSProperties;
+}
 import { LookLogo } from '../components/LookLogo';
 import { useSession } from '../lib/session';
 import { useModalKeys } from '../lib/modal';
@@ -25,7 +34,7 @@ export function Certificate({ c }: { c: Cert }) {
   facts.push(['Certificate no.', c.number]);
   const store = c.store || 'Our restaurant';
   return (
-    <div className="cert" role="img" aria-label={`Certificate: ${c.name}, ${c.title}, ${c.programName} Level ${c.level}, ${day(c.earnedAt, 'long')}`}>
+    <div className="cert" style={paperVars()} role="img" aria-label={`Certificate: ${c.name}, ${c.title}, ${c.programName} Level ${c.level}, ${day(c.earnedAt, 'long')}`}>
       <div className="cert-in">
         {/* Nov 18 (Mise rebrand): in a look with a big-moment logo (Mise), the band carries the Mise Academy lockup; the
             restaurant's name stays in the line under the name and in Issued By. Custom looks: their own logo, as before. */}

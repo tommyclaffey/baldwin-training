@@ -5947,12 +5947,15 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 
 /* the coded screens' light cards (admin, My Path, quizzes, Tips, Prep, sign-in, search): the same glass. Their dark panels
    stay the look's dark panel */
-.look-glass :is(.mg-card, .mp-card, .quiz-card, .mh-tile, .wc, .tip-card, .tip-stat, .prp-card, .auth-card, .search) {
+.look-glass :is(.mg-card, .mp-card, .quiz-card, .mh-tile, .wc, .tip-card, .tip-stat, .prp-card, .auth-card, .search):not(.mp-next, .mh-certs, .dark) {
   background-color: var(--lg-glass) !important; background-image: var(--lg-sheen); border-color: transparent;
   -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
   box-shadow: var(--lg-rim), var(--lg-line), var(--lg-shadow);
 }
 .look-glass :is(.mg-card, .mp-card, .quiz-card, .mh-tile, .wc, .tip-card, .prp-card, .auth-card) { border-radius: 24px; }
+/* the look's accent and dark panels among them (My Path's Up Next, the certificates card, a dark step) keep their own fill,
+   with the glass's rim */
+.look-glass :is(.mp-next, .mh-certs, .prp-card.dark, .mg-card.dark) { box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 -1px 0 rgb(0 0 0 / .14), var(--lg-shadow); }
 .look-glass .search { border-radius: 999px; }
 /* sheets over the dimmed page: near-solid, so the question reads crisp */
 .look-glass :is(.modal-back, .qm-scrim) :is(.quiz-card, .modal), .look-glass .qm.quiz-card { background-color: rgb(var(--lg-tint) / .97) !important; }
@@ -6049,14 +6052,12 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .edit-bar { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .edit-bar a { color: var(--c-on-inverse); }
 .look-dark .toast { background-color: var(--c-card); }
-.look-dark .toast.error { color: #F08C82; }
 .look-dark .modal { background-color: var(--c-card); }
 .look-dark .tabs button[aria-selected="true"] { background-color: var(--c-card); }
 .look-dark .lib-item { background-color: var(--c-card); }
 .look-dark .vid-icon { color: var(--c-on-inverse); }
 .look-dark .field input, .look-dark .field textarea, .look-dark .field select, .look-dark .row input { background-color: var(--c-card); }
 .look-dark .btn.ghost { background-color: var(--c-card); }
-.look-dark .link-btn.danger { color: #F08C82; }
 .look-dark .admin-side { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .admin-side nav a.active { color: var(--c-on-inverse); }
 @media screen and (min-width: 901px) { .look-dark .admin-back { background-color: var(--c-inverse); } }
@@ -6072,8 +6073,6 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .auth-card { background-color: var(--c-card); }
 .look-dark .auth-logo { background-color: var(--c-inverse); }
 .look-dark .quiz-option:hover:not(:disabled) { background-color: var(--c-card); }
-.look-dark .quiz-why.right { color: #9FD4A8; }
-.look-dark .quiz-why.wrong { color: #F08C82; }
 .look-dark .quiz-btn { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
 .look-dark .quiz-name input { background-color: var(--c-card); }
 .look-dark .quiz-saved { color: #9FD4A8; }
@@ -6143,22 +6142,13 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .dw-num { color: #E0C27A; }
 .look-dark .dw-credit a { color: #E0C27A; }
 .look-dark .mp-job.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
-.look-dark .mp-stage-copy small.late { color: #F08C82; }
-.look-dark .mp-kind.read { color: #E0C27A; }
 .look-dark .mp-result { color: #9FD4A8; }
 .look-dark .mp-btn.dark { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
-.look-dark .mp-program small.mp-cert.on { color: #9FD4A8; }
 .look-dark .mp-pick-btn { background-color: var(--c-card); }
 .look-dark .mp-err { color: #F08C82 !important; }
 .look-dark .mp-readbar { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .mp-readbar-actions a:not(.mp-btn) { color: var(--c-on-inverse); }
 .look-dark .tr-date input { background-color: var(--c-card); }
-.look-dark .tr-stage-head small.late { color: #F08C82; }
-.look-dark .cert-band { background-color: var(--c-inverse); }
-.look-dark .cert-band span { color: var(--c-on-inverse); }
-.look-dark .cert-seal { background-color: var(--c-inverse); }
-.look-dark .cert-seal b { color: var(--c-on-inverse); }
-.look-dark .mp-cert-row .mp-cert.on { color: #9FD4A8; }
 .look-dark .cp-full-close { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .mg-find input::placeholder { color: #D9D2CA; }
 .look-dark .mg-btn { background-color: var(--c-card); }
@@ -6168,10 +6158,6 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .mg-chip.on { background-color: var(--c-ink); border-color: var(--c-ink); color: var(--c-page); }
 .look-dark .mh-band { background-color: var(--c-inverse); color: var(--c-on-inverse); }
 .look-dark .mg-menu { background-color: var(--c-card); }
-.look-dark .mg-menu button.danger { color: #F08C82; }
-.look-dark .pp-stats .bad strong { color: #F08C82; }
-.look-dark .pp-icon.late { color: #F08C82; }
-.look-dark .pp-step.late .pp-step-main small { color: #F08C82; }
 .look-dark .pp-result { color: #9FD4A8; }
 .look-dark .pp-due select { background-color: var(--c-card); }
 .look-dark .pp-job-btn { background-color: var(--c-card); }
@@ -6190,7 +6176,6 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .tc-pinned-notes strong { color: var(--c-on-inverse); }
 .look-dark .tc-got-count { color: var(--c-on-inverse); }
 .look-dark .tc-got-name { color: var(--c-on-inverse); }
-.look-dark .tc-act.danger { color: #F08C82; }
 .look-dark .tc-compose textarea::placeholder { color: #D9D2CA; }
 .look-dark .tc-send { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
 .look-dark .tc-compose-note.err { color: #F08C82; }
@@ -6205,13 +6190,10 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .tc .tc-card { background-color: var(--c-card); }
 .look-dark .tc-toolbar { background-color: var(--c-card); }
 .look-dark .tc-menu { background-color: var(--c-card); }
-.look-dark .tc-menu button.danger, .look-dark .tc-menu button.danger svg { color: #F08C82; }
 .look-dark .tc-picker-search { background-color: var(--c-card); }
 .look-dark .tc .tc-compose { background-color: var(--c-card); }
 .look-dark .tc .tc-send { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
 .look-dark .tc-flash { background-color: var(--c-inverse); color: var(--c-on-inverse); }
-.look-dark .tc-sheet-list > button.danger { color: #F08C82; }
-.look-dark .tc-sheet-confirm button.danger { color: #F08C82; }
 .look-dark .wc-tile { background-color: var(--c-inverse); }
 .look-dark .wc-open { background-color: var(--c-inverse-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: var(--c-on-inverse); }
 .look-dark .chat-btn { color: var(--c-on-inverse); }
@@ -6221,7 +6203,6 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .ed-pill-add { color: #D9D2CA; }
 .look-dark .ed-pill-add input { color: #D9D2CA; }
 .look-dark .ed-pill-add input::placeholder { color: #D9D2CA; }
-.look-dark .ed-chip { color: #D9D2CA; }
 .look-dark .ed-spec { color: #D9D2CA; }
 .look-dark .ed-spec-note { color: #D9D2CA; }
 .look-dark .ed-spec input, .look-dark .ed-select select { background-color: var(--c-card); color: #D9D2CA; }
@@ -6230,7 +6211,6 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .ed-add:disabled { color: #D9D2CA; }
 .look-dark .ed-label { color: #F08C82; }
 .look-dark .ed-segments { background-color: var(--c-card); }
-.look-dark .ed-segments button { color: #D9D2CA; }
 .look-dark .ed-method-note { color: #D9D2CA; }
 .look-dark .item-archive:hover { background-color: var(--c-inverse); }
 .look-dark .arc-confirm .arc-error { color: #F08C82; }
@@ -6238,7 +6218,6 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .si .field input { background-color: var(--c-card); }
 .look-dark .si .name-btn { background-color: var(--c-card); }
 .look-dark .cd-delete h2 { color: #F08C82; }
-.look-dark .cd-pending p { color: #E0C27A; }
 .look-dark .hq-btn.bone:hover { background-color: var(--c-card); }
 .look-dark .hq-pill.raised { background-color: var(--c-card); }
 .look-dark .hq-role.manager { background-color: var(--c-card); }
@@ -6247,7 +6226,6 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .hq-pick.owner .hq-av { background-color: var(--c-card); }
 @media screen and (max-width: 900px) { .look-dark .hq-phone-menu .hq-nav a.active { color: var(--c-on-inverse); } }
 .look-dark .temp-seg button.on { background-color: var(--c-ink); border-color: var(--c-ink); }
-.look-dark .co-match.co-yes { color: #9FD4A8; }
 .look-dark .si .field select { background-color: var(--c-card); }
 .look-dark .su-link { background-color: var(--c-card); }
 .look-dark .si .field small.su-ok { color: #9FD4A8; }
@@ -6263,7 +6241,6 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-dark .ab-photo-copy p, .look-dark .ab-hint { color: #D9D2CA; }
 .look-dark .ab-field input { background-color: var(--c-card); }
 .look-dark .ab-money i { color: #D9D2CA; }
-.look-dark .ab-dupe a { color: #E0C27A; }
 .look-dark .ab-foot-note { color: #D9D2CA; }
 .look-dark .ab-tips ul { color: #D9D2CA; }
 .look-dark .ab-phone-photo p { color: #D9D2CA; }
