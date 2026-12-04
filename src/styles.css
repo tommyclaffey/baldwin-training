@@ -6291,3 +6291,33 @@ html:not(.brand-mise) :is(.mg-script, .mp-script) { font-size: var(--h-sx) !impo
 .yl-switch:disabled { opacity: .5; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .yl-switch, .yl-switch-knob { transition: none; } }
 @media screen and (max-width: 699px) { .yl-glass { align-items: flex-start; } }
+
+/* ── Dec 4 (every look, light and dark): on the phone's top bar the manager's Edit capsule ran over the logo capsule's DEMO
+   tag (Mise), or squeezed the logo (The Baldwin). The tools keep their size; the logo capsule takes what's left and never
+   crosses them (its logo scales down uniformly if it must); with the DEMO tag beside the logo, Edit is its round pen (its
+   name, "Turn on Edit Mode", stays). ── */
+@media screen and (max-width: 1239px) {
+  .mobile-bar { gap: 8px; }
+  .mobile-tools { flex: none; }
+  .mobile-brand { flex: 0 1 auto; min-width: 0; }
+  .mobile-brand > a { flex: 0 1 auto; min-width: 0; display: flex; }
+  .mobile-brand .look-logo { width: var(--lw, auto); max-width: 100%; flex: 0 1 auto; min-width: 0; display: block; }
+  .mobile-brand .look-logo-box { width: 100% !important; height: auto !important; } /* uniform: its height follows its width (aspect-ratio) */
+  .mobile-brand .demo-pill { flex: none; }
+}
+@media screen and (max-width: 479px) {
+  .mobile-bar:has(.mobile-brand.has-pill) .em-toggle { width: 44px; padding: 0; justify-content: center; gap: 0; }
+  .mobile-bar:has(.mobile-brand.has-pill) .em-toggle span { display: none; }
+  .mobile-bar:has(.mobile-brand.has-pill) .mobile-brand { gap: 6px; padding-right: 10px; }
+}
+@media screen and (max-width: 479px) { .mobile-bar:has(.mobile-brand.has-pill) .em-toggle { border-radius: 999px; } }
+
+/* ── Dec 4: every sidebar count in the custom looks, one capsule (as Mise's, main ac553bc): 22 px, centred both ways, even
+   figures in the look's own face. Neutral counts are the panel's light type on a light tint of the panel (their sidebar is
+   always the look's dark panel, light or dark mode); alerts (mentions, sign-offs waiting) keep their colour. ── */
+html:not(.brand-mise) .side [data-name="Count"] { box-sizing: border-box !important; height: 22px !important; min-width: 22px !important; width: auto !important; padding: 0 7px !important; border-radius: 999px !important;
+  background: rgb(255 255 255 / .14) !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 0 !important; }
+html:not(.brand-mise) .side [data-name="Count"] > * { color: var(--c-on-inverse) !important; font-size: 12px !important; line-height: 1 !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; letter-spacing: 0 !important; text-align: center !important; width: auto !important; height: auto !important; margin: 0 !important; }
+html:not(.brand-mise) .side [data-name="Count · Mentions"] { box-sizing: border-box !important; height: 22px !important; min-width: 22px !important; width: auto !important; padding: 0 7px !important; border-radius: 999px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 0 !important; }
+html:not(.brand-mise) .side [data-name="Count · Mentions"] > * { font-size: 12px !important; line-height: 1 !important; letter-spacing: 0 !important; text-align: center !important; width: auto !important; height: auto !important; margin: 0 !important; }
+html:not(.brand-mise) .admin-side nav .admin-count, html:not(.brand-mise) .admin-count { box-sizing: border-box; height: 22px; min-width: 22px; padding: 0 7px; font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: 0; }

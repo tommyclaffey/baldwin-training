@@ -17,7 +17,7 @@ export function LookLogo({ t = theme(), className, height, alt, big, style }: { 
   // Nov 22: a logo with no version for dark backgrounds sits on a light plate (the artwork itself is never changed)
   const plate = 'plate' in m && m.plate ? { background: m.plate, padding: '4px 8px', borderRadius: 6 } : undefined;
   return (
-    <span className={(className ? className + ' ' : '') + 'look-logo'} role="img" aria-label={alt ?? m.alt} style={plate || style ? { ...plate, ...style } : undefined}>
+    <span className={(className ? className + ' ' : '') + 'look-logo'} role="img" aria-label={alt ?? m.alt} style={plate || style || height ? { ...plate, ...style, ...(height ? { '--lw': `${Math.round((height * w) / h)}px` } : {}) } as CSSProperties : undefined}>{/* --lw (Dec 4): its width at that height, so a squeezed phone bar can scale it down evenly */}
       <span className="look-logo-box" style={{ aspectRatio: `${w} / ${h}`, ...(height ? { height, width: 'auto' } : {}) }}>
         <img className="look-logo-art" src={m.src} alt="" style={{ width: `${(W / w) * 100}%`, left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%` }} />
       </span>
