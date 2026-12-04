@@ -113,7 +113,7 @@ test('walking every known one-segment app address: 200, the Mise card, never an 
 test('/the-baldwin: the account’s sign-in data in the HTML (name and look), never its join code', async () => {
   const r = await bot('/the-baldwin');
   assert.equal(r.status, 200);
-  assert.deepEqual(account(r.html), { slug: 'the-baldwin', name: 'Baldwin Restaurant Group', brand: 'baldwin' });
+  assert.deepEqual(account(r.html), { slug: 'the-baldwin', name: 'Baldwin Restaurant Group', brand: 'baldwin', glass: true }); // Dec 4: and its Liquid Glass switch
   assert.equal(meta(r.html, 'og:url'), 'https://www.miseacademy.app/the-baldwin');
   assert.ok(!r.html.includes(code), 'the join code is not in the page');
   assert.ok(!r.html.toLowerCase().includes('join_code') && !/joinCode/.test(r.html));
@@ -162,7 +162,7 @@ test('a Foundation account: its own link, the Mise card, the Mise look, no join 
   const hcode = db().prepare('SELECT join_code FROM companies WHERE id = ?').get(harbor).join_code;
   const r = await bot('/harbor-lane');
   assert.equal(r.status, 200);
-  assert.deepEqual(account(r.html), { slug: 'harbor-lane', name: 'Harbor Lane', brand: 'mise' });
+  assert.deepEqual(account(r.html), { slug: 'harbor-lane', name: 'Harbor Lane', brand: 'mise', glass: true });
   assert.equal(meta(r.html, 'og:title'), 'Mise Academy');
   assert.equal(meta(r.html, 'og:description'), 'The menu, the bar, wine and service, all in one place.');
   assert.equal(meta(r.html, 'og:url'), 'https://www.miseacademy.app/harbor-lane');
