@@ -1,11 +1,12 @@
 // Dec 2 (Espresso Glass, Mise look only; Figma YEaa2NZIPbFqldCyUxrIEi, components 1108:127 "Espresso/Tab bar" and
 // "Espresso/Tab item"; marketing file 72:302). On phones (< 700 px) a glass capsule floats 16 px in from the bottom and the
 // sides with the five places people go most: Home, Book, Academy, Team Chat (with its unread count) and Tips. The active
-// tab sits in a fig pill at 14 %. The top bar and its menu stay for everything else. Other looks don't get it.
+// tab sits in a fig pill at 14 %. The top bar and its menu stay for everything else. Dec 4: every look under liquid glass
+// gets it too, in its own paint (the active tab in its accent).
 import { useEffect, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSession } from '../lib/session';
-import { currentBrand } from '../lib/theme';
+import { currentBrand, lookGlass } from '../lib/theme';
 import { hasChat, useChatState } from '../chat/unread';
 import { hasTips } from './Sidebar';
 
@@ -25,7 +26,7 @@ export const TABS: Tab[] = [
 export function TabBar() {
   const { pathname } = useLocation();
   const { user } = useSession();
-  const mise = currentBrand() === 'mise';
+  const mise = currentBrand() === 'mise' || lookGlass(); // Dec 4: every look under liquid glass has it too (its own paint, styles.css .look-glass)
   const chat = hasChat(user);
   const { count: unread, mentions } = useChatState(mise && chat);
   // the page leaves room for the bar (styles.css body.has-tabbar), only while it's here

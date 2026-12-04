@@ -56,7 +56,8 @@ export type FNode = {
   pri?: 1;
   /** Dec 2 (Espresso Glass, Mise): a glass surface (1 card, 2 button, 3 chip), drawn by styles.css `.glass`; the page's
    *  title (1 the moment title, 2 a page title), sized for phones by styles.css. Set by lib/theme.ts. */
-  gl?: 1 | 2 | 3 | 4; mt?: 1 | 2; // gl 4: an allergen pill (red glass, styles.css .gl-allergen)
+  gl?: 1 | 2 | 3 | 4 | 5; mt?: 1 | 2; hr?: 1 | 2 | 3 | 4; sx?: 1 | 2; // hr / sx (Dec 4): heading role and script line of a custom look's type scale (lib/theme.ts heads)
+  // gl 4: an allergen pill (red glass, styles.css .gl-allergen); gl 5 (Dec 4): a look's own solid button with the glass's rim (.gl-solid)
 };
 
 const TBL_ROLE = { table: 'table', row: 'row', ch: 'columnheader', rh: 'rowheader', cell: 'cell' } as const;
@@ -212,6 +213,8 @@ function textNode(node: FNode, parentLm: 'H' | 'V' | undefined, key?: number) {
   const { st, cls } = boxStyle(node, parentLm);
   cls.push('ftext');
   if (node.mt) cls.push(node.mt === 1 ? 'mt-moment' : 'mt-title');
+  if (node.hr) cls.push('hr-' + node.hr); // Dec 4: a custom look's heading role (styles.css sizes it on phones)
+  if (node.sx) cls.push('sx-' + node.sx); // Dec 4: a custom look's script line (1: above the page title)
   st.fontFamily = fontCss(node.ff);
   st.fontWeight = WEIGHT[node.fs || 'Regular'] ?? 400;
   if ((node.fs || '').includes('Italic')) st.fontStyle = 'italic';
@@ -582,6 +585,7 @@ function Node({ node: drawn, parentLm, parentH, rootStyle }: { node: FNode; pare
   if (ctl) cls.push('is-ctl');
   if (node.pri) cls.push('is-primary');
   if (node.gl === 4) cls.push('gl-allergen');
+  else if (node.gl === 5) cls.push('gl-solid');
   else if (node.gl) cls.push('glass', ...(node.gl === 2 ? ['gl-btn'] : node.gl === 3 ? ['gl-chip'] : []));
   // Floor Plan: the area card holding the table someone looked up.
   const table = String(live?.get('table', '') || '');

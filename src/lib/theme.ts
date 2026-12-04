@@ -69,8 +69,9 @@ export function currentBrand(): Brand {
   return fromPreview || override() || fromPage || fromSession;
 }
 /** The signed-in company's brand (session.tsx sets it on every /api/me). `spec`: a data look's paint (Nov 22). */
-export function setSessionBrand(b: string | null | undefined, spec?: unknown) {
+export function setSessionBrand(b: string | null | undefined, spec?: unknown, glass?: boolean) {
   fromSession = asBrand(b);
+  if (typeof glass === 'boolean' && glass !== glassOn) { glassOn = glass; try { localStorage.setItem(GLASS_KEY, glass ? '1' : '0'); } catch { /* private mode */ } } // Dec 4: the company's Your Look switch
   if (isDataBrand(fromSession)) { if (spec) registerLook(fromSession, spec, { quiet: true }); else void ensureLook(fromSession); }
   try {
     if (b) localStorage.setItem(LAST, fromSession); else localStorage.removeItem(LAST);
@@ -174,7 +175,11 @@ export type Theme = {
    *  glass with ink type, except where a photo sits behind the words (the dish, drink, wine and lesson heroes, Home's
    *  Tonight's focus), which stay dark with light type. `fill`: the glass's white over the page; `photo`: over a photo.
    *  Unset: as drawn (every other look). */
-  glass?: { fill: number; photo: number; raised: string; chip: string };
+  glass?: { fill: number; photo: number; raised: string; chip: string;
+    /** Dec 4 (liquid glass for every look, Tommy: "we also need to give the liquid glass look to the custom brands"): the
+     *  glass's tint (unset: white, Mise), and `own`: a look that keeps its own paint under the glass (its button colour,
+     *  its faces, its accent type, its dark sidebar). Only Mise leaves `own` unset. */
+    tint?: string; own?: boolean };
   /** Dec 2 (Espresso Glass): the "moment title", the name at the top of a dish, house cocktail, classic, wine, bottle or
    *  lesson page, in its own face (Instrument Serif Italic). Unset: the page title (every other look). */
   moment?: TypeSpec;
@@ -184,7 +189,16 @@ export type Theme = {
   /** Dec 2 (Espresso Glass dark mode, Mise only): this paint is the dark one. Its drawn pages are the light paint run
    *  through `darken` (one table, below), its role colours and logo are its own. Unset: a light paint. */
   dark?: boolean;
+  /** Dec 4 (light / dark for every look): a dark paint's light paint. Its drawn pages are the light paint run through
+   *  `darkenLook` (a table built from the two paints' roles). Unset: Mise's dark (its own table, `darken`). */
+  lit?: Theme;
+  /** Dec 4 (Tommy, on The Baldwin's admin Home: "can you fix header h1 h2 h3 etc sizing"): a custom look's one type scale,
+   *  [desktop, phone] in px per role: page title, card title (a big title in a card), section heading, card heading, and the
+   *  script line above the page title / above any other heading. Same role, same size, on every screen, drawn or coded
+   *  (styles.css reads them as --h-*). Unset: as drawn (Mise has its own sizes in `type`). */
+  heads?: Heads;
 };
+export type Heads = { pt: [number, number]; ct: [number, number]; sh: [number, number]; ch: [number, number]; sx: [number, number]; s: [number, number]; em: number; weight: string };
 /** The artwork's box inside a logo file whose PNG carries transparent margins (Testa Barra's wordmark): [x, y, w, h] of
  *  the artwork and the file's own [w, h], in pixels. The file is never changed: CSS shows that box (uniform scale only). */
 export type Crop = [number, number, number, number, number, number];
@@ -505,6 +519,206 @@ export function darken(node: FNode, G: NonNullable<Theme['glass']> = MISE_DARK.g
   return walkD(node, DARK_PAGE);
 }
 
+/* ── Liquid glass and light / dark for every look (Dec 4) ───────────────────────────────────────────────────────────────
+ * Tommy, Dec 4: "we also need to give the liquid glass look to the custom brands", "switch option would be nice and a
+ * light and dark mode button would be good too". Every look other than Mise (The Baldwin, Testa Barra, J.Baldwin's and
+ * the looks made from a website) can wear the same liquid glass Mise wears, in its own paint: the glass is tinted from its
+ * card colour, the page light comes from its accents, its main button keeps its colour (a capsule with the glass's rim),
+ * its fonts, its logo and its dark sidebar stay (vault: Idea 54, app file 1119:5081). A company turns it off in Your Look
+ * (companies.look_glass, server/yourlook.mjs); off = the look exactly as it was. And every look has the light / dark
+ * button (ThemeToggle), its choice kept on the device per look. The hand-built THEMES entries never change: these are
+ * paints made from them (`lookTheme`). */
+const GLASS_KEY = 'look-glass';
+let glassOn = (() => { try { return localStorage.getItem(GLASS_KEY) !== '0'; } catch { return true; } })();
+/** Is the company's look wearing liquid glass (its Your Look switch; on unless turned off)? Mise always is. */
+export const lookGlass = () => glassOn;
+/** The company's switch (the session sets it; Your Look changes it). */
+export function setLookGlass(on: boolean) {
+  if (on === glassOn) return;
+  glassOn = on;
+  try { localStorage.setItem(GLASS_KEY, on ? '1' : '0'); } catch { /* private mode */ }
+  apply();
+}
+/** The device's light / dark choice for a look: Mise's own key (since Dec 2), `look-theme:<look>` for the others. */
+export const modeKey = (b: Brand) => (b === 'mise' ? MISE_THEME_KEY : 'look-theme:' + b);
+const MODES = new Map<string, 'light' | 'dark'>();
+export function lookMode(b: Brand = currentBrand()): 'light' | 'dark' {
+  if (b === 'mise') return miseMode();
+  if (!MODES.has(b)) { let m: 'light' | 'dark' = 'light'; try { if (localStorage.getItem(modeKey(b)) === 'dark') m = 'dark'; } catch { /* private mode */ } MODES.set(b, m); }
+  return MODES.get(b)!;
+}
+/** Switch a look (the one on screen) to light or dark, kept on this device. */
+export function setLookMode(m: 'light' | 'dark', b: Brand = currentBrand()) {
+  if (b === 'mise') return setMiseMode(m);
+  MODES.set(b, m);
+  try { localStorage.setItem(modeKey(b), m); } catch { /* private mode: this visit only */ }
+  apply();
+}
+const hexOk = (h: string) => /^#[0-9a-f]{6}$/i.test(h);
+const L = (h: string) => lumRgb(rgbOf(h));
+/** A colour pushed toward `to` until it reads at `min` on `bg` (or as far as it goes). */
+function reach(c: string, bg: string, to: string, min: number) {
+  for (let t = 0; t <= 1.0001; t += 0.05) { const x = mix(c, to, Math.min(1, t)); if (ratio(x, bg) >= min) return x; }
+  return to;
+}
+const LIQUID = new WeakMap<Theme, Theme>();
+/** A look under liquid glass: the same paint, with glass tinted from its card and its main button as the one solid action. */
+export function liquidOf(t: Theme): Theme {
+  let v = LIQUID.get(t);
+  if (v) return v;
+  const c = (r: ColorRole, i = 0) => color(t, r, i);
+  const fill = c('button'), ink = c('onButton');
+  v = {
+    ...t,
+    glass: { fill: 0.5, photo: 0.78, raised: c('page'), chip: mix(c('page'), c('ink'), 0.07), tint: hexOk(c('card')) ? c('card') : '#FFFFFF', own: true },
+    // the screen's one main action in the look's own button (The Baldwin: copper with espresso type, 6.6:1)
+    ...(hexOk(fill) && hexOk(ink) && ratio(fill, ink) >= 4.5 ? { primary: { fill, ink, pressed: mix(fill, '#000000', 0.14) } } : {}),
+  };
+  LIQUID.set(t, v);
+  return v;
+}
+const DARKS = new WeakMap<Theme, Theme>();
+/** A look's dark paint, from its light one: the page is its dark panel (The Baldwin: espresso #1E1C1A), surfaces are steps
+ *  of the panel's light type over it, type is the panel's light type, accents are the ones the look already uses on dark.
+ *  Every text role is checked (4.5:1 on its surface; pushed toward the light type until it is). */
+export function darkOf(t: Theme): Theme {
+  let v = DARKS.get(t);
+  if (v) return v;
+  const c = (r: ColorRole, i = 0) => color(t, r, i);
+  const steps = (r: ColorRole) => { const x = t.colors[r]; return Array.isArray(x) ? x.length : 1; };
+  const on = hexOk(c('onInverse')) && L(c('onInverse')) > 0.6 ? c('onInverse') : '#F5F1EC';
+  let page = hexOk(c('inverse')) ? c('inverse') : '#161414';
+  while (L(page) > 0.03) page = mix(page, '#000000', 0.15); // a dark page, whatever the panel
+  const up_ = (k: number) => mix(page, on, k);
+  const card = up_(0.07);
+  const muted = (k: number) => reach(mix(on, page, k), card, on, 4.5);
+  const accOnDark = reach(c('accentOnDark'), card, on, 4.5);
+  const arr = (r: ColorRole, f: (i: number) => string) => { const n = steps(r); return n === 1 ? f(0) : Array.from({ length: n }, (_, i) => f(i)); };
+  const btn = hexOk(c('buttonOnDark')) ? c('buttonOnDark') : c('accent'), onBtn = c('onButtonOnDark');
+  v = {
+    ...t,
+    dark: true,
+    lit: t,
+    coded: 'roles', // the coded screens read the dark roles (legacyTokens), whatever the light look's way
+    colors: {
+      ...t.colors,
+      page, card,
+      wash: arr('wash', (i) => up_([0.035, 0.1, 0.05, 0.045][i] ?? 0.05)),
+      line: arr('line', (i) => up_([0.13, 0.17, 0.22, 0.34][i] ?? 0.2)),
+      ink: on,
+      inkMuted: arr('inkMuted', (i) => muted([0.3, 0.32, 0.18, 0.42, 0.46][i] ?? 0.3)),
+      accentText: arr('accentText', () => accOnDark),
+      inverse: up_(0.1), inverseRaised: [up_(0.15), up_(0.22)], inverseChip: up_(0.18), inverseLine: [up_(0.18), up_(0.26)],
+      accentOnLight: arr('accentOnLight', (i) => c('accentOnDark', i)), onAccentOnLight: arr('onAccentOnLight', (i) => c('onAccent', i)),
+      edgeStrong: [accOnDark, on], edgeMuted: muted(0.32), edgeSoft: up_(0.36), outlineOnDark: up_(0.45),
+      button: btn, onButton: onBtn, buttonOnDark: btn, onButtonOnDark: onBtn,
+      dataUsed: muted(0.3), dataWasted: reach(c('dataWasted'), card, on, 3),
+      focus: reach(c('accentOnDark'), page, on, 3), focusBand: page,
+      placeholder: up_(0.09),
+    },
+    ...(t.glass ? { glass: { ...t.glass, fill: 0.08, photo: 0.16, raised: up_(0.06), chip: up_(0.12), tint: '#FFFFFF' } } : {}),
+    ...(t.primary ? { primary: { fill: btn, ink: onBtn, pressed: mix(btn, '#000000', 0.14) } } : {}),
+  };
+  DARKS.set(t, v);
+  return v;
+}
+/** Dec 4 (Tommy: "can you fix header h1 h2 h3 etc sizing"): each custom look's one heading scale. From Mise's sizes
+ *  (60 / 30 / 24 / 19 desktop, 36 / 22 / 20 / 17 phone), with the page title brought down where the face is all capitals
+ *  and heavy (capitals read bigger), so it sits at about the weight of Mise's title, and up where it's condensed. */
+export const HEADS: Partial<Record<BuiltIn, Heads>> = {
+  baldwin: { pt: [48, 32], ct: [26, 22], sh: [22, 19], ch: [18, 16], sx: [30, 23], s: [24, 21], em: 0.72, weight: '800' }, // Archivo ExtraBold capitals
+  // (their accent line is Gilda Display, a serif, not a script: a kicker a little smaller than the heading under it)
+  testabarra: { pt: [58, 38], ct: [32, 26], sh: [28, 23], ch: [23, 20], sx: [26, 21], s: [19, 17], em: 0.42, weight: '400' }, // Bebas Neue: condensed
+  jbaldwins: { pt: [42, 29], ct: [24, 21], sh: [21, 18], ch: [17, 15], sx: [24, 20], s: [15, 14], em: 0.8, weight: '700' }, // Cinzel Bold: wide Roman capitals
+};
+const WEIGHT: Record<string, string> = { Regular: '400', Medium: '500', SemiBold: '600', Bold: '700', ExtraBold: '800', Black: '900' };
+/** A website-made look's scale, from its heading face: capitals or title case, condensed or not (HEADING_SCALE). */
+export function headsOf(t: Theme): Heads {
+  const pt = t.type.pageTitle, k = Math.min(1.3, Math.max(0.8, pt.scale ?? 1)), r = (x: number) => Math.round(x * k);
+  const up_ = pt.case === 'upper';
+  const P: [number, number] = up_ ? [r(46), r(32)] : [r(52), r(36)], CH: [number, number] = [r(18), r(16)];
+  // a script accent (thin, small x-height) reads small, so it's set bigger than the heading under it; a serif or sans accent
+  // line is a kicker a little smaller than its heading
+  const script = /cursive/.test(FONT_CSS[t.type.accent.ff] || '');
+  return {
+    pt: P, ct: [r(26), r(22)], sh: [r(22), r(19)], ch: CH,
+    sx: script ? [28, 22] : [Math.round(P[0] * 0.5), Math.round(P[1] * 0.6)], s: script ? [23, 20] : [Math.max(14, CH[0] - 3), Math.max(14, CH[1] - 2)],
+    em: (up_ ? 0.7 : 0.55) / k, weight: WEIGHT[pt.fs || 'Bold'] || '700',
+  };
+}
+const HEADED = new WeakMap<Theme, Theme>();
+/** A custom look on its heading scale (the hand-built THEMES entries stay as drawn). */
+export function headed(b: Brand, t: Theme): Theme {
+  let v = HEADED.get(t);
+  if (v) return v;
+  const H = (isBuiltIn(b) && HEADS[b as BuiltIn]) || headsOf(t);
+  const T = t.type;
+  v = { ...t, heads: H, type: { ...T,
+    pageTitle: { ...T.pageTitle, z: H.pt[0], lh: '100%', em: H.em },
+    cardTitle: { ...T.cardTitle, z: H.ct[0], lh: '105%' },
+    sectionHeading: { ...T.sectionHeading, z: H.sh[0], lh: '110%' },
+    cardHeading: { ...T.cardHeading, z: H.ch[0], lh: '115%' },
+  } };
+  HEADED.set(t, v);
+  return v;
+}
+/** The paint a look is drawn in right now: its own, under liquid glass if the company has it on, dark if the device asks. */
+function variant(b: Brand, base0: Theme): Theme {
+  if (b === 'mise') return base0;
+  const base = headed(b, base0);
+  const lit = glassOn ? liquidOf(base) : base;
+  return lookMode(b) === 'dark' ? darkOf(lit) : lit;
+}
+/** A look's light paint of a drawn page, in its dark paint (Dec 4; Mise has its own table, `darken`). Each colour the light
+ *  paint gives a role becomes that role's dark colour; type takes whichever of its light and dark colour reads better on
+ *  what it really ends up on (4.5:1, else the dark paint's ink). Photos and photo moments stay exactly as they are. */
+export function darkenLook(node: FNode, lit: Theme, dk: Theme): FNode {
+  const FILL = new Map<string, string>(), TEXT = new Map<string, string>(), STROKE = new Map<string, string>();
+  const roles = Object.keys(lit.colors) as ColorRole[];
+  const put = (m: Map<string, string>, rs: ColorRole[]) => { for (const r of rs) { const v = lit.colors[r]; const n = Array.isArray(v) ? v.length : 1; for (let i = 0; i < n; i++) { const a = up(color(lit, r, i)), b = color(dk, r, i); if (hexOk(a) && !m.has(a)) m.set(a, b); } } };
+  put(FILL, ['page', 'card', 'wash', 'line', 'placeholder', 'inverse', 'inverseRaised', 'inverseChip', 'inverseLine', 'accentOnLight', 'button']);
+  put(TEXT, ['ink', 'inkMuted', 'accentText']);
+  put(STROKE, ['line', 'edgeStrong', 'edgeMuted', 'edgeSoft', 'inverseLine', 'accentOnLight']);
+  void roles;
+  const darkInk = rgbOf(color(dk, 'ink')), litInk = rgbOf(color(lit, 'ink'));
+  const G = dk.glass, tint = up(lit.glass?.tint || '');
+  const heroFills = new Set([color(lit, 'inverse'), color(lit, 'inverseRaised'), color(lit, 'inverseRaised', 1)].map(up));
+  const walkD = (n: FNode, under: [number, number, number]): FNode => {
+    const fills = n.f || [];
+    if (n.t !== 'T' && (fills.some((f) => f.img) || (fills.some((f) => f.c && heroFills.has(up(f.c)) && (f.o ?? 1) === 1) && /^(Hero|Stats|Liquid)/.test(n.n || '')))) return n;
+    if (n.t === 'T') {
+      const out = { ...n };
+      const pick = (hex: string) => {
+        const H = up(hex); const alt = TEXT.get(H);
+        let best = [H, ...(alt ? [alt] : [])].reduce((a, b) => (contrastRgb(rgbOf(b), under) > contrastRgb(rgbOf(a), under) ? b : a));
+        if (contrastRgb(rgbOf(best), under) < 4.5) best = contrastRgb(darkInk, under) >= contrastRgb(litInk, under) ? color(dk, 'ink') : color(lit, 'ink');
+        return best;
+      };
+      if (out.f) out.f = out.f.map((f) => (f.c && hexOk(f.c) ? { ...f, c: pick(f.c) } : f));
+      if (out.segs) out.segs = out.segs.map((sg) => (sg[3] && hexOk(sg[3]) ? [sg[0], sg[1], sg[2], pick(sg[3])] as typeof sg : sg));
+      return out;
+    }
+    const out: FNode = { ...n };
+    let here = under;
+    if (out.f) out.f = out.f.map((f) => {
+      if (!f.c || !hexOk(f.c)) return f;
+      const H = up(f.c);
+      let c = FILL.get(H) ?? H; let o = f.o;
+      if (G && tint && H === tint && o !== undefined && o < 1 && n.gl && n.gl <= 3) { c = '#FFFFFF'; o = G.fill; } // the glass: white at 8 %
+      else if (n.gl === 5 && dk.primary) c = dk.primary.fill;
+      else if (!FILL.has(H) && (o ?? 1) === 1 && L(H) > 0.6 && ((n.w || 0) * (n.h || 0) > 40000 || (n.w || 0) >= 300)) c = color(dk, 'wash', 1); // a pale panel a drawing left in its own colour
+      const a = o ?? 1; const rgb = rgbOf(c);
+      here = [0, 1, 2].map((i) => rgb[i] * a + here[i] * (1 - a)) as [number, number, number];
+      return { ...f, c, ...(o !== undefined ? { o } : {}) };
+    });
+    if (out.st && hexOk(out.st)) { const H = up(out.st); out.st = STROKE.get(H) ?? (L(H) > 0.5 && H !== '#FFFFFF' ? color(dk, 'line', 1) : H); }
+    if (out.c) out.c = out.c.map((c) => walkD(c, here));
+    if (out.meta && (out.meta as { on?: FNode }).on) { const m = { ...(out.meta as { on?: FNode; off?: FNode }) }; if (m.on) m.on = walkD(m.on, under); if (m.off) m.off = walkD(m.off, under); out.meta = m as FNode['meta']; }
+    return out;
+  };
+  return walkD(node, rgbOf(color(dk, 'page')));
+}
+
 /* ── Looks as data (Nov 22, "Your Look from your website"; Figma 09 · Idea Board → 44) ─────────────────────────────────
  * A look made from a website is a LookSpec (src/lib/lookspec.ts): a dozen colours, three faces, its logo files, its icon
  * and its photo. `themeFromSpec` fills every role of a Theme from it, the same way Testa Barra's and J.Baldwin's looks were
@@ -586,10 +800,10 @@ export function ensureLook(id: Brand): Promise<void> {
 /** The paint for a look id: a hand-built look, a registered data look, else Mise (a data look not yet here asks for it). */
 export function lookTheme(b: Brand): Theme {
   if (b === 'mise' && miseDark) return MISE_DARK; // Dec 2: the person's own choice on this device (the theme toggle)
-  if (isBuiltIn(b)) return THEMES[b];
+  if (isBuiltIn(b)) return variant(b, THEMES[b]); // Dec 4: under its glass, light or dark (THEMES.mise as it is)
   let t = DATA_THEMES.get(b);
   if (!t && DATA_SPECS.has(b)) { t = themeFromSpec(b, DATA_SPECS.get(b)!); DATA_THEMES.set(b, t); }
-  if (t) return t;
+  if (t) return variant(b, t);
   void ensureLook(b);
   return THEMES.mise;
 }
@@ -679,7 +893,24 @@ export function themeVars(t: Theme): Record<string, string> {
   // Dec 2 (Espresso Glass): the moment title's and the numbers' faces, and the glass (styles.css .brand-mise)
   if (t.moment) out['--font-moment'] = FONT_CSS[t.moment.ff];
   if (t.numbers) out['--font-numbers'] = FONT_CSS[t.numbers.ff];
-  if (t.glass) Object.assign(out, { '--glass-fill': `rgb(255 255 255 / ${t.glass.fill})`, '--glass-photo': `rgb(255 255 255 / ${t.glass.photo})` });
+  if (t.glass && !t.glass.own) Object.assign(out, { '--glass-fill': `rgb(255 255 255 / ${t.glass.fill})`, '--glass-photo': `rgb(255 255 255 / ${t.glass.photo})` });
+  // Dec 4: a custom look's heading scale (styles.css html:not(.brand-mise) headings)
+  if (t.heads) {
+    const H = t.heads, px = (n: number) => n + 'px';
+    Object.assign(out, { '--h-pt': px(H.pt[0]), '--hp-pt': px(H.pt[1]), '--h-ct': px(H.ct[0]), '--hp-ct': px(H.ct[1]), '--h-sh': px(H.sh[0]), '--hp-sh': px(H.sh[1]),
+      '--h-ch': px(H.ch[0]), '--hp-ch': px(H.ch[1]), '--h-sx': px(H.sx[0]), '--hp-sx': px(H.sx[1]), '--h-s': px(H.s[0]), '--hp-s': px(H.s[1]), '--h-weight': H.weight,
+      '--h-ff': FONT_CSS[t.type.pageTitle.ff] || FONT_CSS.Archivo, '--h-ls': t.type.pageTitle.ls ? `${parseFloat(t.type.pageTitle.ls) / 100}em` : '0' });
+  }
+  // Dec 4: a look under its own glass (styles.css .look-glass): its tint, the page light from its accents, its panel
+  if (t.glass?.own) {
+    const a = color(t.lit || t, 'accentOnLight'), b0 = color(t.lit || t, 'accent'), panel = color(t.lit || t, 'inverse');
+    const b = hexOk(a) && hexOk(b0) && ratio(a, b0) > 1.6 ? b0 : panel;
+    Object.assign(out, {
+      '--lg-tint': hexRgb(t.glass.tint || '#FFFFFF'), '--lg-fill': String(t.glass.fill), '--lg-cap': t.dark ? '0.1' : '0.74',
+      '--lg-glow-a': hexRgb(hexOk(a) ? a : '#888888'), '--lg-glow-b': hexRgb(hexOk(b) ? b : '#888888'),
+      '--lg-page': hexRgb(color(t, 'page')), '--lg-panel': hexRgb(color(t.lit || t, 'inverse')), '--lg-on-panel': color(t.lit || t, 'onInverse'), '--lg-ink': hexRgb(color(t, 'ink')),
+    });
+  }
   return out;
 }
 const hexRgb = (hex: string) => { const n = parseInt(hex.slice(1, 7), 16); return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`; };
@@ -701,10 +932,14 @@ export function legacyTokens(t: Theme): Record<string, string> {
     '--on-dark-muted': c('onInverseLabel'), '--on-dark-2': c('onInverseMuted', 1), '--on-dark-3': c('onInverseMuted', 0), '--ink-2': c('ink'),
     '--look-head-weight': W[head.fs || 'Bold'] || '700', '--look-head-ls': head.ls ? `${parseFloat(head.ls) / 100}em` : '0',
     '--look-body': FONT_CSS[t.type.body.ff] || FONT_CSS.Archivo, // the coded screens' text face (styles.css falls back to Archivo)
+    // Dec 4 (a look's dark): the tints chips and initials sit on keep a touch of the accent, so they read apart from the card
+    ...(t.dark ? { '--copper-lt': mix(c('card'), c('accentOnDark'), 0.3), '--copper-lt-2': mix(c('card'), c('accentOnDark'), 0.22), '--tint': mix(c('card'), c('accentOnDark'), 0.16) } : {}),
   };
 }
 const LEGACY_KEYS = Object.keys(legacyTokens(THEMES.testabarra));
 const A2_KEYS = Object.keys(themeVars(THEMES.mise)).filter((k) => !(k in themeVars(THEMES.baldwin)));
+const LG_KEYS = ['--h-pt', '--hp-pt', '--h-ct', '--hp-ct', '--h-sh', '--hp-sh', '--h-ch', '--hp-ch', '--h-sx', '--hp-sx', '--h-s', '--hp-s', '--h-weight', '--h-ff', '--h-ls', '--lg-page', '--lg-tint', '--lg-fill', '--lg-cap', '--lg-glow-a', '--lg-glow-b', '--lg-panel', '--lg-on-panel', '--lg-ink', '--c-primary', '--c-on-primary', '--c-primary-pressed'];
+const PAINT_KEY = 'look-paint'; // Dec 4: the last look's page and ink, so public/theme-init.js paints a dark look before the app runs
 // The look changed: the class on <html>, the role variables, and a 'brandchange' event (favicon.ts swaps the tab icon on it).
 function apply() {
   if (!inBrowser) return;
@@ -712,9 +947,14 @@ function apply() {
   root.classList.toggle('brand-mise', b === 'mise');
   root.classList.toggle('mise-dark', b === 'mise' && miseDark); // Dec 2: Mise's dark mode (styles.css .brand-mise.mise-dark)
   root.classList.toggle('look-roles', t.coded === 'roles'); // Nov 17: the coded screens painted from the look's roles
+  root.classList.toggle('look-glass', b !== 'mise' && !!t.glass?.own); // Dec 4: a look under its own liquid glass (styles.css)
+  root.classList.toggle('look-dark', b !== 'mise' && !!t.dark); // Dec 4: a look's dark (styles.css .look-dark)
   root.dataset.brand = b;
   if (t.coded !== 'roles') for (const k of LEGACY_KEYS) root.style.removeProperty(k); // back to :root (The Baldwin) or .brand-mise
   for (const k of A2_KEYS) root.style.removeProperty(k); // (a look without them never keeps Mise's)
+  for (const k of LG_KEYS) root.style.removeProperty(k);
+  root.style.removeProperty('background-color'); root.style.removeProperty('color'); // public/theme-init.js's first paint: the CSS takes over
+  try { if (b === 'mise') localStorage.removeItem(PAINT_KEY); else localStorage.setItem(PAINT_KEY, JSON.stringify({ b, dark: !!t.dark, page: color(t, 'page'), ink: color(t, 'ink') })); } catch { /* private mode */ }
   for (const [k, v] of Object.entries(themeVars(t))) root.style.setProperty(k, v);
   loadFonts(t);
   window.dispatchEvent(new Event('brandchange'));
@@ -798,7 +1038,9 @@ export function brandTitle(s: string, t: Theme = theme()) { return t.type.pageTi
 type Ctx = { title: FNode | null; card: number | null; outline?: boolean;
   /** Dec 2 (Espresso Glass): `moment`: this page's title is the moment title; `flip`: inside a dark panel that became light
    *  glass (its drawn light type turns to ink); `keep`: inside a photo moment that stays dark; `inGlass`: inside a glass card. */
-  moment?: boolean; flip?: boolean; keep?: boolean; inGlass?: boolean; link?: boolean };
+  moment?: boolean; flip?: boolean; keep?: boolean; inGlass?: boolean; link?: boolean;
+  /** Dec 4: the script lines that sit with the page title (a custom look sizes them with it) */
+  titleScripts?: Set<FNode> };
 /** The page's own title: the biggest ExtraBold text in the hero; with no hero, the first ExtraBold text of 40 px or more. */
 function pageTitle(main: FNode): FNode | null {
   const heavy = (t: FNode) => t.t === 'T' && t.ff === 'Archivo' && t.fs === 'ExtraBold';
@@ -841,7 +1083,7 @@ function themeText(th: Theme, t: FNode, bg: string | undefined, drawnBg: string 
   if (p) t.f = [{ c: p }];
   // Dec 2 (Espresso Glass: one action colour, one progress/link colour): the drawn accent type on light is signal only
   // where it's a link; a heading drawn in the accent (the Three-Line Drop's "Side") is ink, a small capitals label muted
-  if (th.glass && p && up(p) === up(color(th, 'accentText')) && !ctx.link && !t.to && !/[→←]/.test(t.s || '')) {
+  if (th.glass && !th.glass.own && p && up(p) === up(color(th, 'accentText')) && !ctx.link && !t.to && !/[→←]/.test(t.s || '')) {
     const label = (t.z || 14) <= 13 && (t.s || '') === (t.s || '').toUpperCase() && /[A-Z]/.test(t.s || '');
     if (label) t.f = [{ c: color(th, 'inkMuted') }]; else if ((t.z || 14) >= 17) t.f = [{ c: color(th, 'ink') }];
   }
@@ -865,6 +1107,8 @@ function themeText(th: Theme, t: FNode, bg: string | undefined, drawnBg: string 
   // The Baldwin's and Mise's are the drawn faces, so their text is left as drawn.
   if (role === 'body') { if (spec.ff !== t.ff && t.ff === ARCHIVO) t.ff = spec.ff; numeric(th, t); return; }
   if (role === 'accent') {
+    // Dec 4: a custom look's script line: one size above the page title, one above every other heading
+    if (th.heads && th.accentLine === 'script') { const top = !!ctx.titleScripts?.has(t); t.z = top ? th.heads.sx[0] : th.heads.s[0]; t.sx = top ? 1 : 2; t.lh = '115%'; }
     if (spec.ff !== t.ff && th.accentLine === 'script') { t.ff = spec.ff; if (spec.fs) t.fs = spec.fs; if (spec.scale) t.z = scaled(z, spec.scale); if (spec.ls) t.ls = spec.ls; if (spec.lh) t.lh = spec.lh; }
     return;
   }
@@ -888,19 +1132,24 @@ function themeText(th: Theme, t: FNode, bg: string | undefined, drawnBg: string 
     const fit = t.lw && t.w ? Math.floor(t.w / (t.lw * (sp.em ?? 0.5))) : Infinity;
     Object.assign(t, { ff: sp.ff, fs: sp.fs, z: Math.min(z0, Math.max(34, fit)), lh: sp.lh, ls: sp.ls }); delete t.lw;
     if (th.moment) t.mt = ctx.moment ? 1 : 2; // styles.css sizes the moment title on phones (.ftext.mt-moment)
+    if (th.heads) t.hr = 1;
   }
   else if (role === 'cardTitle') {
     // a big title in a card: wrapping inside the card (never one long line that the card cuts off)
     Object.assign(t, { ff: spec.ff, fs: spec.fs, z: spec.z, lh: spec.lh, ls: spec.ls, tb: 1 });
+    if (th.heads) t.hr = 2;
     if (t.ar === 'W') { t.ar = 'H'; t.sh = 'F'; }
     // lw stays: on phones the card sizes the title by its longest word (styles.css), so no word is cut
   } else {
     const h = role === 'sectionHeading' || (role === 'cardHeading' && z >= 26) ? th.type.sectionHeading : th.type.cardHeading;
     Object.assign(t, { ff: h.ff, fs: h.fs, z: h.z, lh: h.lh, ls: h.ls, tb: 1 }); delete t.lw;
+    if (th.heads) t.hr = h === th.type.sectionHeading ? 3 : 4;
   }
   if (role !== 'pageTitle') numeric(th, t);
   // Dec 2 (Espresso Glass): Home's greeting ("Good afternoon, Marisol") reads as the page's title: the page-title face
-  if (th.glass && t.n === 'Hello') { const pt = th.type.pageTitle; Object.assign(t, { ff: pt.ff, fs: pt.fs, z: 54, lh: '100%', ls: pt.ls, mt: 2 as const }); }
+  // Dec 4: a custom look's Home greeting is its page-title size (the admin's greeting is its page title)
+  if (th.heads && t.n === 'Hello') { Object.assign(t, { z: th.heads.pt[0], lh: '100%' }); t.hr = 1; delete t.lw; }
+  if (th.glass && !th.glass.own && t.n === 'Hello') { const pt = th.type.pageTitle; Object.assign(t, { ff: pt.ff, fs: pt.fs, z: 54, lh: '100%', ls: pt.ls, mt: 2 as const }); }
 }
 /** Dec 2 (Espresso Glass, Tommy likes it): a number on its own, money, a price, a count, a time, a score, "5 of 116", is in
  *  the look's number face (Geist Mono), at a weight it has (500 for anything bolder), with even figures. */
@@ -913,7 +1162,7 @@ function numeric(th: Theme, t: FNode) {
 /** Dec 2 (Espresso Glass): a button's label in the look's button face (Geist SemiBold), drawn size kept. Other looks: as
  *  drawn (their button labels were never repainted). */
 function buttonFace(th: Theme, t: FNode) {
-  if (!th.glass || t.ff !== ARCHIVO) return;
+  if (!th.glass || th.glass.own || t.ff !== ARCHIVO) return; // Dec 4: a look under its own glass keeps its button face
   t.ff = th.type.body.ff; t.fs = 'SemiBold';
 }
 /** A drawn type colour on a dark panel that is now light glass: the light role's ink twin (Dec 2, Espresso Glass). */
@@ -966,7 +1215,7 @@ const LIGHT_FILLS = new Set<ColorRole>(['card', 'page', 'wash', 'placeholder']);
 function glassUp(th: Theme, G: NonNullable<Theme['glass']>, n: FNode, own: string | undefined, bg: string | undefined, light: boolean, ctx: Ctx, inPill: boolean): Ctx {
   const role = roleOf('fill', own);
   const btn = (n.n || '').startsWith('Button');
-  const glassFill = (o: number) => [{ c: '#FFFFFF', o }];
+  const glassFill = (o: number) => [{ c: G.tint || '#FFFFFF', o }]; // Dec 4: a look's own tint (Mise: white)
   const keepImgs = (fills: FNode['f']) => (fills || []).filter((f) => f.img || f.g);
   if (btn) n.r = 999;
   // an allergen pill (Dec 2, Tommy: allergens always clearly visible, then "Do a glassy red"): deep red #8E2F24 at 88 %, its own
@@ -1034,6 +1283,7 @@ function walk(th: Theme, n: FNode, bg: string | undefined, drawnBg: string | und
     const P = th.primary;
     n.f = [{ c: P.fill }]; delete n.st;
     if (th.glass) n.r = 999; // Dec 2 (Espresso Glass): every button is a capsule
+    if (th.glass?.own) n.gl = 5; // Dec 4: the look's own main button, with the glass's rim and sheen (styles.css .gl-solid)
     const inkAll = (x: FNode) => { if (x.t === 'T') { x.f = [{ c: P.ink }]; buttonFace(th, x); } (x.c || []).forEach(inkAll); };
     (n.c || []).forEach(inkAll);
     return n;
@@ -1067,7 +1317,7 @@ function walk(th: Theme, n: FNode, bg: string | undefined, drawnBg: string | und
     const ink = color(th, onDark ? 'onButtonOnDark' : 'onButton');
     const inkAll = (x: FNode) => { if (x.t === 'T') { x.f = [{ c: ink }]; buttonFace(th, x); } (x.c || []).forEach(inkAll); };
     (n.c || []).forEach(inkAll);
-    if (th.glass) { n.r = 999; if (!onDark) { n.f = [{ c: '#FFFFFF', o: th.glass.fill }]; n.gl = 2; } } // Dec 2: a Glass button
+    if (th.glass) { n.r = 999; if (th.glass.own) n.gl = 5; else if (!onDark) { n.f = [{ c: '#FFFFFF', o: th.glass.fill }]; n.gl = 2; } } // Dec 2: a Glass button (Dec 4: a look's own keeps its colour, a capsule with the glass's rim)
     return n;
   }
   const pill = inPill || (n.t !== 'T' && (n.h || 0) <= 30 && (n.w || 0) < 260 && n.r !== undefined && n.r >= (n.h || 0) / 2 - 1);
@@ -1281,12 +1531,25 @@ export const hasPageTitle = (main: FNode) => !!find(main, (x) => x.t === 'T' && 
 
 /** A page in the brand: the shared layouts first (in drawn colours), then the brand's paint and type. */
 export function themePage<P extends { main: FNode; bg?: string; name?: string }>(page: P, th: Theme = theme()): P {
+  if (th.dark && th.lit) { // Dec 4: a look's dark: its light page, darkened by role
+    const lit = themePage(page, th.lit);
+    const bg = lit.bg === 'transparent' ? 'transparent' : (lit.bg && hexOk(lit.bg) ? (darkenLook({ t: 'F', n: 'Page', w: 1, h: 1, f: [{ c: lit.bg }] } as FNode, th.lit, th).f?.[0]?.c ?? color(th, 'page')) : color(th, 'page'));
+    return { ...lit, bg, main: darkenLook(lit.main, th.lit, th) };
+  }
   if (th.dark) { const lit = themePage(page, THEMES.mise); return { ...lit, main: darken(lit.main, th.glass) }; } // Dec 2: Mise dark
   const main = structuredClone(page.main);
   const moment = MOMENT_PAGES.test(page.name || '') || isLesson(main);
   cinematic(th, page, main);
   if (th.primary) markPrimary(page, main);
-  const out = walk(th, main, drawn('page'), drawn('page'), false, { title: pageTitle(main), card: null, outline: true, moment }) || main;
+  const title = pageTitle(main);
+  // Dec 4: the script lines beside the page title (its own box, or the box around it): sized with the title (heads)
+  const titleScripts = new Set<FNode>();
+  if (th.heads && title) {
+    const parentOf = (n: FNode, x: FNode): FNode | null => { for (const c of n.c || []) { if (c === x) return n; const r = parentOf(c, x); if (r) return r; } return null; };
+    const p1 = parentOf(main, title), p2 = p1 ? parentOf(main, p1) : null;
+    for (const box of [p1, p2]) for (const c of box?.c || []) for (const x of [c, ...(c.c || [])]) if (x.t === 'T' && x.ff === 'Pinyon Script') titleScripts.add(x);
+  }
+  const out = walk(th, main, drawn('page'), drawn('page'), false, { title, card: null, outline: true, moment, titleScripts }) || main;
   outlinePage(out);
   subjectPhoto(page, out);
   if (th.quietVideoCaptions) videoCaptions(th, out);
@@ -1311,6 +1574,8 @@ export function cropFill([x, y, w, h, W, H]: Crop) {
 /** The sidebar in the brand: its logo where the drawn one is, the same paint, and its active-item style. */
 const LOGO_INSET = 12; // = the nav items' icon inset
 export function themeSidebar(node: FNode, th: Theme = theme()): FNode {
+  if (th.dark && th.lit) return darkenLook(themeSidebar(node, th.lit), th.lit, th); // Dec 4: a look's dark sidebar
+  if (th.glass?.own) th = { ...th, glass: undefined, primary: undefined }; // Dec 4: a look under glass keeps its own sidebar
   if (th.dark) { // Dec 2 (Mise dark): the light sidebar, darkened, with the logo for dark backgrounds
     const lit = darken(themeSidebar(node, THEMES.mise), th.glass);
     const swap = (x: FNode): FNode => (x.f?.some((f) => f.img === MISE_ON_LIGHT) ? { ...x, f: x.f!.map((f) => (f.img === MISE_ON_LIGHT ? { ...f, img: MISE_ON_DARK } : f)) } : x.c ? { ...x, c: x.c.map(swap) } : x);
