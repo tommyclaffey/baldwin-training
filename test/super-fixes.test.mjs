@@ -42,6 +42,18 @@ test('HQ sidebar counts follow the mode in Mise; Companies and Log stack on phon
   assert.match(css, /@media screen and \(max-width: 859px\) \{ \.brand-mise \.prp-title \{ font-size: 50px !important; line-height: 1 !important; \} \}/);
 });
 
+test('Mise dark: logos for dark backgrounds in HQ and the demo picker; the phone drawer is espresso; every sidebar count one look', () => {
+  const css = read('src/styles.css'), hq = read('src/admin/hq.tsx'), shell = read('src/admin/AdminApp.tsx'), pick = read('src/components/DemoPicker.tsx'), theme = read('src/lib/theme.ts');
+  assert.match(theme, /export const miseThemeNow = \(\): Theme => \(miseDark \? MISE_DARK : THEMES\.mise\);/);
+  assert.match(shell, /<LookLogo t=\{miseThemeNow\(\)\} alt="Mise Academy, HQ home" \/>/);
+  assert.match(hq, /<LookLogo t=\{dark \? ON_DARK : ON_LIGHT\} height=\{28\} alt="" \/>/);
+  assert.match(pick, /<LookLogo t=\{dark \? MISE_DARK : THEMES\.mise\} height=\{64\} big \/>/);
+  assert.match(css, /\.brand-mise\.mise-dark \.side \{ --glass-fill: rgb\(30 26 24 \/ \.9\); \}/);
+  assert.match(css, /\.brand-mise \.hq-menu-btn \{ background: var\(--eg-glass-strong\);/);
+  assert.match(css, /\.brand-mise \.side \[data-name="Count"\] \{[^}]*height: 22px !important;[^}]*background: rgb\(var\(--eg-ink-rgb\) \/ \.12\) !important;/);
+  assert.match(css, /\.brand-mise \.admin-side nav \.admin-count, \.brand-mise \.admin-count \{ box-sizing: border-box; height: 22px;/);
+});
+
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
 const BROWSER = CHROME && fs.existsSync(path.join(root, 'dist/index.html')) ? {} : { skip: 'needs a build (npm run build) and Chrome' };
 
@@ -121,7 +133,15 @@ test('browser: Super admin open, the sign-in changes in another tab (Sign In As)
       assert.equal(c.dark, mode === 'dark');
       assert.equal(c.bg, mode === 'dark' ? 'rgba(245, 241, 236, 0.12)' : 'rgba(21, 18, 17, 0.12)', mode + ': the circle follows the mode');
       assert.ok(c.dx < 0.6 && c.dy < 0.6, mode + ': the number is centred both ways');
+      // the HQ logo: the version for the mode's background (the existing exports, never changed)
+      assert.match(await ev(`document.querySelector('.hq-side-bar .look-logo-art').getAttribute('src')`), mode === 'dark' ? /mise-dark\.svg$/ : /mise-light\.svg$/, mode + ': the HQ sidebar logo');
     }
+    // the phone HQ bar in dark: the cream wordmark, and the menu button is a capsule you can see
+    await send('Emulation.setDeviceMetricsOverride', { width: 402, height: 874, deviceScaleFactor: 1, mobile: true });
+    await send('Page.navigate', { url: base + '/admin/super' });
+    assert.ok(await until(`!!document.querySelector('.hq-phonebar .look-logo-art')`));
+    assert.match(await ev(`document.querySelector('.hq-phonebar .look-logo-art').getAttribute('src')`), /mise-dark\.svg$/);
+    assert.notEqual(await ev(`getComputedStyle(document.querySelector('.hq-menu-btn')).backgroundColor`), 'rgba(0, 0, 0, 0)');
   } finally {
     try { ws?.close(); } catch { /* gone */ }
     proc.kill(); server.kill();
