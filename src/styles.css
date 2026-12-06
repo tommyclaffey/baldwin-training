@@ -5924,6 +5924,13 @@ td > .temp-tag { display: flex; width: max-content; }
 .brand-mise.mise-dark .pp-step.late { background-color: rgb(194 69 60 / .14) !important; }
 .brand-mise.mise-dark .pp-step.late :is(small, .late, [class*="due"]) { color: #F4B4AC !important; }
 
+/* Dec 6 (the glass audit): Home's row of three glass cards cut their shadows square: on desktop it clips with room for them
+   (as the custom looks do); on phones the row bleeds past its edges by the shadow's size and pads back in */
+@media screen and (min-width: 700px) { .brand-mise .fn[data-name="Cards"]:has(> .glass) { overflow: clip !important; overflow-clip-margin: 36px; } }
+@media screen and (max-width: 699px) {
+  .brand-mise .fn[data-name="Cards"]:has(> .glass) { box-sizing: border-box; width: calc(100% + 32px) !important; max-width: none !important; padding: 12px 16px 44px !important; margin: -12px -16px -44px !important; }
+}
+
 /* ══ Dec 4: liquid glass and light / dark for every look (Tommy: "we also need to give the liquid glass look to the custom
    brands", "switch option would be nice and a light and dark mode button would be good too"). The Baldwin, Testa Barra,
    J.Baldwin's and website-made looks. src/lib/theme.ts sets <html class="look-glass"> when the company's look wears its
@@ -6535,3 +6542,7 @@ html:not(.brand-mise) .admin-side nav .admin-count, html:not(.brand-mise) .admin
 .look-glass:not(.look-roles) .em-card-eyebrow { color: #D6B48C; }
 .look-glass.look-roles .em-card-eyebrow { color: color-mix(in srgb, var(--c-accent-on-dark) 80%, white); }
 .look-glass.look-roles .em-card-body { color: color-mix(in srgb, var(--c-on-inverse-label) 78%, white); }
+/* Dec 6 (the glass audit): on phones, Home's row of glass cards bleeds past its edges by the shadow's size and pads back in */
+@media screen and (max-width: 699px) {
+  .look-glass .fn[data-name="Cards"]:has(> .glass) { box-sizing: border-box; width: calc(100% + 32px) !important; max-width: none !important; padding: 12px 16px 44px !important; margin: -12px -16px -44px !important; }
+}

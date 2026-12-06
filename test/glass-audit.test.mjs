@@ -121,3 +121,9 @@ test('the glass audit’s dark-mode findings: Your Look’s heading, the edit-mo
   assert.match(css, /\.look-glass\.look-roles \.em-card-body \{ color: color-mix/);
   assert.match(css, /\.brand-mise\.mise-dark :is\(\.mg-sum-pill\.bad, \.mg-status\.behind, span\.bad\) \{ background-color: rgb\(194 69 60 \/ \.22\) !important;/);
 });
+
+test('Home’s row of glass cards: Mise clips it with room for the shadows on desktop; every look bleeds it on phones', () => {
+  const css = read('src/styles.css');
+  assert.match(css, /\.brand-mise \.fn\[data-name="Cards"\]:has\(> \.glass\) \{ overflow: clip !important; overflow-clip-margin: 36px; \}/);
+  for (const look of ['\\.brand-mise', '\\.look-glass']) assert.match(css, new RegExp(look + ' \\.fn\\[data-name="Cards"\\]:has\\(> \\.glass\\) \\{ box-sizing: border-box; width: calc\\(100% \\+ 32px\\) !important;'), look);
+});
