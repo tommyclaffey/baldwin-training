@@ -5,8 +5,8 @@
 //   /tips/owed/:id     an owed item (phone 1046:5067); on desktop the same Owed page with that item selected
 //   Log a Shift (phone 1045:4629 / 1045:4794; desktop panel 1049:4853), Edit Shift (1045:4947), Mark as Settled (1046:4852)
 // Only the signed-in person's own numbers ever reach this page (server/tips.mjs). Money is Archivo with tabular figures.
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { pageTitle, roleStyle } from '../prep/data';
 import { Toast, useLoad } from '../prep/ui';
@@ -21,6 +21,9 @@ export function TipsPage() {
   const { pathname } = useLocation();
   const m = /^\/tips\/owed\/(\d+)/.exec(pathname);
   const wide = useWide();
+  // a new Tips page opens at its top (Dec 6: an owed item opened scrolled, its title under the phone bar); Back keeps its place
+  const navType = useNavigationType();
+  useLayoutEffect(() => { if (navType !== 'POP') window.scrollTo(0, 0); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { document.title = (pathname.startsWith('/tips/owed') ? 'Owed to You' : 'Tips') + ' · Mise'; }, [pathname]);
   return <main className="tip-main">{pathname.startsWith('/tips/owed') ? (m && !wide ? <OwedItemPage id={Number(m[1])} /> : <OwedPage selected={m ? Number(m[1]) : null} />) : <TipsHome />}</main>;
 }
@@ -198,7 +201,7 @@ function TipsHome() {
               <button type="button" className="tip-shiftrow" onClick={() => setSheet({ kind: 'edit', id: s.id })} aria-label={`${dayShort(s.day)}, ${partWord(s.part)}: total tips ${money(s.total)}, walked with ${money(s.walked)}. Edit`}>
                 <span className="tip-date" aria-hidden="true"><small>{dow(s.day)}</small><b>{dom(s.day)}</b></span>
                 <span className="tip-rowtext"><span className="tip-rowtitle">{partWord(s.part)}{s.position ? ' · ' + s.position : ''}{s.owed.length > 0 && <StatusPill status={rowStatus(s)} />}</span>
-                  <small>{[hoursOf(s.minutes), `Walked with ${short(s.walked)}`, s.stillOwed ? `${short(s.stillOwed)} owed` : ''].filter(Boolean).join(' · ')}</small></span>
+                  <small>{/* one line on a phone: the hours give way to what's owed (they're in the shift) */}{s.stillOwed ? `Walked with ${short(s.walked)} · ${short(s.stillOwed)} owed` : [hoursOf(s.minutes), `Walked with ${short(s.walked)}`].filter(Boolean).join(' · ')}</small></span>
                 <span className="tip-rownet"><Money c={s.total} /><small>total tips</small></span>
                 {Ico.chev}
               </button>
