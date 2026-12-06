@@ -90,8 +90,8 @@ export function EditModeBar({ page, hasAdd, floating, width, zoom }: { page: Pag
 
 /** The sidebar card: turn Edit Mode on or off. */
 export function EditModeCard({ onToggle }: { onToggle?: () => void }) {
-  const { can, on, setOn } = useEditMode();
-  if (!can) return null;
+  const { can, on, setOn, here } = useEditMode();
+  if (!can || !here) return null; // Dec 6 (Tommy, on Tips: "what is the edit button"): only where there's something to edit
   return (
     <div className={'em-card' + (on ? ' on' : '')}>
       <p className="em-card-eyebrow">{on ? 'EDIT MODE · ON' : 'EDIT MODE'}</p>
@@ -104,8 +104,8 @@ export function EditModeCard({ onToggle }: { onToggle?: () => void }) {
 
 /** The pen in the top bar (laptops, tablets and phones, where the sidebar is a menu). */
 export function EditModeToggle() {
-  const { can, on, setOn } = useEditMode();
-  if (!can) return null;
+  const { can, on, setOn, here } = useEditMode();
+  if (!can || !here) return null; // Dec 6 (Tommy, on Tips: "what is the edit button"): only where there's something to edit
   return (
     <button type="button" className={'em-toggle' + (on ? ' on' : '')} aria-pressed={on} aria-label={on ? 'Turn off Edit Mode' : 'Turn on Edit Mode'} onClick={() => setOn(!on)}>
       <Pen size={18} /><span>{on ? 'Editing' : 'Edit'}</span>

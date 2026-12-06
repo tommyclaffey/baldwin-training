@@ -235,6 +235,12 @@ export function PageView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file, session.version]);
 
+  // Edit Mode's button shows where it does something: a page with fields or an Add row, and Home (the way into the book).
+  // The person's Edit Mode itself stays as they left it.
+  const { setHere } = editMode;
+  const editable = !!entry && !!shown && !shown.page.empty && (shown.page.id === '4:2' || !!shown.page.edit || hasAddRow(shown.page.main));
+  useLayoutEffect(() => { setHere(editable); return () => setHere(false); }, [editable, setHere]);
+
   // Scroll once the new page is on screen: back to where you were on Back, otherwise to the top.
   const shownKey = shown?.key;
   useLayoutEffect(() => {
@@ -342,7 +348,7 @@ export function PageView() {
           <PageEditContext.Provider value={page.edit || null}>
           {loading && <div className="nav-progress" role="progressbar" aria-label="Loading page" />}
           <main ref={ref} key={shown.file} aria-busy={loading || undefined} className={'page page-enter' + (compact ? ' compact' : '')} style={{ backgroundColor: page.bg }}>
-            {editing && <EditModeBar page={page.edit || null} hasAdd={hasAdd} floating={compact} width={compact ? '100%' : DESIGN_W} zoom={zoom < 1 ? zoom : undefined} />}
+            {editing && editable && <EditModeBar page={page.edit || null} hasAdd={hasAdd} floating={compact} width={compact ? '100%' : DESIGN_W} zoom={zoom < 1 ? zoom : undefined} />}
             {/* Every page has one h1: the drawn title (FigmaNode), or this hidden one when the design has none. */}
             {!hasPageTitle(main) && <h1 className="sr-only">{entry.title}</h1>}
             {/* Nov 21 (keyboard pass): the tools sit over the top row (absolute), so they come first in the Tab order too,

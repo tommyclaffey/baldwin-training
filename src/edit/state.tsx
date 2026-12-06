@@ -24,12 +24,14 @@ type Change = { v: unknown; was: unknown };
 type Drafts = Record<number, Record<string, Change>>;
 type Ctx = {
   can: boolean; on: boolean; setOn: (on: boolean) => void;
+  /** Is there something to edit on the page that's open? (Dec 6; PageView says. Tips, Team Chat, My Path… never do.) */
+  here: boolean; setHere: (here: boolean) => void;
   drafts: Drafts; count: number; reset: number;
   setTop: (e: number, key: string, v: unknown, was: unknown) => void;
   discard: (ask?: boolean) => boolean;
   clearEntry: (e: number) => void;
 };
-const EditCtx = createContext<Ctx>({ can: false, on: false, setOn: () => {}, drafts: {}, count: 0, reset: 0, setTop: () => {}, discard: () => true, clearEntry: () => {} });
+const EditCtx = createContext<Ctx>({ can: false, on: false, setOn: () => {}, here: false, setHere: () => {}, drafts: {}, count: 0, reset: 0, setTop: () => {}, discard: () => true, clearEntry: () => {} });
 export const useEditMode = () => useContext(EditCtx);
 /** The page's editable entries (PageView provides it). */
 export const PageEditContext = createContext<PageEdit | null>(null);
@@ -68,6 +70,7 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
   const { user } = useSession();
   const can = canEdit(user) && !user?.impersonatedBy;
   const [on, setOnRaw] = useState(() => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } });
+  const [hasEdits, setHere] = useState(false);
   const [drafts, setDrafts] = useState<Drafts>({});
   const [reset, setReset] = useState(0);
   const count = useMemo(() => Object.values(drafts).reduce((n, d) => n + Object.keys(d).length, 0), [drafts]);
@@ -139,9 +142,9 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
   }, [clearEntry]);
 
   // While editing, the page knows it (outlines, phone bar spacing).
-  useEffect(() => { document.body.classList.toggle('edit-on', can && on); return () => document.body.classList.remove('edit-on'); }, [can, on]);
+  useEffect(() => { document.body.classList.toggle('edit-on', can && on && hasEdits); return () => document.body.classList.remove('edit-on'); }, [can, on, hasEdits]);
 
-  return <EditCtx.Provider value={{ can, on: can && on, setOn, drafts, count, reset, setTop, discard, clearEntry }}>{children}{can && <ArchiveHost />}</EditCtx.Provider>;
+  return <EditCtx.Provider value={{ can, on: can && on, setOn, here: hasEdits, setHere, drafts, count, reset, setTop, discard, clearEntry }}>{children}{can && <ArchiveHost />}</EditCtx.Provider>;
 }
 
 /** A field's current value (the waiting change, or what's saved) and a setter, for a path like "steps.0.title". */
