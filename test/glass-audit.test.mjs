@@ -92,3 +92,24 @@ test('a box that holds a row of cards is see-through and its cards are the glass
     assert.equal(one(out, 'Pouring a draft').gl, 1, `${id}: a card of rows stays one glass card`);
   }
 });
+
+test('Food Matrix tables (Dec 6): one grid for header and rows, pairing wraps by whole words, phones give allergens and pairing the full width', () => {
+  const css = read('src/styles.css');
+  assert.match(css, /\[data-name="Section · Food Matrix"\] > :is\(\[data-name="Column headers"\], \[data-name\^="Row · "\]\) \{\s*display: grid !important;/);
+  assert.match(css, /\[data-name="Matrix table"\] > :is\(\[data-name="Column headers"\], \[data-name\^="Row · "\]\) \{\s*display: grid !important;/);
+  assert.match(css, /\[data-name\^="Pairing"\] \.ftext \{\s*white-space: normal !important; text-wrap: balance;[^}]*word-break: keep-all;/);
+  assert.match(css, /> :is\(\[data-name="Allergens"\], \[data-name\^="Pairing"\]\) \{ grid-column: 1 \/ -1 !important;/);
+  // they come before the custom looks' block, so they reach every look (Mise included)
+  assert.ok(css.indexOf('Dec 6 · Food Matrix tables') < css.indexOf('/* ══ Dec 4: liquid glass and light / dark for every look'));
+});
+
+test('the glass audit’s two left-overs: the quiz sign-off card isn’t clipped; a custom look’s dark Prep step is glass', () => {
+  const css = read('src/styles.css');
+  assert.match(css, /\.brand-mise \.fn:has\(> \.quiz-progress\) \{ overflow: visible !important; \}/);
+  assert.match(css, /\.look-glass \.fn:has\(> \.quiz-progress\) \{ overflow: visible !important; \}/);
+  assert.match(css, /\.look-glass \.prp-stepcard\.dark \{\s*background-color: rgb\(var\(--lg-panel\) \/ \.92\) !important;/);
+});
+
+test('the hourly check asks the real domain too (Dec 4: only www.miseacademy.app went down)', () => {
+  assert.match(read('.github/workflows/ops.yml'), /https:\/\/www\.miseacademy\.app\/api\/health/);
+});
