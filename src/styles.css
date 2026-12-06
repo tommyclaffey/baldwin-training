@@ -6471,6 +6471,8 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 html:not(.brand-mise) :is(.mp-head h1, .mg-head h1, .tip-title, .prp-title, .editor-head h1, .admin-page > h1, .stores-page > h1, .cp h1) {
   font-family: var(--font-page-title); font-weight: var(--h-weight); letter-spacing: var(--h-ls); font-size: var(--h-pt) !important; line-height: 1 !important;
 }
+/* Dec 6: Home's greeting and the date under it (the g's tail was 3 px off the date) */
+html:not(.brand-mise) [data-name="Greeting"] { gap: 10px !important; }
 /* coded card headings: the title of a card or panel (the admin Home's sign-offs, The team, the certificates, Your book) */
 html:not(.brand-mise) :is(.mh-band-head h2, .mh-team-head h2, .mh-certs h2, .mh-book h2, .mg-card > h2, .mg-card > div > h2, .mp-next h2, .pp-path-head h2,
   .prp-stepcard h2, .prp-list-head h2, .prp-wait h3, h2.prp-h3, .stores-add h2, .admin-page h2.sub, .rq-title) {

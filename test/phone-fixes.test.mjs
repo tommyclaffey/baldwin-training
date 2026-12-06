@@ -15,6 +15,11 @@ test('styles: the light / dark button changes on hover only where there is a poi
   assert.doesNotMatch(css, /html:not\(\.brand-mise\) \.theme-toggle:hover \{ background/);
 });
 
+test('an owed item: the status pill sits clear of the title (Tommy, Dec 6: "this doesn\'t look good")', () => {
+  const css = read('src/tips/tips.css');
+  assert.match(css, /\.tip-title \+ \.tip-detailtop \{ margin: 18px 0 20px; \}/);
+});
+
 test('status bar colour: the page under glass, the dark panel above a flat bar; dark looks dark', () => {
   const b = T.lookTheme('baldwin');
   assert.equal(T.barColor(b), T.color(b, 'page'));

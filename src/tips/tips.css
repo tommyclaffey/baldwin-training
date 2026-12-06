@@ -33,6 +33,10 @@
 .tip-lockline.sm { font-size: 14px; margin-top: 14px; }
 .tip-subline { margin: 10px 0 0; font-size: 16px; color: var(--c-ink-muted); }
 .tip-subline.tip-what { margin: -6px 0 18px; } /* phone + first time: under the title row (Nov 30) */
+/* Dec 6: the Mise serif's tails need more room under the title */
+.brand-mise .tip-title + .tip-subline { margin-top: 18px; }
+.brand-mise .tip-subline.tip-what { margin-top: 4px; }
+.brand-mise .tip-title + .tip-lockline { margin-top: 18px; }
 .tip-tools, .tip-pills { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tip-privacy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 0 11px; border-radius: 999px; background: var(--c-tape); color: var(--c-on-tape); font-size: 12.5px; font-weight: 600; white-space: nowrap; line-height: 1; }
 .tip-demo { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 0 11px; border-radius: 999px; background: var(--c-wash); color: var(--c-accent-text); font-size: 12.5px; font-weight: 700; white-space: nowrap; line-height: 1; }
@@ -172,6 +176,8 @@ a.tip-stat.dark small { color: var(--c-on-inverse); font-weight: 600; }
 .tip-owedcols { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; }
 .tip-owedcols .tip-listhead:first-child { margin-top: 0; }
 .tip-detailcard { padding: 22px; }
+/* Dec 6 (Tommy: "this doesn't look good"): on an owed item's page the pill sat on the title's descenders */
+.tip-title + .tip-detailtop { margin: 18px 0 20px; }
 .tip-detailtop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; font-size: 14px; color: var(--c-ink-muted); }
 .tip-detail h2 { margin-bottom: 14px; }
 .tip-bar { height: 8px; border-radius: 99px; background: var(--c-line); overflow: hidden; margin: 14px 0 8px; }
