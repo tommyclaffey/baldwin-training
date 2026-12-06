@@ -4,6 +4,7 @@
 # nights; scripts/restore-files.mjs). Every hour: is the app up? (GitHub can run these late; the minute-by-minute
 # check is the outside monitor, see README "Behind the scenes".)
 # A failed run makes GitHub email the repo owner. Secrets: OPS_TOKEN (same as the Railway variable), APP_URL.
+# Dec 6: the hourly check also asks the real domain (www.miseacademy.app), which needs no secret.
 name: Ops
 on:
   schedule:
@@ -18,6 +19,14 @@ jobs:
       - name: The app answers
         run: |
           curl -fsS --retry 3 --retry-delay 20 -H "Authorization: Bearer ${{ secrets.OPS_TOKEN }}" "${{ secrets.APP_URL }}/api/health"
+      # Dec 6: the address people actually use. On Dec 4 the custom domain dropped every connection for hours while the
+      # app (APP_URL) answered, and the check above stayed green. --retry-all-errors retries a reset connection too.
+      - name: The real domain answers
+        if: always()
+        run: |
+          code=$(curl -sS -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 20 --retry-all-errors --max-time 20 "https://www.miseacademy.app/api/health" || true)
+          echo "www.miseacademy.app/api/health → ${code:-no answer}"
+          [ "$code" = "200" ]
   backup-and-errors:
     if: github.event.schedule == '15 8 * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
