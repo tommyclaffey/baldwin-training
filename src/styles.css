@@ -5257,6 +5257,61 @@ td > .temp-tag { display: flex; width: max-content; }
 }
 @media (prefers-reduced-motion: reduce) { .ab-toast { transition: none; } }
 
+/* ══ Dec 6 · Food Matrix tables (Tommy, on The Baldwin's Home: "fix sizing issue line breaks, size layout however"). The drawn
+   rows were fixed-width flex columns that shrank unevenly: allergen pills stacked into ragged two-line piles that ran into
+   the Pairing column, wine names broke mid-name, and the right of the row sat empty under the hover tools. Every look:
+   one grid per table, header and rows on the same columns, so every column lines up and the space goes where it's needed ══ */
+@media screen and (min-width: 1100px) {
+  /* Home's preview (Dish · Course · Station · Allergens · Pairing · Media) */
+  [data-name="Section · Food Matrix"] > :is([data-name="Column headers"], [data-name^="Row · "]) {
+    display: grid !important; align-items: center; column-gap: 16px;
+    grid-template-columns: minmax(250px, 2.2fr) minmax(78px, .62fr) minmax(64px, .5fr) minmax(246px, 1.95fr) minmax(168px, 1.3fr) 68px;
+    padding-right: 84px !important; /* room for the row's hover tools, so they never sit on a column */
+  }
+  /* the full Food Matrix page (Dish · Station · Allergens · Pairing) */
+  [data-name="Matrix table"] > :is([data-name="Column headers"], [data-name^="Row · "]) {
+    display: grid !important; align-items: center; column-gap: 16px;
+    grid-template-columns: minmax(200px, 2fr) minmax(64px, .6fr) minmax(190px, 1.7fr) minmax(150px, 1.45fr);
+    padding-right: 80px !important;
+  }
+  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) > :is([data-name="Column headers"], [data-name^="Row · "]) > :not(.row-tools, .item-chat, .row-link) {
+    width: auto !important; min-width: 0 !important; max-width: none !important; flex-shrink: 1 !important;
+  }
+  /* allergens: one neat group, as many pills a line as fit, lined up on the left and centred in the row */
+  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > [data-name="Allergens"] {
+    flex-wrap: wrap !important; align-content: center; justify-content: flex-start; gap: 6px !important; overflow: visible !important;
+  }
+  /* a pairing wraps by whole words, evened out over its lines, never one word left alone */
+  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > [data-name^="Pairing"] .ftext {
+    white-space: normal !important; text-wrap: balance; overflow-wrap: normal; word-break: keep-all; width: auto !important; flex: 1 1 auto !important; min-width: 0 !important;
+  }
+  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > [data-name="Media"] { justify-content: flex-start; }
+  /* the hover tools sit centred in the room kept for them at the row's right */
+  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > .row-tools > .item-chat,
+  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > .item-chat { top: 50% !important; transform: translateY(-50%); }
+}
+/* laptops and tablets (700–1099): Course comes off Home's preview (the dish's group already says it); the rest keep their lines */
+@media screen and (min-width: 700px) and (max-width: 1099px) {
+  [data-name="Section · Food Matrix"] > :is([data-name="Column headers"], [data-name^="Row · "]) {
+    display: grid !important; align-items: center; column-gap: 16px;
+    grid-template-columns: minmax(200px, 2.2fr) minmax(70px, .7fr) minmax(176px, 1.6fr) minmax(130px, 1.3fr) 72px;
+    padding-right: 84px !important;
+  }
+  [data-name="Section · Food Matrix"] > :is([data-name="Column headers"], [data-name^="Row · "]) > :is([data-name="COURSE"], [data-name="Course"]) { display: none !important; }
+  [data-name="Section · Food Matrix"] > :is([data-name="Column headers"], [data-name^="Row · "]) > :not(.row-tools, .item-chat, .row-link) { width: auto !important; min-width: 0 !important; max-width: none !important; }
+  [data-name="Section · Food Matrix"] [data-name^="Row · "] > [data-name="Allergens"] { flex-wrap: wrap !important; align-content: center; gap: 6px !important; overflow: visible !important; }
+  [data-name="Section · Food Matrix"] [data-name^="Row · "] > [data-name^="Pairing"] .ftext { white-space: normal !important; text-wrap: balance; word-break: keep-all; width: auto !important; flex: 1 1 auto !important; min-width: 0 !important; }
+}
+/* phones: the allergens and the pairing each take the full width of the dish's card, so pills sit in one tidy line (or two)
+   and a wine's name stays whole; Course and Station keep sharing a line */
+@media screen and (max-width: 699px) {
+  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > :is([data-name="Allergens"], [data-name^="Pairing"]) { grid-column: 1 / -1 !important; flex-basis: 100% !important; width: auto !important; max-width: none !important; }
+  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > [data-name="Allergens"] { gap: 6px !important; }
+  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > [data-name^="Pairing"] .ftext { white-space: normal !important; width: auto !important; flex: 1 1 auto !important; min-width: 0 !important; }
+  /* a course's name and its count stay on one line ("SNACKS & SMALL PLATES 4") */
+  [data-name="Matrix table"] > [data-name^="Group · "] { flex-wrap: nowrap !important; align-items: baseline !important; }
+  [data-name="Matrix table"] > [data-name^="Group · "] > * { width: auto !important; flex: 0 1 auto !important; }
+}
 /* ══ Espresso Glass (Dec 2, 2026; Tommy: "yes that is what i was looking for", "Do it.", "build"). Mise look only: every
    rule starts with .brand-mise (or .demo-pick.mise), so The Baldwin, Testa Barra, J.Baldwin's and website-made looks are
    untouched. Spec: vault "(C) Mise — Brand System · Espresso Glass (Dec 2 2026)"; Figma YEaa2NZIPbFqldCyUxrIEi brand guide
@@ -5860,61 +5915,6 @@ td > .temp-tag { display: flex; width: max-content; }
 }
 .brand-mise .glass.gl-accent { background-image: linear-gradient(140deg, rgb(255 255 255 / .14) 0%, rgb(255 255 255 / 0) 46%) !important; } /* a faint sheen: the accent's type keeps its contrast */
 
-/* ══ Dec 6 · Food Matrix tables (Tommy, on The Baldwin's Home: "fix sizing issue line breaks, size layout however"). The drawn
-   rows were fixed-width flex columns that shrank unevenly: allergen pills stacked into ragged two-line piles that ran into
-   the Pairing column, wine names broke mid-name, and the right of the row sat empty under the hover tools. Every look:
-   one grid per table, header and rows on the same columns, so every column lines up and the space goes where it's needed ══ */
-@media screen and (min-width: 1100px) {
-  /* Home's preview (Dish · Course · Station · Allergens · Pairing · Media) */
-  [data-name="Section · Food Matrix"] > :is([data-name="Column headers"], [data-name^="Row · "]) {
-    display: grid !important; align-items: center; column-gap: 16px;
-    grid-template-columns: minmax(250px, 2.2fr) minmax(78px, .62fr) minmax(64px, .5fr) minmax(246px, 1.95fr) minmax(168px, 1.3fr) 68px;
-    padding-right: 84px !important; /* room for the row's hover tools, so they never sit on a column */
-  }
-  /* the full Food Matrix page (Dish · Station · Allergens · Pairing) */
-  [data-name="Matrix table"] > :is([data-name="Column headers"], [data-name^="Row · "]) {
-    display: grid !important; align-items: center; column-gap: 16px;
-    grid-template-columns: minmax(200px, 2fr) minmax(64px, .6fr) minmax(190px, 1.7fr) minmax(150px, 1.45fr);
-    padding-right: 80px !important;
-  }
-  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) > :is([data-name="Column headers"], [data-name^="Row · "]) > :not(.row-tools, .item-chat, .row-link) {
-    width: auto !important; min-width: 0 !important; max-width: none !important; flex-shrink: 1 !important;
-  }
-  /* allergens: one neat group, as many pills a line as fit, lined up on the left and centred in the row */
-  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > [data-name="Allergens"] {
-    flex-wrap: wrap !important; align-content: center; justify-content: flex-start; gap: 6px !important; overflow: visible !important;
-  }
-  /* a pairing wraps by whole words, evened out over its lines, never one word left alone */
-  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > [data-name^="Pairing"] .ftext {
-    white-space: normal !important; text-wrap: balance; overflow-wrap: normal; word-break: keep-all; width: auto !important; flex: 1 1 auto !important; min-width: 0 !important;
-  }
-  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > [data-name="Media"] { justify-content: flex-start; }
-  /* the hover tools sit centred in the room kept for them at the row's right */
-  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > .row-tools > .item-chat,
-  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > .item-chat { top: 50% !important; transform: translateY(-50%); }
-}
-/* laptops and tablets (700–1099): Course comes off Home's preview (the dish's group already says it); the rest keep their lines */
-@media screen and (min-width: 700px) and (max-width: 1099px) {
-  [data-name="Section · Food Matrix"] > :is([data-name="Column headers"], [data-name^="Row · "]) {
-    display: grid !important; align-items: center; column-gap: 16px;
-    grid-template-columns: minmax(200px, 2.2fr) minmax(70px, .7fr) minmax(176px, 1.6fr) minmax(130px, 1.3fr) 72px;
-    padding-right: 84px !important;
-  }
-  [data-name="Section · Food Matrix"] > :is([data-name="Column headers"], [data-name^="Row · "]) > :is([data-name="COURSE"], [data-name="Course"]) { display: none !important; }
-  [data-name="Section · Food Matrix"] > :is([data-name="Column headers"], [data-name^="Row · "]) > :not(.row-tools, .item-chat, .row-link) { width: auto !important; min-width: 0 !important; max-width: none !important; }
-  [data-name="Section · Food Matrix"] [data-name^="Row · "] > [data-name="Allergens"] { flex-wrap: wrap !important; align-content: center; gap: 6px !important; overflow: visible !important; }
-  [data-name="Section · Food Matrix"] [data-name^="Row · "] > [data-name^="Pairing"] .ftext { white-space: normal !important; text-wrap: balance; word-break: keep-all; width: auto !important; flex: 1 1 auto !important; min-width: 0 !important; }
-}
-/* phones: the allergens and the pairing each take the full width of the dish's card, so pills sit in one tidy line (or two)
-   and a wine's name stays whole; Course and Station keep sharing a line */
-@media screen and (max-width: 699px) {
-  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > :is([data-name="Allergens"], [data-name^="Pairing"]) { grid-column: 1 / -1 !important; flex-basis: 100% !important; width: auto !important; max-width: none !important; }
-  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > [data-name="Allergens"] { gap: 6px !important; }
-  :is([data-name="Section · Food Matrix"], [data-name="Matrix table"]) [data-name^="Row · "] > [data-name^="Pairing"] .ftext { white-space: normal !important; width: auto !important; flex: 1 1 auto !important; min-width: 0 !important; }
-  /* a course's name and its count stay on one line ("SNACKS & SMALL PLATES 4") */
-  [data-name="Matrix table"] > [data-name^="Group · "] { flex-wrap: nowrap !important; align-items: baseline !important; }
-  [data-name="Matrix table"] > [data-name^="Group · "] > * { width: auto !important; flex: 0 1 auto !important; }
-}
 /* Dec 6 (the glass audit): Mise's quiz sign-off card was clipped square by its row too */
 .brand-mise .fn:has(> .quiz-progress) { overflow: visible !important; }
 

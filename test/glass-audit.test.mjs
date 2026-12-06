@@ -101,7 +101,7 @@ test('Food Matrix tables (Dec 6): one grid for header and rows, pairing wraps by
   assert.match(css, /\[data-name\^="Pairing"\] \.ftext \{\s*white-space: normal !important; text-wrap: balance;[^}]*word-break: keep-all;/);
   assert.match(css, /> :is\(\[data-name="Allergens"\], \[data-name\^="Pairing"\]\) \{ grid-column: 1 \/ -1 !important;/);
   // they come before the custom looks' block, so they reach every look (Mise included)
-  assert.ok(css.indexOf('Dec 6 · Food Matrix tables') < css.indexOf('/* ══ Dec 4: liquid glass and light / dark for every look'));
+  assert.ok(css.indexOf('Dec 6 · Food Matrix tables') < css.indexOf('/* ══ Espresso Glass'), 'before the Mise and custom-look blocks');
 });
 
 test('the glass audit’s two left-overs: the quiz sign-off card isn’t clipped; a custom look’s dark Prep step is glass', () => {
