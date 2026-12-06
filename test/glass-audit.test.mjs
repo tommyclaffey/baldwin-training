@@ -59,8 +59,9 @@ test('styles: Mark Complete on a custom look’s glass panel is the look’s ink
 
 test('styles: the coded accent and dark panels in a custom look are glass too; reduced transparency keeps them solid', () => {
   const css = read('src/styles.css');
-  assert.match(css, /\.look-glass :is\(\.mp-next, \.mh-certs\) \{\s*background-color: color-mix\(in srgb, var\(--copper\) 90%, transparent\) !important;[^}]*backdrop-filter: var\(--lg-blur\)/);
-  assert.match(css, /\.look-glass :is\(\.mh-band, \.quick-check, \.prp-card\.dark, \.mg-card\.dark, \.quiz-progress\) \{\s*background-color: rgb\(var\(--lg-panel\) \/ \.92\) !important;/);
+  // The Baldwin's copper Up Next / New This Week is copper glass; a look painted from roles draws them as its dark panel (glass too)
+  assert.match(css, /\.look-glass:not\(\.look-roles\) :is\(\.mp-next, \.mh-certs\) \{\s*background-color: color-mix\(in srgb, var\(--copper\) 90%, transparent\) !important;[^}]*backdrop-filter: var\(--lg-blur\)/);
+  assert.match(css, /\.look-glass :is\(\.mh-band, \.quick-check, \.prp-card\.dark, \.mg-card\.dark, \.quiz-progress\), \.look-glass\.look-roles :is\(\.mp-next, \.mh-certs\) \{\s*background-color: rgb\(var\(--lg-panel\) \/ \.92\) !important;/);
   assert.match(css, /\.brand-mise \.glass:not\(\.gl-accent\) \{ background-color: var\(--eg-raised\) !important; \}/, 'Mise, reduced transparency: an accent card keeps its colour');
   assert.match(css, /\.look-glass \.glass:not\(\.gl-accent\) \{ background-color: var\(--c-card\) !important; \}/);
   assert.match(read('src/components/FigmaNode.tsx'), /node\.gl === 6 \? \['gl-accent'\]/);
@@ -112,4 +113,11 @@ test('the glass audit’s two left-overs: the quiz sign-off card isn’t clipped
 
 test('the hourly check asks the real domain too (Dec 4: only www.miseacademy.app went down)', () => {
   assert.match(read('.github/workflows/ops.yml'), /https:\/\/www\.miseacademy\.app\/api\/health/);
+});
+
+test('the glass audit’s dark-mode findings: Your Look’s heading, the edit-mode card, Mise’s behind / late marks', () => {
+  const css = read('src/styles.css');
+  assert.match(css, /\.look-dark \.yl-head :is\(\.yl-crumbs, \.yl-title\) \{ color: var\(--c-ink\) !important; \}/);
+  assert.match(css, /\.look-glass\.look-roles \.em-card-body \{ color: color-mix/);
+  assert.match(css, /\.brand-mise\.mise-dark :is\(\.mg-sum-pill\.bad, \.mg-status\.behind, span\.bad\) \{ background-color: rgb\(194 69 60 \/ \.22\) !important;/);
 });

@@ -5918,6 +5918,12 @@ td > .temp-tag { display: flex; width: max-content; }
 /* Dec 6 (the glass audit): Mise's quiz sign-off card was clipped square by its row too */
 .brand-mise .fn:has(> .quiz-progress) { overflow: visible !important; }
 
+/* Dec 6 (the glass audit): in Mise's dark, People's "behind" and "late" marks and late steps were pale pink with light type
+   (1.0–2.1:1); they're a fig tint on the dark glass with light fig type */
+.brand-mise.mise-dark :is(.mg-sum-pill.bad, .mg-status.behind, span.bad) { background-color: rgb(194 69 60 / .22) !important; color: #F4B4AC !important; }
+.brand-mise.mise-dark .pp-step.late { background-color: rgb(194 69 60 / .14) !important; }
+.brand-mise.mise-dark .pp-step.late :is(small, .late, [class*="due"]) { color: #F4B4AC !important; }
+
 /* ══ Dec 4: liquid glass and light / dark for every look (Tommy: "we also need to give the liquid glass look to the custom
    brands", "switch option would be nice and a light and dark mode button would be good too"). The Baldwin, Testa Barra,
    J.Baldwin's and website-made looks. src/lib/theme.ts sets <html class="look-glass"> when the company's look wears its
@@ -6117,17 +6123,18 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
    with the accent (lib/theme.ts gl 6 for drawn ones), and a dark band (Waiting on You, Quick Check, a dark step) is the
    look's dark panel as glass. Their type is unchanged: the tint is 90 % of the colour it was drawn on */
 .look-glass .glass.gl-accent { background-image: linear-gradient(140deg, rgb(255 255 255 / .14) 0%, rgb(255 255 255 / 0) 46%) !important; } /* a faint sheen: the accent's type keeps its contrast */
-.look-glass :is(.mp-next, .mh-certs) {
+.look-glass:not(.look-roles) :is(.mp-next, .mh-certs) {
   background-color: color-mix(in srgb, var(--copper) 90%, transparent) !important; background-image: linear-gradient(140deg, rgb(255 255 255 / .14) 0%, rgb(255 255 255 / 0) 46%); border-color: transparent !important;
   -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-line), var(--lg-shadow) !important;
 }
-.look-glass :is(.mh-band, .quick-check, .prp-card.dark, .mg-card.dark, .quiz-progress) {
+.look-glass :is(.mh-band, .quick-check, .prp-card.dark, .mg-card.dark, .quiz-progress), .look-glass.look-roles :is(.mp-next, .mh-certs) {
   background-color: rgb(var(--lg-panel) / .92) !important; border-color: transparent !important;
   background-image: linear-gradient(140deg, rgb(255 255 255 / .07), rgb(255 255 255 / 0) 45%);
   -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-dark-rim), var(--lg-shadow) !important;
 }
 @media (prefers-reduced-transparency: reduce) {
-  .look-glass :is(.mp-next, .mh-certs) { background-color: var(--copper) !important; }
+  .look-glass:not(.look-roles) :is(.mp-next, .mh-certs) { background-color: var(--copper) !important; }
+  .look-glass.look-roles :is(.mp-next, .mh-certs) { background-color: rgb(var(--lg-panel)) !important; }
   .look-glass :is(.mh-band, .quick-check, .prp-card.dark, .mg-card.dark, .quiz-progress) { background-color: rgb(var(--lg-panel)) !important; }
 }
 /* a row of glass cards that doesn't scroll (desktop): it clips with room for the cards' shadows, never square at their edge */
@@ -6520,3 +6527,11 @@ html:not(.brand-mise) .admin-side nav .admin-count, html:not(.brand-mise) .admin
   -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-dark-rim), var(--lg-shadow) !important;
 }
 @media (prefers-reduced-transparency: reduce) { .look-glass .prp-stepcard.dark { background-color: rgb(var(--lg-panel)) !important; } }
+
+/* Dec 6 (the glass audit, dark): Your Look's heading sat in its own dark ink on the look's dark page (1.1:1); the edit-mode
+   card's eyebrow and body sat just under 4.5:1 on the glass */
+.look-dark .yl-head :is(.yl-crumbs, .yl-title) { color: var(--c-ink) !important; }
+.look-dark .yl-head .yl-sub { color: var(--c-ink-muted) !important; }
+.look-glass:not(.look-roles) .em-card-eyebrow { color: #D6B48C; }
+.look-glass.look-roles .em-card-eyebrow { color: color-mix(in srgb, var(--c-accent-on-dark) 80%, white); }
+.look-glass.look-roles .em-card-body { color: color-mix(in srgb, var(--c-on-inverse-label) 78%, white); }
