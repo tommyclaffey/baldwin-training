@@ -1212,6 +1212,23 @@ function markPrimary(page: { name?: string }, main: FNode) {
  *   - a light card, band or chip (card, page and wash fills, rounded) becomes glass; a card holds no second glass card
  *   - every button is a capsule (Figma: Button Fig / Glass / Ghost, radius 999), a card's corners 24 (16 under 240 wide) */
 const LIGHT_FILLS = new Set<ColorRole>(['card', 'page', 'wash', 'placeholder']);
+/** Dec 6 (Tommy, on a custom look, and on Dec 4 on Mise: "the glass being around sections versus objects"): a light box that
+ *  holds two or more cards (Not Beer But Asked For, Our Signatures, a story's Values, the Allergy Protocol's steps) is
+ *  layout, not a card: its cards are the objects, so they are the glass and the box around them is see-through. Looks
+ *  through plain layout boxes (a carousel, a row) to find them; drawn fills, before the page is painted. */
+function holdsCards(n: FNode): boolean {
+  let k = 0;
+  const look = (x: FNode, depth: number) => {
+    for (const c of x.c || []) {
+      if (c.t === 'T') continue;
+      const r = roleOf('fill', solid(c));
+      if ((c.r || 0) >= 6 && (c.w || 0) >= 140 && (c.h || 0) >= 60 && !(c.n || '').startsWith('Button') && !!r && (LIGHT_FILLS.has(r) || r === 'accent') && !c.f?.some((f) => f.img)) k++;
+      else if (depth < 2 && !solid(c) && !c.f?.some((f) => f.img)) look(c, depth + 1);
+    }
+  };
+  look(n, 0);
+  return k >= 2;
+}
 function glassUp(th: Theme, G: NonNullable<Theme['glass']>, n: FNode, own: string | undefined, bg: string | undefined, light: boolean, ctx: Ctx, inPill: boolean): Ctx {
   const role = roleOf('fill', own);
   const btn = (n.n || '').startsWith('Button');
@@ -1245,11 +1262,19 @@ function glassUp(th: Theme, G: NonNullable<Theme['glass']>, n: FNode, own: strin
   // a layout box painted the page colour (no corners): see-through, so the page's light runs behind its cards
   if (role === 'page' && !(n.r || 0) && light) n.f = keepImgs(n.f);
   if (ctx.flip && darkEdge(n.st)) n.st = color(th, 'line');
+  // Dec 6 (Tommy, on a row of term cards with one solid copper card: "the glass being around sections versus objects"): an
+  // accent card (a key point picked out, a highlight) is glass too, tinted with its accent at 90 %, so a row is one material.
+  // Its type keeps the colours it was given on the accent (gl 6, styles.css .gl-accent)
+  if (role === 'accent' && light && !btn && !n.tbl && !ctx.inGlass && (n.r || 0) >= 6 && (n.w || 0) >= 120 && (n.h || 0) >= 44 && !n.f?.some((f) => f.img)) {
+    const c = n.f?.find((f) => f.c)?.c;
+    if (c) { n.f = [{ c, o: 0.9 }]; n.gl = 6; n.r = (n.w || 0) >= 240 ? Math.max(n.r || 0, 24) : Math.max(n.r || 0, 16); return { ...ctx, inGlass: true }; }
+  }
   if (role && LIGHT_FILLS.has(role) && light && !n.tbl && !n.f?.some((f) => f.img)) {
     const pill = inPill || ((n.h || 0) <= 36 && (n.w || 0) < 260 && n.r !== undefined && n.r >= (n.h || 0) / 2 - 1);
     if (pill) { n.f = glassFill(G.fill); n.gl = 3; return ctx; }
     if (btn) { n.f = glassFill(G.fill); n.gl = 2; return ctx; }
     if (!ctx.inGlass && (n.r || 0) >= 6 && (n.w || 0) >= 120 && (n.h || 0) >= 44) {
+      if (holdsCards(n)) { n.f = keepImgs(n.f); delete n.st; return ctx; } // Dec 6: a box of cards: the cards are the glass
       n.f = glassFill(G.fill); n.gl = 1;
       n.r = (n.w || 0) >= 240 ? Math.max(n.r || 0, 24) : Math.max(n.r || 0, 16);
       return { ...ctx, inGlass: true };

@@ -5333,12 +5333,11 @@ td > .temp-tag { display: flex; width: max-content; }
 .brand-mise .glass.gl-chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* a glass surface that opens a dialog inside it lets go of its blur while it's open (a blur would hold the dialog inside it) */
 .brand-mise :is(.glass, .mg-card, .mp-card, .quiz-card, .tip-card, .prp-card, .wc, .mh-band, .quick-check):has(.modal-back, .modal, [role="dialog"], .tip-sheet-back) { -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* a row that scrolls sideways (carousels) clips what hangs below it: room for the glass's shadow */
-.brand-mise .carousel:has(> .glass) { padding-bottom: 18px; margin-bottom: -18px; }
+/* (a row that scrolls sideways: room for the glass's shadow on every side, Dec 6, with the look-glass rules below) */
 /* no transparency wanted: solid surfaces, same layout */
 @media (prefers-reduced-transparency: reduce) {
   .brand-mise { --glass-fill: var(--eg-raised) !important; --glass-photo: var(--eg-raised) !important; --glass-blur: none; } /* !important: the look sets them on <html> */
-  .brand-mise .glass { background-color: var(--eg-raised) !important; }
+  .brand-mise .glass:not(.gl-accent) { background-color: var(--eg-raised) !important; } /* (an accent card keeps its own colour) */
   .brand-mise body { background-image: none; }
 }
 
@@ -5851,6 +5850,16 @@ td > .temp-tag { display: flex; width: max-content; }
 .brand-mise .side [data-name="Count · Mentions"] > * { font: 500 12px/1 'Geist Mono', ui-monospace, monospace !important; letter-spacing: 0 !important; text-align: center !important; width: auto !important; height: auto !important; margin: 0 !important; }
 .brand-mise .admin-side nav .admin-count, .brand-mise .admin-count { box-sizing: border-box; height: 22px; min-width: 22px; padding: 0 7px; font: 500 12px/1 'Geist Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 
+/* ── Dec 6 (the glass audit, ~/Coding/mise-captures/gaudit.mjs; the same rules for every other look follow): a row that
+   scrolls sideways has room for its cards' shadows on every side, its box doesn't clip its label, an accent card is glass
+   with a faint sheen ── */
+.brand-mise .carousel:has(> .glass) { padding: 8px 20px 44px !important; margin: -8px -20px -44px !important; scroll-padding-inline: 20px; }
+.brand-mise [data-name="Key points"]:has(> .carousel > .glass) { overflow: visible !important; }
+@media screen and (max-width: 699px) {
+  .brand-mise .carousel:has(> .glass) { padding-inline: 16px !important; margin-inline: -16px !important; scroll-padding-inline: 16px; }
+}
+.brand-mise .glass.gl-accent { background-image: linear-gradient(140deg, rgb(255 255 255 / .14) 0%, rgb(255 255 255 / 0) 46%) !important; } /* a faint sheen: the accent's type keeps its contrast */
+
 /* ══ Dec 4: liquid glass and light / dark for every look (Tommy: "we also need to give the liquid glass look to the custom
    brands", "switch option would be nice and a light and dark mode button would be good too"). The Baldwin, Testa Barra,
    J.Baldwin's and website-made looks. src/lib/theme.ts sets <html class="look-glass"> when the company's look wears its
@@ -5927,7 +5936,6 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 }
 /* a glass surface that opens a dialog inside it lets go of its blur while it's open */
 .look-glass :is(.glass, .mg-card, .mp-card, .quiz-card, .tip-card, .prp-card, .wc, .mh-tile):has(.modal-back, .modal, [role="dialog"], .tip-sheet-back) { -webkit-backdrop-filter: none; backdrop-filter: none; }
-.look-glass .carousel:has(> .glass) { padding-bottom: 18px; margin-bottom: -18px; }
 /* nothing square: the one or two plain boxes around a glass object let its shadow and capsules hang out (as in Mise) */
 .look-glass :is(.fn:has(> :is(.glass, .gl-allergen, .gl-solid)), .fn:has(> .fn > :is(.glass, .gl-allergen, .gl-solid))):not(.glass, .gl-allergen, .gl-solid, .carousel, .swipe-x, .hero-flow, [style*="border-radius"], [style*="background"], [style*="overflow-x"], [data-name="Cards"], [data-name="Docs"], [data-name^="Carousel"], [data-name="Key points"], [data-name="Track"], [data-name="Thermometer"]) {
   overflow: visible !important;
@@ -6015,7 +6023,7 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 /* no transparency wanted: solid surfaces, same layout */
 @media (prefers-reduced-transparency: reduce) {
   .look-glass { --lg-glass: var(--c-card); --lg-capfill: var(--c-card); --lg-blur: none; }
-  .look-glass .glass { background-color: var(--c-card) !important; }
+  .look-glass .glass:not(.gl-accent) { background-color: var(--c-card) !important; } /* (an accent card keeps its own colour) */
   .look-glass body { background-image: none !important; }
   .look-glass :is(.gl-allergen, .ed-chip.on) { background-color: #8E2F24 !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .look-glass .tabbar { background-color: var(--c-card); }
@@ -6033,6 +6041,37 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 .look-glass .glass.gl-btn .fsvg svg [fill]:not([fill="none"]) { fill: var(--c-ink); }
 .look-glass .is-primary .fsvg svg [stroke] { stroke: var(--c-on-primary) !important; }
 .look-glass .is-primary:active { background-color: var(--c-primary-pressed) !important; }
+/* ══ Dec 6 (Tommy, on The Baldwin: "an issue with the glass being around sections versus objects and some color issues";
+   the glass audit, ~/Coding/mise-captures/gaudit.mjs, found the same in Mise): ══ */
+/* a row that scrolls sideways (Key Points, term cards): room on every side for the cards' shadows, so nothing is cut flat
+   along the bottom or square at the first card's edge; the box around it no longer clips its label and its row */
+.look-glass .carousel:has(> .glass) { padding: 8px 20px 44px !important; margin: -8px -20px -44px !important; scroll-padding-inline: 20px; }
+.look-glass [data-name="Key points"]:has(> .carousel > .glass) { overflow: visible !important; }
+@media screen and (max-width: 699px) {
+  .look-glass .carousel:has(> .glass) { padding-inline: 16px !important; margin-inline: -16px !important; scroll-padding-inline: 16px; }
+}
+/* a lesson's Mark Complete on a glass panel (it sat on a dark panel): the look's ink, its box and outline in the muted ink */
+.look-glass .glass .complete-toggle:not(.on) { color: var(--c-ink); border-color: var(--c-ink-muted); }
+.look-glass .glass .complete-toggle:not(.on) .ct-box { border-color: var(--c-ink-muted); }
+.look-glass .glass .complete-toggle:hover:not(:disabled):not(.on) { border-color: var(--c-ink); background: color-mix(in srgb, var(--c-ink) 8%, transparent); }
+.look-glass .glass .complete-toggle.on { color: var(--c-ink); }
+/* every surface in a row of glass is glass: an accent card (a key point picked out, New This Week, Up Next) is glass tinted
+   with the accent (lib/theme.ts gl 6 for drawn ones), and a dark band (Waiting on You, Quick Check, a dark step) is the
+   look's dark panel as glass. Their type is unchanged: the tint is 90 % of the colour it was drawn on */
+.look-glass .glass.gl-accent { background-image: linear-gradient(140deg, rgb(255 255 255 / .14) 0%, rgb(255 255 255 / 0) 46%) !important; } /* a faint sheen: the accent's type keeps its contrast */
+.look-glass :is(.mp-next, .mh-certs) {
+  background-color: color-mix(in srgb, var(--copper) 90%, transparent) !important; background-image: linear-gradient(140deg, rgb(255 255 255 / .14) 0%, rgb(255 255 255 / 0) 46%); border-color: transparent !important;
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-line), var(--lg-shadow) !important;
+}
+.look-glass :is(.mh-band, .quick-check, .prp-card.dark, .mg-card.dark, .quiz-progress) {
+  background-color: rgb(var(--lg-panel) / .92) !important; border-color: transparent !important;
+  background-image: linear-gradient(140deg, rgb(255 255 255 / .07), rgb(255 255 255 / 0) 45%);
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-dark-rim), var(--lg-shadow) !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .look-glass :is(.mp-next, .mh-certs) { background-color: var(--copper) !important; }
+  .look-glass :is(.mh-band, .quick-check, .prp-card.dark, .mg-card.dark, .quiz-progress) { background-color: rgb(var(--lg-panel)) !important; }
+}
 /* a row of glass cards that doesn't scroll (desktop): it clips with room for the cards' shadows, never square at their edge */
 @media screen and (min-width: 700px) {
   .look-glass .fn[data-name="Cards"]:has(> .glass) { overflow: clip !important; overflow-clip-margin: 36px; }

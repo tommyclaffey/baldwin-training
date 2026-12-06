@@ -508,7 +508,7 @@ function courtShelf() {
   const group = ([label, dark, docs]) => ({ t: 'F', n: 'Group · ' + label, lm: 'V', gap: 12, sh: 'L', sv: 'H', c: [
     txt(label, { z: 11, ls: '12%', c: '#8A5A3A' }),
     { t: 'F', n: 'Docs', lm: 'H', gap: 16, wrap: 1, cg: 16, sh: 'L', sv: 'H', c: docs.map(([title, line, kind, file]) => {
-      const fg = dark ? '#F2EEE7' : '#1E1C1A', sub = dark ? '#CFC6B9' : '#5E574F';
+      const fg = dark ? '#F2EEE7' : '#1E1C1A', sub = dark ? '#CFC6BA' : '#5E574F';
       return { t: 'F', n: 'Doc · ' + title, to: UP + file, lm: 'V', gap: 10, pd: [18, 20, 18, 20], r: 18, w: cw, h: 150, sh: 'F', sv: 'F', f: [{ c: dark ? '#1E1C1A' : '#EFE3D3' }], c: [
         { t: 'F', n: 'Top', lm: 'H', gap: 8, ca: 'C', sh: 'L', sv: 'H', c: [
           { t: 'F', n: 'Pill · PDF', lm: 'H', pd: [4, 8, 4, 8], r: 10, f: [{ c: '#C49A6C' }], pa: 'C', ca: 'C', sh: 'H', sv: 'H', c: [txt('PDF', { z: 10, ls: '10%', c: '#1E1C1A' })] },
@@ -848,7 +848,7 @@ function sourceShelf([script, sub, groups]) {
   const group = ([label, dark, docs], _i, _a, cw = Math.floor((W - 16 * (Math.min(3, docs.length) - 1)) / Math.min(3, docs.length))) => ({ t: 'F', n: 'Group · ' + label, lm: 'V', gap: 12, sh: 'L', sv: 'H', c: [
     txt(label, { z: 11, ls: '12%', c: '#8A5A3A' }),
     { t: 'F', n: 'Docs', lm: 'H', gap: 16, wrap: 1, cg: 16, sh: 'L', sv: 'H', c: docs.map(([title, line, kind, url]) => {
-      const fg = dark ? '#F2EEE7' : '#1E1C1A', sub2 = dark ? '#CFC6B9' : '#5E574F';
+      const fg = dark ? '#F2EEE7' : '#1E1C1A', sub2 = dark ? '#CFC6BA' : '#5E574F';
       return { t: 'F', n: 'Doc · ' + title, to: url, lm: 'V', gap: 10, pd: [18, 20, 18, 20], r: 18, w: cw, h: 150, sh: 'F', sv: 'F', f: [{ c: dark ? '#1E1C1A' : '#EFE3D3' }], c: [
         { t: 'F', n: 'Top', lm: 'H', gap: 8, ca: 'C', sh: 'L', sv: 'H', c: [
           { t: 'F', n: 'Pill · ' + kind, lm: 'H', pd: [4, 8, 4, 8], r: 10, f: [{ c: '#C49A6C' }], pa: 'C', ca: 'C', sh: 'H', sv: 'H', c: [txt(kind, { z: 10, ls: '10%', c: '#1E1C1A' })] },

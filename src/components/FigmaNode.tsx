@@ -56,8 +56,9 @@ export type FNode = {
   pri?: 1;
   /** Dec 2 (Espresso Glass, Mise): a glass surface (1 card, 2 button, 3 chip), drawn by styles.css `.glass`; the page's
    *  title (1 the moment title, 2 a page title), sized for phones by styles.css. Set by lib/theme.ts. */
-  gl?: 1 | 2 | 3 | 4 | 5; mt?: 1 | 2; hr?: 1 | 2 | 3 | 4; sx?: 1 | 2; // hr / sx (Dec 4): heading role and script line of a custom look's type scale (lib/theme.ts heads)
-  // gl 4: an allergen pill (red glass, styles.css .gl-allergen); gl 5 (Dec 4): a look's own solid button with the glass's rim (.gl-solid)
+  gl?: 1 | 2 | 3 | 4 | 5 | 6; mt?: 1 | 2; hr?: 1 | 2 | 3 | 4; sx?: 1 | 2; // hr / sx (Dec 4): heading role and script line of a custom look's type scale (lib/theme.ts heads)
+  // gl 4: an allergen pill (red glass, styles.css .gl-allergen); gl 5 (Dec 4): a look's own solid button with the glass's rim (.gl-solid);
+  // gl 6 (Dec 6): an accent card, glass tinted with the accent (.glass.gl-accent)
 };
 
 const TBL_ROLE = { table: 'table', row: 'row', ch: 'columnheader', rh: 'rowheader', cell: 'cell' } as const;
@@ -586,7 +587,7 @@ function Node({ node: drawn, parentLm, parentH, rootStyle }: { node: FNode; pare
   if (node.pri) cls.push('is-primary');
   if (node.gl === 4) cls.push('gl-allergen');
   else if (node.gl === 5) cls.push('gl-solid');
-  else if (node.gl) cls.push('glass', ...(node.gl === 2 ? ['gl-btn'] : node.gl === 3 ? ['gl-chip'] : []));
+  else if (node.gl) cls.push('glass', ...(node.gl === 2 ? ['gl-btn'] : node.gl === 3 ? ['gl-chip'] : node.gl === 6 ? ['gl-accent'] : []));
   // Floor Plan: the area card holding the table someone looked up.
   const table = String(live?.get('table', '') || '');
   if (m?.range && table && Number(table) >= m.range[0] && Number(table) <= m.range[1] && (m.range[0] < 100) === (Number(table) < 100)) cls.push('area-hit');
