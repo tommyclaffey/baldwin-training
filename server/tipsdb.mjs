@@ -17,4 +17,10 @@ export function migrateTips(db) {
       user_id INT NOT NULL, amount_cents INT NOT NULL, paid_on TEXT NOT NULL, by_user INT, by_name TEXT, at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS tip_payments_owed ON tip_payments(owed_id);
   `);
+  // Dec 6 (Tommy: "I don't think it should be cash tips / card … it's total tips"): one Total Tips per shift. Every shift
+  // logged before gets its cash + card as its total; cash_cents and card_cents stay as they were (nothing is lost) and new
+  // shifts leave them at 0.
+  const cols = db.prepare('PRAGMA table_info(tip_shifts)').all().map((c) => c.name);
+  if (!cols.includes('total_cents')) db.exec('ALTER TABLE tip_shifts ADD COLUMN total_cents INT');
+  db.exec('UPDATE tip_shifts SET total_cents = cash_cents + card_cents WHERE total_cents IS NULL');
 }

@@ -4,8 +4,11 @@
 // still owed cash from the restaurant and if that cash has been settled."
 //
 // What it holds (all money in whole cents, never floats):
-//   tip_shifts    one shift someone logged: day (the store's Detroit date), lunch or dinner, position, cash tips, card tips,
-//                 tip-out given, minutes worked (optional) and a note (optional). Net = cash + card − tip-out.
+//   tip_shifts    one shift someone logged: day (the store's Detroit date), lunch or dinner, position, total tips, tip-out
+//                 given, minutes worked (optional) and a note (optional). Dec 6 (Tommy: "it's total tips; minus still owed is
+//                 how much the server walked with, but what was earned is total tips"): one total, no cash / card split
+//                 (shifts from before keep their cash and card columns; their total is the two added). Net = total − tip-out;
+//                 Walked With = total − tip-out − what the house still owes from the shift.
 //   tip_owed      money the restaurant still owes the person: why (cash tips not paid out, card tips not paid out, drawer short,
 //                 other), how much, the day and shift it's from (kept here too, so deleting the shift leaves it on the list).
 //   tip_payments  each time some or all of an owed item was paid: how much, the day it was paid, and who marked it (the
@@ -114,7 +117,8 @@ export function needManagerView(u, storeRow) {
 }
 
 /* ------------------------------------------------------------------ owed items */
-export const REASONS = { cash: 'Cash tips not paid out', card: 'Card tips not paid out', drawer: 'Drawer short at close', other: '' };
+// Dec 6: no cash / card split, so new items say "Tips not paid out" (key card); 'cash' stays readable for older items
+export const REASONS = { cash: 'Cash tips not paid out', card: 'Tips not paid out', drawer: 'Drawer short at close', other: '' };
 const statusOf = (amount, paid) => (paid <= 0 ? 'owed' : paid >= amount ? 'settled' : 'part');
 function paymentsOf(db, ids) {
   const map = new Map(ids.map((id) => [id, []]));
@@ -218,12 +222,14 @@ function readShift(b, u, { partial = null } = {}) {
     s.part = b.part === 'lunch' || b.part === 'dinner' ? b.part : no(400, 'Pick lunch or dinner.');
     s.position = ALL_POSITIONS.has(b.position) ? b.position : positionsFor(u).mine;
   }
-  if (!partial || b.cash !== undefined) s.cash = toCents(b.cash, 'cash tips', { optional: true });
-  if (!partial || b.card !== undefined) s.card = toCents(b.card, 'card tips', { optional: true });
+  // Total Tips (Dec 6). An older client's cash + card still adds up to a total.
+  const given = (v) => v !== undefined && v !== null && String(v).trim() !== '';
+  if (given(b.total)) s.total = toCents(b.total, 'your total tips');
+  else if (given(b.cash) || given(b.card)) s.total = toCents(b.cash, 'cash tips', { optional: true }) + toCents(b.card, 'card tips', { optional: true });
+  else if (!partial) no(400, 'Enter your total tips (0 is fine).');
   if (!partial || b.tipout !== undefined) s.tipout = toCents(b.tipout, 'the tip-out', { optional: true });
   if (!partial || b.hours !== undefined) s.minutes = toMinutes(b.hours);
   if (!partial || b.note !== undefined) s.note = clean(b.note, 300);
-  if (!partial && !s.cash && !s.card) no(400, 'Enter your cash tips or card tips (0 is fine for one of them).');
   return s;
 }
 const SHIFTS_A_DAY = 4;
@@ -232,11 +238,12 @@ export function logShift(db, u, store, b) {
   const s = readShift(b, u);
   if (db.prepare('SELECT COUNT(*) n FROM tip_shifts WHERE user_id = ? AND day = ?').get(u.id, s.day).n >= SHIFTS_A_DAY) no(400, `That day already has ${SHIFTS_A_DAY} shifts.`);
   const owed = b.owed && b.owed.on !== false ? readOwed(b.owed, { day: s.day, part: s.part }) : null;
+  if (owed && (owed.reason === 'card' || owed.reason === 'cash') && owed.amount > s.total) no(400, `The tips still owed can’t be more than your total tips (${money(s.total)}).`);
   if (owed) roomForOwed(db, u);
   db.exec('BEGIN');
   try {
-    const id = Number(db.prepare(`INSERT INTO tip_shifts(company_id, store_id, user_id, day, part, position, cash_cents, card_cents, tipout_cents, minutes, note, created_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(u.company_id, store, u.id, s.day, s.part, s.position, s.cash, s.card, s.tipout, s.minutes, s.note || null, now()).lastInsertRowid);
+    const id = Number(db.prepare(`INSERT INTO tip_shifts(company_id, store_id, user_id, day, part, position, total_cents, tipout_cents, minutes, note, created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(u.company_id, store, u.id, s.day, s.part, s.position, s.total, s.tipout, s.minutes, s.note || null, now()).lastInsertRowid);
     const owedId = owed ? insOwed(db, u, store, id, owed) : null;
     db.exec('COMMIT');
     return { id, owedId };
@@ -249,10 +256,9 @@ function ownShift(db, u, id) {
 }
 export function editShift(db, u, id, b) {
   const r = ownShift(db, u, id);
-  const s = readShift(b, u, { partial: { cash: r.cash_cents, card: r.card_cents, tipout: r.tipout_cents, minutes: r.minutes, note: r.note } });
-  if (!s.cash && !s.card) no(400, 'Enter your cash tips or card tips (0 is fine for one of them).');
-  db.prepare('UPDATE tip_shifts SET cash_cents = ?, card_cents = ?, tipout_cents = ?, minutes = ?, note = ?, updated_at = ? WHERE id = ?')
-    .run(s.cash, s.card, s.tipout, s.minutes, s.note || null, now(), r.id);
+  const s = readShift(b, u, { partial: { total: totalOf(r), tipout: r.tipout_cents, minutes: r.minutes, note: r.note } });
+  db.prepare('UPDATE tip_shifts SET total_cents = ?, tipout_cents = ?, minutes = ?, note = ?, updated_at = ? WHERE id = ?')
+    .run(s.total, s.tipout, s.minutes, s.note || null, now(), r.id);
 }
 /** Delete a shift: its numbers come off the totals; anything the house owes from it stays on the Owed list. */
 export function deleteShift(db, u, id) {
@@ -260,10 +266,15 @@ export function deleteShift(db, u, id) {
   db.prepare('UPDATE tip_owed SET shift_id = NULL WHERE shift_id = ? AND user_id = ?').run(r.id, u.id);
   db.prepare('DELETE FROM tip_shifts WHERE id = ?').run(r.id);
 }
-const netOf = (r) => r.cash_cents + r.card_cents - r.tipout_cents;
+/** A shift's Total Tips: its total, or (a row from before Dec 6 the migration hasn't reached) its cash + card. */
+const totalOf = (r) => r.total_cents ?? (r.cash_cents + r.card_cents);
+const netOf = (r) => totalOf(r) - r.tipout_cents;
 function shiftOut(r, owed) {
-  return { id: r.id, day: r.day, part: r.part, position: r.position || '', cash: r.cash_cents, card: r.card_cents, tipout: r.tipout_cents, net: netOf(r),
-    minutes: r.minutes, note: r.note || '', owed: owed.map((o) => ({ id: o.id, label: o.label, amount: o.amount, remaining: o.remaining, status: o.status })) };
+  const stillOwed = owed.reduce((n, o) => n + o.remaining, 0);
+  return { id: r.id, day: r.day, part: r.part, position: r.position || '', total: totalOf(r), tipout: r.tipout_cents, net: netOf(r),
+    owed: owed.map((o) => ({ id: o.id, label: o.label, amount: o.amount, remaining: o.remaining, status: o.status })),
+    stillOwed, walked: netOf(r) - stillOwed, // Walked With: total − tip-out − what the house still owes from it
+    minutes: r.minutes, note: r.note || '' };
 }
 export function shiftDetail(db, u, id) {
   const r = ownShift(db, u, id);
@@ -273,10 +284,10 @@ export function shiftDetail(db, u, id) {
 }
 /** Totals for a list of shifts. Hourly counts only shifts with hours logged. */
 export function totalsOf(shifts) {
-  const t = { count: shifts.length, cash: 0, card: 0, tipout: 0, net: 0, minutes: 0, hourly: null };
+  const t = { count: shifts.length, total: 0, tipout: 0, net: 0, stillOwed: 0, walked: 0, minutes: 0, hourly: null };
   let timedNet = 0;
   for (const s of shifts) {
-    t.cash += s.cash; t.card += s.card; t.tipout += s.tipout; t.net += s.net;
+    t.total += s.total; t.tipout += s.tipout; t.net += s.net; t.stillOwed += s.stillOwed; t.walked += s.walked;
     if (s.minutes > 0) { t.minutes += s.minutes; timedNet += s.net; }
   }
   t.hourly = hourly(timedNet, t.minutes);
@@ -370,8 +381,8 @@ export function seedDemoTips(db, { company, store, employeeDemo }) {
   const who = (name) => db.prepare('SELECT * FROM users WHERE company_id = ? AND name = ?').get(company, name);
   const marisol = who('Marisol Vega'), rosalind = who('Rosalind Hart');
   const t = now();
-  const shift = (u, n, part, hours, cash, card, tipout, note = null, position = 'Server') => Number(db.prepare(`INSERT INTO tip_shifts(company_id, store_id, user_id, day, part, position, cash_cents, card_cents, tipout_cents, minutes, note, created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(company, store, u.id, ago(n), part, position, cash * 100, card * 100, tipout * 100, Math.round(hours * 60), note, t).lastInsertRowid);
+  const shift = (u, n, part, hours, cash, card, tipout, note = null, position = 'Server') => Number(db.prepare(`INSERT INTO tip_shifts(company_id, store_id, user_id, day, part, position, total_cents, tipout_cents, minutes, note, created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(company, store, u.id, ago(n), part, position, (cash + card) * 100, tipout * 100, Math.round(hours * 60), note, t).lastInsertRowid);
   const owe = (u, shiftId, n, part, reason, label, amount, note = null) => Number(db.prepare(`INSERT INTO tip_owed(company_id, store_id, user_id, shift_id, day, part, reason, label, amount_cents, note, created_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(company, store, u.id, shiftId, ago(n), part, reason, label, amount * 100, note, t).lastInsertRowid);
   const pay = (u, owedId, amount, n, by) => db.prepare('INSERT INTO tip_payments(owed_id, company_id, store_id, user_id, amount_cents, paid_on, by_user, by_name, at) VALUES (?,?,?,?,?,?,?,?,?)')
@@ -384,7 +395,7 @@ export function seedDemoTips(db, { company, store, employeeDemo }) {
     pay(marisol, party, 40, 2, marisol);
     pay(marisol, owe(marisol, ids.get('6dinner'), 6, 'dinner', 'drawer', REASONS.drawer, 45), 45, 5, marisol);
     pay(marisol, owe(marisol, ids.get('13dinner'), 13, 'dinner', 'card', REASONS.card, 32), 32, 12, marisol);
-    if (!employeeDemo) owe(marisol, shift(marisol, 0, 'dinner', 6, 64, 231, 29, 'Busy close'), 0, 'dinner', 'cash', REASONS.cash, 40, 'House was short on cash at close');
+    if (!employeeDemo) owe(marisol, shift(marisol, 0, 'dinner', 6, 64, 231, 29, 'Busy close'), 0, 'dinner', 'card', REASONS.card, 40, 'House was short on cash at close');
   }
   const dorian = who('Dorian Pike'), teddy = who('Teddy Lam'), quinn = who('Quinn Abbott');
   if (dorian) owe(dorian, shift(dorian, 3, 'dinner', 7, 88, 236, 0, null, 'Bartender'), 3, 'dinner', 'card', REASONS.card, 42);

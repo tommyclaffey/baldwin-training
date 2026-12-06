@@ -11,7 +11,7 @@ import { api } from '../lib/api';
 import { pageTitle, roleStyle } from '../prep/data';
 import { Toast, useLoad } from '../prep/ui';
 import {
-  centsInput, dayShort, dom, dow, FOOTNOTE, fromLine, hoursInput, hoursOf, money, monthDay, monthWords, partNow, partWord, rangeWords, REASONS, short, toCents, WHAT_FOR,
+  centsInput, dayShort, dom, dow, FOOTNOTE, fromLine, hoursInput, hoursOf, money, monthDay, monthWords, partNow, partWord, rangeWords, reasonChips, short, toCents, WHAT_FOR,
   type Owed, type OwedList, type Reason, type Shift, type TipsPageData,
 } from './data';
 import { Chips, DateField, DemoData, ErrorBox, HoursField, Ico, Loading, Money, MoneyField, PrivacyPill, SettleForm, Sheet, StatusPill, Switch, TextField, useWide } from './ui';
@@ -106,10 +106,10 @@ function TipsHome() {
         <section className="tip-card tip-first">
           <p className="tip-label">No shifts yet</p>
           <h2 className="tip-serif">Log your first shift</h2>
-          <p>At the end of the night, take 20 seconds: cash tips, card tips and what you tipped out. Mise adds it up by week and by month.</p>
+          <p>At the end of the night, take 20 seconds: your total tips, what you tipped out and anything the house still owes you. Mise adds it up by week and by month.</p>
           <ol>
-            <li><span>1</span>Cash and card, kept apart</li>
-            <li><span>2</span>Tip-out comes off, so you see what you take home</li>
+            <li><span>1</span>Your total tips: what you earned</li>
+            <li><span>2</span>Tip-out and what’s still owed come off, so you see what you walked with</li>
             <li><span>3</span>Add hours if you like, to see your hourly</li>
           </ol>
         </section>
@@ -134,23 +134,23 @@ function TipsHome() {
       </div>
       <div className="tip-controls">{toggles}{steps(<span className="tip-range">{month ? monthWords(data.from, true) : rangeWords(data.from, data.to, true)}</span>)}</div>
       <div className="tip-stats">
-        <Stat label="Cash tips" c={t.cash} sub={`${t.count} ${t.count === 1 ? 'shift' : 'shifts'}`} />
-        <Stat label="Card tips" c={t.card} sub={`${t.count} ${t.count === 1 ? 'shift' : 'shifts'}`} />
-        <Stat label="Tip-out given" c={-t.tipout} sub="given out" />
-        <Stat label="Net" c={t.net} sub={t.minutes ? `${hoursOf(t.minutes)} · ${money(t.hourly!)} / h` : 'add hours for an hourly'} />
+        <Stat label="Total Tips" c={t.total} sub={`earned · ${t.count} ${t.count === 1 ? 'shift' : 'shifts'}`} />
+        <Stat label="Tip-out" c={-t.tipout} sub="given out" />
+        <Stat label="Still Owed" c={t.stillOwed} sub="from these shifts" />
+        <Stat label="Walked With" c={t.walked} sub={t.minutes ? `${hoursOf(t.minutes)} · ${money(t.hourly!)} / h after tip-out` : 'total − tip-out − still owed'} />
         <Link to="/tips/owed" className="tip-stat dark"><span>Owed to You</span><Money c={data.owed.remaining} className="lg" /><small>{data.owed.count ? `${data.owed.count} ${data.owed.count === 1 ? 'item' : 'items'} · View` : 'View'}{Ico.chev}</small></Link>
       </div>
       <div className="tip-card tip-tablewrap">
         <table className="tip-table">
           <caption className="sr-only">Your shifts, {range}</caption>
-          <thead><tr><th scope="col">Date</th><th scope="col">Shift</th><th scope="col" className="r">Hours</th><th scope="col" className="r">Cash</th><th scope="col" className="r">Card</th><th scope="col" className="r">Tip-out</th><th scope="col" className="r">Net</th><th scope="col" className="r">Owed</th></tr></thead>
+          <thead><tr><th scope="col">Date</th><th scope="col">Shift</th><th scope="col" className="r">Hours</th><th scope="col" className="r">Total Tips</th><th scope="col" className="r">Tip-out</th><th scope="col" className="r">Still Owed</th><th scope="col" className="r">Walked With</th><th scope="col" className="r">Status</th></tr></thead>
           <tbody>
             {data.shifts.map((s) => (
               <tr key={s.id}>
                 <th scope="row"><button type="button" className="tip-rowbtn" onClick={() => setSheet({ kind: 'edit', id: s.id })} aria-label={`Edit ${dayShort(s.day)}, ${partWord(s.part)}`}>{dayShort(s.day)}</button></th>
                 <td>{partWord(s.part)}{s.position ? ' · ' + s.position : ''}</td>
                 <td className="r tip-money">{s.minutes ? hoursOf(s.minutes).replace(' h', ' h') : ''}</td>
-                <td className="r"><Money c={s.cash} /></td><td className="r"><Money c={s.card} /></td><td className="r"><Money c={-s.tipout} /></td><td className="r"><Money c={s.net} /></td>
+                <td className="r"><Money c={s.total} /></td><td className="r"><Money c={-s.tipout} /></td><td className="r">{s.stillOwed ? <Money c={s.stillOwed} /> : ''}</td><td className="r"><Money c={s.walked} /></td>
                 <td className="r">{s.owed.length > 0 && <StatusPill status={rowStatus(s)} />}</td>
               </tr>
             ))}
@@ -159,7 +159,7 @@ function TipsHome() {
           {data.shifts.length > 0 && <tfoot><tr>
             <th scope="row">{Unit}</th><td>{t.count} {t.count === 1 ? 'shift' : 'shifts'}</td>
             <td className="r tip-money">{t.minutes ? hoursOf(t.minutes).replace(' h', ' h') : ''}</td>
-            <td className="r"><Money c={t.cash} /></td><td className="r"><Money c={t.card} /></td><td className="r"><Money c={-t.tipout} /></td><td className="r"><Money c={t.net} /></td><td />
+            <td className="r"><Money c={t.total} /></td><td className="r"><Money c={-t.tipout} /></td><td className="r"><Money c={t.stillOwed} /></td><td className="r"><Money c={t.walked} /></td><td />
           </tr></tfoot>}
         </table>
       </div>
@@ -175,15 +175,15 @@ function TipsHome() {
       <p className="tip-subline tip-what">{WHAT_FOR}</p>
       <div className="tip-controls">{toggles}{steps()}</div>
       <section className="tip-card tip-totals" aria-label={`Totals, ${range}`}>
-        <p className="tip-label">{which ? `Net ${which} · ${range}` : `Net · ${month ? range : 'week of ' + range}`}</p>
+        <p className="tip-label">{which ? `Total tips ${which} · ${range}` : `Total tips · ${month ? range : 'week of ' + range}`}</p>
         <div className="tip-netrow">
-          <Money c={t.net} className="xxl" />
+          <Money c={t.total} className="xxl" />
           {t.minutes > 0 && <div className="tip-hourly"><small>{hoursOf(t.minutes)} logged</small><span className="tip-money">{money(t.hourly!)} / h</span></div>}
         </div>
         <div className="tip-split">
-          <div><small>Cash tips</small><Money c={t.cash} /></div>
-          <div><small>Card tips</small><Money c={t.card} /></div>
-          <div><small>Tip-out given</small><Money c={-t.tipout} /></div>
+          <div><small>Tip-out</small><Money c={-t.tipout} /></div>
+          <div><small>Still owed</small><Money c={t.stillOwed} /></div>
+          <div><small>Walked with</small><Money c={t.walked} /></div>
         </div>
       </section>
       <Link to="/tips/owed" className="tip-owedcard row">
@@ -195,11 +195,11 @@ function TipsHome() {
         <ul className="tip-card tip-list">
           {data.shifts.map((s) => (
             <li key={s.id}>
-              <button type="button" className="tip-shiftrow" onClick={() => setSheet({ kind: 'edit', id: s.id })} aria-label={`${dayShort(s.day)}, ${partWord(s.part)}: net ${money(s.net)}. Edit`}>
+              <button type="button" className="tip-shiftrow" onClick={() => setSheet({ kind: 'edit', id: s.id })} aria-label={`${dayShort(s.day)}, ${partWord(s.part)}: total tips ${money(s.total)}, walked with ${money(s.walked)}. Edit`}>
                 <span className="tip-date" aria-hidden="true"><small>{dow(s.day)}</small><b>{dom(s.day)}</b></span>
                 <span className="tip-rowtext"><span className="tip-rowtitle">{partWord(s.part)}{s.position ? ' · ' + s.position : ''}{s.owed.length > 0 && <StatusPill status={rowStatus(s)} />}</span>
-                  <small>{[hoursOf(s.minutes), `Cash ${short(s.cash)}`, `Card ${short(s.card)}`].filter(Boolean).join(' · ')}</small></span>
-                <span className="tip-rownet"><Money c={s.net} /><small>net</small></span>
+                  <small>{[hoursOf(s.minutes), `Walked with ${short(s.walked)}`, s.stillOwed ? `${short(s.stillOwed)} owed` : ''].filter(Boolean).join(' · ')}</small></span>
+                <span className="tip-rownet"><Money c={s.total} /><small>total tips</small></span>
                 {Ico.chev}
               </button>
             </li>
@@ -210,11 +210,11 @@ function TipsHome() {
         <section className="tip-card tip-weektotal" aria-label={`${Unit} total`}>
           <p className="tip-label">{Unit} total · {range}</p>
           <dl>
-            <div><dt>Cash tips</dt><dd><Money c={t.cash} /></dd></div>
-            <div><dt>Card tips</dt><dd><Money c={t.card} /></dd></div>
-            <div><dt>Tip-out given</dt><dd><Money c={-t.tipout} /></dd></div>
-            {t.minutes > 0 && <><div><dt>Hours</dt><dd className="tip-money">{hoursOf(t.minutes)}</dd></div><div><dt>Hourly</dt><dd className="tip-money">{money(t.hourly!)} / h</dd></div></>}
-            <div className="net"><dt>Net</dt><dd><Money c={t.net} /></dd></div>
+            <div><dt>Total tips</dt><dd><Money c={t.total} /></dd></div>
+            <div><dt>Tip-out</dt><dd><Money c={-t.tipout} /></dd></div>
+            <div><dt>Still owed</dt><dd><Money c={t.stillOwed} /></dd></div>
+            {t.minutes > 0 && <><div><dt>Hours</dt><dd className="tip-money">{hoursOf(t.minutes)}</dd></div><div><dt>Hourly, after tip-out</dt><dd className="tip-money">{money(t.hourly!)} / h</dd></div></>}
+            <div className="net"><dt>Walked with</dt><dd><Money c={t.walked} /></dd></div>
           </dl>
         </section>
       )}
@@ -235,27 +235,28 @@ function LogShift({ data, onClose, onDone }: { data: TipsPageData; onClose: () =
   const [day, setDay] = useState(data.today);
   const [part, setPart] = useState<'lunch' | 'dinner'>(partNow());
   const [position, setPosition] = useState(data.position);
-  const [cash, setCash] = useState(''); const [card, setCard] = useState(''); const [tipout, setTipout] = useState(''); const [hours, setHours] = useState(''); const [note, setNote] = useState('');
+  const [total, setTotal] = useState(''); const [tipout, setTipout] = useState(''); const [hours, setHours] = useState(''); const [note, setNote] = useState('');
   const [owedOn, setOwedOn] = useState(false);
   const [owedAmount, setOwedAmount] = useState(''); const [reason, setReason] = useState<Reason | null>(null); const [label, setLabel] = useState(''); const [owedNote, setOwedNote] = useState('');
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
-  const c = toCents(cash), d = toCents(card), o = toCents(tipout), ow = toCents(owedAmount);
-  const net = c != null && d != null && o != null ? c + d - o : null;
+  const c = toCents(total), o = toCents(tipout), ow = toCents(owedAmount);
+  // Walked With tonight: total − tip-out − what the house still owes (Dec 6)
+  const walked = c != null && o != null ? c - o - (owedOn ? ow || 0 : 0) : null;
   const submit = async (e?: FormEvent) => {
     e?.preventDefault(); setError('');
-    if (!c && !d) { setError('Enter your cash tips or card tips (0 is fine for one of them).'); return; }
+    if (!total.trim() || c == null) { setError('Enter your total tips (0 is fine).'); return; }
     if (owedOn && !ow) { setError('Enter how much the house owes you.'); return; }
     if (owedOn && !reason) { setError('Pick why the house owes you.'); return; }
     setBusy(true);
     try {
-      await api('/api/tips/shifts', { method: 'POST', body: { day, part, position, cash, card, tipout, hours, note, owed: owedOn ? { on: true, amount: owedAmount, reason, label, note: owedNote } : undefined } });
+      await api('/api/tips/shifts', { method: 'POST', body: { day, part, position, total, tipout, hours, note, owed: owedOn ? { on: true, amount: owedAmount, reason, label, note: owedNote } : undefined } });
       onDone(owedOn ? `Shift saved. ${money(ow!)} added to Owed to You.` : 'Shift saved.');
     } catch (err) { setError((err as Error).message); setBusy(false); }
   };
   const foot = (
     <>
       <div className="tip-footsums">
-        <p><span>Net tonight</span><Money c={net ?? 0} className={net == null ? 'muted' : ''} /></p>
+        <p><span>Walked with tonight</span><Money c={walked ?? 0} className={walked == null ? 'muted' : ''} /></p>
         {owedOn && <p className="owed"><span>Owed to you</span><Money c={ow || 0} sign /></p>}
       </div>
       <div className="tip-btnrow">{wide && <button type="button" className="tip-btn" onClick={onClose}>Cancel</button>}<button type="button" className="tip-btn primary" disabled={busy} onClick={() => void submit()}>{busy ? 'Saving…' : 'Save Shift'}</button></div>
@@ -269,26 +270,23 @@ function LogShift({ data, onClose, onDone }: { data: TipsPageData; onClose: () =
           <Chips label="Shift" value={part} onChange={setPart} options={[{ key: 'lunch', label: 'Lunch' }, { key: 'dinner', label: 'Dinner' }]} />
         </div>
         <Chips label="Position" value={position} onChange={setPosition} options={data.positions.map((p) => ({ key: p, label: p }))} />
-        <div className="tip-grid2">
-          <MoneyField big label="Cash tips" name="cash" value={cash} onChange={setCash} />
-          <MoneyField big label="Card tips" name="card" value={card} onChange={setCard} />
-        </div>
-        <p className="tip-hint">Card tips paid out to you in cash. Not paid yet? Add them below as owed.</p>
+        <MoneyField big label="Total tips" name="total" value={total} onChange={setTotal} />
+        <p className="tip-hint">Everything you earned tonight. Some of it not paid out yet? Add that below as still owed.</p>
         <div className="tip-grid3">
           <MoneyField label="Tip-out given (optional)" name="tipout" value={tipout} onChange={setTipout} />
           <HoursField value={hours} onChange={setHours} />
           <TextField label="Note (optional)" name="note" value={note} onChange={setNote} placeholder="Anything to remember" />
         </div>
         <section className={'tip-owedbox' + (owedOn ? ' on' : '')}>
-          <Switch on={owedOn} onChange={setOwedOn} label="The house still owes me money" sub="Tips not paid out yet, or a short drawer" />
+          <Switch on={owedOn} onChange={(v) => { setOwedOn(v); if (v && !reason) setReason('card'); }} label="Some of it is still owed" sub="Tips not paid out yet, or a short drawer" />
           {owedOn && <>
             <div className="tip-grid2 owed">
               <MoneyField big label="How much" name="owedAmount" value={owedAmount} onChange={setOwedAmount} />
               <TextField label="Note (optional)" name="owedNote" value={owedNote} onChange={setOwedNote} placeholder="House was short on cash at close" />
             </div>
-            <Chips label="Why" value={reason} onChange={setReason} options={REASONS.map((r) => ({ key: r.key, label: r.chip }))} />
+            <Chips label="Why" value={reason} onChange={setReason} options={reasonChips()} />
             {reason === 'other' && <TextField label="What it’s for" name="owedLabel" value={label} onChange={setLabel} placeholder="Private party gratuity" max={80} required />}
-            <p className="tip-hint">Shows as Owed on your Tips page until you mark it Settled.</p>
+            <p className="tip-hint">Comes off what you walked with, and shows as Still Owed until you mark it Settled.</p>
           </>}
         </section>
         {error && <p className="tip-err" role="alert">{error}</p>}
@@ -301,10 +299,10 @@ function LogShift({ data, onClose, onDone }: { data: TipsPageData; onClose: () =
 /* ------------------------------------------------------------------ Edit Shift + delete (1045:4947) */
 function EditShift({ id, onClose, onDone }: { id: number; onClose: () => void; onDone: (msg: string) => void }) {
   const { data, error } = useLoad<Shift>(`/api/tips/shifts/${id}`);
-  const [f, setF] = useState<{ cash: string; card: string; tipout: string; hours: string; note: string } | null>(null);
+  const [f, setF] = useState<{ total: string; tipout: string; hours: string; note: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
-  useEffect(() => { if (data && !f) setF({ cash: centsInput(data.cash), card: centsInput(data.card), tipout: centsInput(data.tipout), hours: hoursInput(data.minutes), note: data.note }); }, [data, f]);
+  useEffect(() => { if (data && !f) setF({ total: centsInput(data.total), tipout: centsInput(data.tipout), hours: hoursInput(data.minutes), note: data.note }); }, [data, f]);
   const set = (k: keyof NonNullable<typeof f>) => (v: string) => setF((x) => x && { ...x, [k]: v });
   const save = async () => {
     setErr(''); setBusy(true);
@@ -321,10 +319,7 @@ function EditShift({ id, onClose, onDone }: { id: number; onClose: () => void; o
       {error && <ErrorBox error={error} />}
       {!f || !data ? (!error && <Loading />) : (
         <form className="tip-form" onSubmit={(e) => { e.preventDefault(); void save(); }} noValidate>
-          <div className="tip-grid2">
-            <MoneyField big label="Cash tips" name="cash" value={f.cash} onChange={set('cash')} />
-            <MoneyField big label="Card tips" name="card" value={f.card} onChange={set('card')} />
-          </div>
+          <MoneyField big label="Total tips" name="total" value={f.total} onChange={set('total')} />
           <div className="tip-grid2">
             <MoneyField label="Tip-out given (optional)" name="tipout" value={f.tipout} onChange={set('tipout')} />
             <HoursField value={f.hours} onChange={set('hours')} />
@@ -336,7 +331,7 @@ function EditShift({ id, onClose, onDone }: { id: number; onClose: () => void; o
           {confirm ? (
             <section className="tip-confirm" aria-labelledby="del-h">
               <h3 id="del-h">Delete this shift?</h3>
-              <p>Its {money(data.net)} comes off your totals.{owedLeft > 0 ? ` The ${money(owedLeft)} the house owes you stays on your Owed list.` : data.owed.length ? ' What the house owed you from it stays on your Owed list.' : ''}</p>
+              <p>Its {money(data.total)} in tips comes off your totals.{owedLeft > 0 ? ` The ${money(owedLeft)} the house owes you stays on your Owed list.` : data.owed.length ? ' What the house owed you from it stays on your Owed list.' : ''}</p>
               <div className="tip-btnrow"><button type="button" className="tip-btn" onClick={() => setConfirm(false)}>Keep It</button><button type="button" className="tip-btn primary" disabled={busy} onClick={() => void del()}>Delete Shift</button></div>
             </section>
           ) : <button type="button" className="tip-btn ghost danger" onClick={() => setConfirm(true)}>Delete Shift</button>}
@@ -501,7 +496,7 @@ function AddOwed({ today, onClose, onDone }: { today: string; onClose: () => voi
         <DateField label="The day it’s from" value={day} onChange={setDay} today={today} />
         <Chips label="Shift (optional)" value={part} onChange={(v) => setPart(part === v ? null : v)} options={[{ key: 'lunch', label: 'Lunch' }, { key: 'dinner', label: 'Dinner' }]} />
         <MoneyField big label="How much" name="owedAmount" value={amount} onChange={setAmount} />
-        <Chips label="Why" value={reason} onChange={setReason} options={REASONS.map((r) => ({ key: r.key, label: r.chip }))} />
+        <Chips label="Why" value={reason} onChange={setReason} options={reasonChips()} />
         {reason === 'other' && <TextField label="What it’s for" name="owedLabel" value={label} onChange={setLabel} placeholder="Private party gratuity" max={80} required />}
         <TextField label="Note (optional)" name="owedNote" value={note} onChange={setNote} />
         {error && <p className="tip-err" role="alert">{error}</p>}
@@ -524,7 +519,7 @@ function EditOwed({ item, onClose, onDone }: { item: Owed; onClose: () => void; 
   return (
     <Sheet title="Edit Owed Money" sub={fromLine(item)} onClose={onClose}>
       <form className="tip-form" onSubmit={(e) => void submit(e)} noValidate>
-        <Chips label="Why" value={reason} onChange={setReason} options={REASONS.map((r) => ({ key: r.key, label: r.chip }))} />
+        <Chips label="Why" value={reason} onChange={setReason} options={reasonChips(item.reason)} />
         {reason === 'other' && <TextField label="What it’s for" name="owedLabel" value={label} onChange={setLabel} max={80} required />}
         <MoneyField big label="How much" name="owedAmount" value={amount} onChange={setAmount} />
         {item.paid > 0 && <p className="tip-hint">{money(item.paid)} paid so far, so it can’t be less than that.</p>}

@@ -8,8 +8,9 @@ export type Owed = {
   settledOn: string | null; settledBy: string | null; payments: Payment[]; shiftId?: number | null; note?: string; createdAt?: string;
 };
 export type ShiftOwed = { id: number; label: string; amount: number; remaining: number; status: Status };
-export type Shift = { id: number; day: string; part: 'lunch' | 'dinner'; position: string; cash: number; card: number; tipout: number; net: number; minutes: number | null; note: string; owed: ShiftOwed[] };
-export type Totals = { count: number; cash: number; card: number; tipout: number; net: number; minutes: number; hourly: number | null };
+// Dec 6 (Tommy): one Total Tips, no cash / card. stillOwed = what the house still owes from it; walked = total − tip-out − stillOwed
+export type Shift = { id: number; day: string; part: 'lunch' | 'dinner'; position: string; total: number; tipout: number; net: number; stillOwed: number; walked: number; minutes: number | null; note: string; owed: ShiftOwed[] };
+export type Totals = { count: number; total: number; tipout: number; net: number; stillOwed: number; walked: number; minutes: number; hourly: number | null };
 export type TipsPageData = {
   today: string; view: 'week' | 'month'; from: string; to: string; label: string; current: boolean; last: boolean; prev: string | null; next: string | null;
   shifts: Shift[]; totals: Totals; anyShifts: boolean; owed: { remaining: number; count: number; oldest: string | null };
@@ -28,10 +29,12 @@ export type Reason = 'cash' | 'card' | 'drawer' | 'other';
 /** The Why chips (Log a Shift, Add Owed Money) and the title each one gives the item. */
 export const REASONS: { key: Reason; chip: string; title: string }[] = [
   { key: 'cash', chip: 'Cash tips not paid out', title: 'Cash tips not paid out' },
-  { key: 'card', chip: 'Card tips not paid out', title: 'Card tips not paid out' },
+  { key: 'card', chip: 'Tips not paid out', title: 'Tips not paid out' },
   { key: 'drawer', chip: 'Drawer short', title: 'Drawer short at close' },
   { key: 'other', chip: 'Other', title: '' },
 ];
+/** Dec 6 (Tommy: one Total Tips, no cash / card): the chips offered. "Cash tips not paid out" only shows on an item that already has it. */
+export const reasonChips = (current?: Reason | null) => REASONS.filter((r) => r.key !== 'cash' || current === 'cash').map((r) => ({ key: r.key, label: r.chip }));
 
 /** $1,665.00 · −$65.00 (a true minus) · +$40.00 with `sign`. */
 export function money(cents: number, { sign = false }: { sign?: boolean } = {}) {

@@ -59,8 +59,8 @@ test('money: text to whole cents, never floats; bad amounts refused', () => {
   assert.throws(() => toMinutes('25'), /24 hours/); assert.throws(() => toMinutes('six'), /Hours should be/);
   // the approved screens' numbers: Nov 23–29 net $585.00 over 17.5 h = $33.43 an hour; two weeks $2,019.00 over 55 h = $36.71
   assert.equal(hourly(58500, 1050), 3343); assert.equal(hourly(201900, 3300), 3671); assert.equal(hourly(1000, 0), null);
-  const t = totalsOf([{ cash: 6400, card: 23100, tipout: 2900, net: 26600, minutes: 360 }, { cash: 1000, card: 0, tipout: 0, net: 1000, minutes: null }]);
-  assert.deepEqual([t.cash, t.card, t.tipout, t.net, t.minutes, t.hourly], [7400, 23100, 2900, 27600, 360, 4433], 'hourly counts only the shift with hours');
+  const t = totalsOf([{ total: 29500, tipout: 2900, net: 26600, stillOwed: 4000, walked: 22600, minutes: 360 }, { total: 1000, tipout: 0, net: 1000, stillOwed: 0, walked: 1000, minutes: null }]);
+  assert.deepEqual([t.total, t.tipout, t.net, t.stillOwed, t.walked, t.minutes, t.hourly], [30500, 2900, 27600, 4000, 23600, 360, 4433], 'hourly counts only the shift with hours');
 });
 test('weeks Monday to Sunday, months by the calendar, no pay period', () => {
   assert.deepEqual(rangeOf('week', '2026-11-25'), { from: '2026-11-23', to: '2026-11-29' });
@@ -106,20 +106,22 @@ test('a real company starts empty', async () => {
   assert.equal((await mgr.call('/api/tips/team')).data.open.length, 0);
 });
 
-test('Log a Shift: cash + card − tip-out = net, in cents; with the house owing $40 from it', async () => {
-  const r = await ana.call('/api/tips/shifts', { method: 'POST', body: { day: today, part: 'dinner', position: 'Server', cash: '64', card: '231', tipout: '29', hours: '6', note: 'Patio secret note',
-    owed: { on: true, amount: '40', reason: 'cash', note: 'Drawer secret note' } } });
+test('Log a Shift (Dec 6): Total Tips − tip-out − still owed = walked with, in cents; with the house owing $40 from it', async () => {
+  const r = await ana.call('/api/tips/shifts', { method: 'POST', body: { day: today, part: 'dinner', position: 'Server', total: '295', tipout: '29', hours: '6', note: 'Patio secret note',
+    owed: { on: true, amount: '40', reason: 'card', note: 'Drawer secret note' } } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   anaShift = r.data.id; anaOwed = r.data.owedId; assert.ok(anaShift && anaOwed);
   const page = (await ana.call('/api/tips')).data;
   assert.equal(page.shifts.length, 1);
   const s = page.shifts[0];
-  assert.deepEqual([s.cash, s.card, s.tipout, s.net, s.minutes], [6400, 23100, 2900, 26600, 360]);
+  assert.deepEqual([s.total, s.tipout, s.net, s.stillOwed, s.walked, s.minutes], [29500, 2900, 26600, 4000, 22600, 360]);
+  assert.ok(!('cash' in s) && !('card' in s), 'no cash / card split');
   assert.equal(s.owed[0].status, 'owed'); assert.equal(s.owed[0].amount, 4000);
   assert.equal(page.totals.net, 26600); assert.equal(page.totals.hourly, 4433);
+  assert.deepEqual([page.totals.total, page.totals.stillOwed, page.totals.walked], [29500, 4000, 22600]);
   assert.deepEqual(page.owed, { remaining: 4000, count: 1, oldest: today });
   // a lunch with cents, no hours: the week adds up to the cent, and hourly still counts only the dinner's hours
-  assert.equal((await ana.call('/api/tips/shifts', { method: 'POST', body: { day: today, part: 'lunch', cash: '34.25', card: '96.10', tipout: '13.05' } })).status, 200);
+  assert.equal((await ana.call('/api/tips/shifts', { method: 'POST', body: { day: today, part: 'lunch', total: '130.35', tipout: '13.05' } })).status, 200);
   const wk = (await ana.call('/api/tips?view=week')).data;
   assert.equal(wk.totals.net, 26600 + 3425 + 9610 - 1305); assert.equal(wk.totals.hourly, 4433); assert.equal(wk.totals.count, 2);
   const mo = (await ana.call('/api/tips?view=month')).data;
@@ -131,15 +133,16 @@ test('Log a Shift: cash + card − tip-out = net, in cents; with the house owing
 });
 
 test('Log a Shift: what’s refused', async () => {
-  const bad = async (body, re) => { const r = await ana.call('/api/tips/shifts', { method: 'POST', body: { day: today, part: 'dinner', cash: '10', ...body } }); assert.equal(r.status, 400, JSON.stringify(body)); assert.match(r.data.error, re); };
-  await bad({ cash: '64.555' }, /amount like 64/);
-  await bad({ cash: '-5' }, /amount like 64/);
-  await bad({ cash: '', card: '' }, /cash tips or card tips/);
+  const bad = async (body, re) => { const r = await ana.call('/api/tips/shifts', { method: 'POST', body: { day: today, part: 'dinner', total: '10', ...body } }); assert.equal(r.status, 400, JSON.stringify(body)); assert.match(r.data.error, re); };
+  await bad({ total: '64.555' }, /amount like 64/);
+  await bad({ total: '-5' }, /amount like 64/);
+  await bad({ total: '' }, /total tips/);
+  await bad({ owed: { on: true, amount: '20', reason: 'card' } }, /can’t be more than your total tips/);
   await bad({ day: addDays(today, 1) }, /future/);
   await bad({ day: '2026-02-30' }, /Pick the date/);
   await bad({ part: 'brunch' }, /lunch or dinner/);
   await bad({ hours: '30' }, /24 hours/);
-  await bad({ owed: { on: true, amount: '0', reason: 'cash' } }, /how much/);
+  await bad({ owed: { on: true, amount: '0', reason: 'card' } }, /how much/);
   await bad({ owed: { on: true, amount: '20', reason: 'other' } }, /what it’s for/);
   await bad({ owed: { on: true, amount: '20' } }, /Pick why/);
   assert.equal((await person().call('/api/tips')).status, 401, 'signed out');
@@ -156,14 +159,17 @@ test('This Week and This Month: a week that crosses a month end, Earlier and Lat
   let mon = rangeOf('week', addDays(today, -7)).from;
   while (mon.slice(0, 7) === addDays(mon, 6).slice(0, 7)) mon = addDays(mon, -7);
   const sun = addDays(mon, 6), lastDay = monthEnd(mon), firstDay = addDays(lastDay, 1);
-  const log = async (day, cash, card, tipout) => assert.equal((await cal.call('/api/tips/shifts', { method: 'POST', body: { day, part: 'dinner', cash, card, tipout, hours: '6' } })).status, 200, day);
-  await log(lastDay, '50.10', '120.25', '17.05'); // net 153.30
-  await log(firstDay, '40', '99.99', '12.50'); // net 127.49
-  await log(addDays(mon, -1), '10', '0', '0'); // the Sunday before: not this week
+  const log = async (day, total, tipout) => assert.equal((await cal.call('/api/tips/shifts', { method: 'POST', body: { day, part: 'dinner', total, tipout, hours: '6' } })).status, 200, day);
+  await log(lastDay, '170.35', '17.05'); // net 153.30
+  await log(firstDay, '139.99', '12.50'); // net 127.49
+  await log(addDays(mon, -1), '10', '0'); // the Sunday before: not this week
+  // an older client still sending cash + card gets a total
+  assert.equal((await cal.call('/api/tips/shifts', { method: 'POST', body: { day: addDays(mon, -2), part: 'dinner', cash: '5', card: '7.50' } })).status, 200);
+  assert.equal((await cal.call(`/api/tips?view=week&at=${addDays(mon, -2)}`)).data.shifts.find((x) => x.day === addDays(mon, -2)).total, 1250);
   const wk = (await cal.call(`/api/tips?view=week&at=${lastDay}`)).data;
   assert.deepEqual([wk.from, wk.to], [mon, sun]);
   assert.deepEqual(wk.shifts.map((s) => s.day), [firstDay, lastDay], 'both sides of the month end in one week');
-  assert.equal(wk.totals.net, 15330 + 12749); assert.equal(wk.totals.cash, 9010); assert.equal(wk.totals.card, 22024); assert.equal(wk.totals.tipout, 2955);
+  assert.equal(wk.totals.net, 15330 + 12749); assert.equal(wk.totals.total, 31034); assert.equal(wk.totals.tipout, 2955); assert.equal(wk.totals.walked, 15330 + 12749);
   assert.equal(wk.totals.hourly, Math.round(((15330 + 12749) * 60) / 720));
   assert.deepEqual((await cal.call(`/api/tips?view=week&at=${firstDay}`)).data.from, mon, 'the same week from either side');
   const before = (await cal.call(`/api/tips?view=month&at=${lastDay}`)).data;
@@ -207,7 +213,7 @@ test('Add Owed Money, and Ben’s own shift with something owed', async () => {
   assert.equal(r.status, 200, JSON.stringify(r.data));
   const d = (await ana.call(`/api/tips/owed/${r.data.id}`)).data;
   assert.equal(d.label, 'Private party gratuity'); assert.equal(d.status, 'owed'); assert.equal(d.note, 'Split from the 7:30 party');
-  const b = await ben.call('/api/tips/shifts', { method: 'POST', body: { day: today, part: 'dinner', position: 'Bartender', cash: '88', card: '236', hours: '7', note: 'Ben private note',
+  const b = await ben.call('/api/tips/shifts', { method: 'POST', body: { day: today, part: 'dinner', position: 'Bartender', total: '324', hours: '7', note: 'Ben private note',
     owed: { on: true, amount: '42', reason: 'card' } } });
   assert.equal(b.status, 200); benOwed = b.data.owedId;
 });
@@ -217,18 +223,18 @@ const NO_TIPS = (json, who) => {
   const keys = new Set();
   const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { keys.add(k); walk(x); } };
   walk(json);
-  for (const k of ['cash', 'card', 'tipout', 'net', 'minutes', 'hourly', 'totals', 'shifts', 'note', 'shiftId', 'part']) assert.ok(!keys.has(k), `${who}: no ${k}`);
+  for (const k of ['cash', 'card', 'total', 'walked', 'stillOwed', 'tipout', 'net', 'minutes', 'hourly', 'totals', 'shifts', 'note', 'shiftId', 'part']) assert.ok(!keys.has(k), `${who}: no ${k}`);
   const s = JSON.stringify(json);
   for (const word of ['secret note', 'Ben private note', 'Split from the 7:30', 'Patio', 'Busy close', 'House was short']) assert.ok(!s.includes(word), `${who}: no ${word}`);
 };
 test('privacy: another staff member can’t read, change or delete someone’s shifts or owed items', async () => {
   for (const [u, m] of [[`/api/tips/shifts/${anaShift}`, 'GET'], [`/api/tips/shifts/${anaShift}`, 'PATCH'], [`/api/tips/shifts/${anaShift}`, 'DELETE'],
     [`/api/tips/owed/${anaOwed}`, 'GET'], [`/api/tips/owed/${anaOwed}`, 'PATCH'], [`/api/tips/owed/${anaOwed}`, 'DELETE'], [`/api/tips/owed/${anaOwed}/settle`, 'POST']]) {
-    const r = await ben.call(u, { method: m, body: m === 'GET' || m === 'DELETE' ? undefined : { cash: '1', amount: '1' } });
+    const r = await ben.call(u, { method: m, body: m === 'GET' || m === 'DELETE' ? undefined : { total: '1', amount: '1' } });
     assert.equal(r.status, 404, `${m} ${u}`);
   }
   const mine = (await ben.call('/api/tips?view=month')).data;
-  assert.equal(mine.shifts.length, 1); assert.equal(mine.shifts[0].cash, 8800, 'only his own');
+  assert.equal(mine.shifts.length, 1); assert.equal(mine.shifts[0].total, 32400, 'only his own');
   assert.ok((await ben.call('/api/tips/owed')).data.open.every((o) => o.id === benOwed));
   assert.equal((await ben.call('/api/tips/team')).status, 403, 'staff don’t get the manager view');
   assert.equal((await ana.call(`/api/tips/shifts/${anaShift}`)).status, 200, 'still there for Ana');
@@ -245,7 +251,7 @@ test('privacy: a manager and the owner see owed items only (who, why, how much, 
     const names = team.data.open.map((o) => o.person.name).sort();
     assert.deepEqual(names, ['Ana Lindqvist', 'Ben Okoro']);
     const ben42 = team.data.open.find((o) => o.person.name === 'Ben Okoro');
-    assert.deepEqual([ben42.amount, ben42.remaining, ben42.status, ben42.label, ben42.person.job], [4200, 4200, 'owed', 'Card tips not paid out', '']);
+    assert.deepEqual([ben42.amount, ben42.remaining, ben42.status, ben42.label, ben42.person.job], [4200, 4200, 'owed', 'Tips not paid out', '']);
     assert.ok(team.data.recent.some((o) => o.id === anaOwed && o.status === 'settled'), 'recently settled');
   }
 });
@@ -265,7 +271,7 @@ test('the manager view: partial and full settles, logged with who marked it; the
   assert.equal(seen.settledBy, 'Odile Owner');
   const d = db();
   const rows = d.prepare("SELECT detail FROM audit WHERE action = 'settle owed money' ORDER BY id").all().map((x) => x.detail);
-  assert.deepEqual(rows, ['Ben Okoro · Card tips not paid out · $30.00 ($12.00 still owed)', 'Ben Okoro · Card tips not paid out · $12.00 (settled)']);
+  assert.deepEqual(rows, ['Ben Okoro · Tips not paid out · $30.00 ($12.00 still owed)', 'Ben Okoro · Tips not paid out · $12.00 (settled)']);
   assert.ok(!d.prepare("SELECT 1 FROM audit WHERE detail LIKE '%$88%' OR detail LIKE '%$236%' OR detail LIKE '%Patio%'").get(), 'tips never in the Activity log');
   d.close();
 });
@@ -283,7 +289,7 @@ test('privacy: a super admin can’t read tips, not working in the company and n
   assert.equal((await tommy.call('/api/me')).data.user.id, anaId);
   for (const [u, m] of [['/api/tips', 'GET'], ['/api/tips?view=month', 'GET'], ['/api/tips/owed', 'GET'], [`/api/tips/shifts/${anaShift}`, 'GET'], [`/api/tips/owed/${anaOwed}`, 'GET'],
     ['/api/tips/shifts', 'POST'], [`/api/tips/shifts/${anaShift}`, 'DELETE'], ['/api/tips/team', 'GET']]) {
-    const r = await tommy.call(u, { method: m, body: m === 'POST' ? { day: today, part: 'dinner', cash: '1' } : undefined });
+    const r = await tommy.call(u, { method: m, body: m === 'POST' ? { day: today, part: 'dinner', total: '1' } : undefined });
     assert.equal(r.status, 403, `${m} ${u}`); assert.match(r.data.error, /private to Ana Lindqvist|while you’re signed in as someone/);
     NO_TIPS(r.data, 'sign in as');
   }
@@ -321,8 +327,8 @@ test('the demo: Marisol’s screens add up as drawn; the manager view matches Ow
   for (let w = 1; w <= 8; w++) assert.ok((await marisol.call(`/api/tips?view=week&at=${addDays(today, -7 * w)}`)).data.shifts.length >= 4, `${w} weeks back is full`);
   const owed = (await marisol.call('/api/tips/owed')).data;
   assert.equal(owed.remaining, 7400, '$54 + $20 left of the $60 gratuity (tonight’s dinner not logged yet)');
-  assert.deepEqual(owed.open.map((o) => [o.label, o.status]), [['Private party gratuity', 'part'], ['Card tips not paid out', 'owed']]);
-  assert.deepEqual(owed.settled.map((o) => [o.label, o.amount]), [['Drawer short at close', 4500], ['Card tips not paid out', 3200]]);
+  assert.deepEqual(owed.open.map((o) => [o.label, o.status]), [['Private party gratuity', 'part'], ['Tips not paid out', 'owed']]);
+  assert.deepEqual(owed.settled.map((o) => [o.label, o.amount]), [['Drawer short at close', 4500], ['Tips not paid out', 3200]]);
   assert.ok(wk.totals.net > 0);
   const boss = person();
   assert.equal((await boss.call('/api/demo/start', { method: 'POST', body: { role: 'manager', demo: 'mise' } })).status, 200);
@@ -341,7 +347,7 @@ test('the export: owed items and payments in; each person’s shifts and tips ne
   assert.ok(files.has('tips_owed.csv') && files.has('tips_owed_payments.csv'));
   assert.ok(!files.has('raw/tip_shifts.json'), 'no raw shifts');
   const owedCsv = files.get('tips_owed.csv').toString();
-  assert.match(owedCsv, /Ben Okoro,.*Card tips not paid out,.*42\.00,42\.00,0\.00,Settled/);
+  assert.match(owedCsv, /Ben Okoro,.*Tips not paid out,.*42\.00,42\.00,0\.00,Settled/);
   assert.match(files.get('tips_owed_payments.csv').toString(), /Ben Okoro,.*30\.00,.*Mina Manager/);
   const all = [...files.values()].map((b) => b.toString()).join('\n');
   for (const s of ['secret note', 'Ben private note', 'Split from the 7:30', 'cash_cents', 'tipout_cents']) assert.ok(!all.includes(s), `no ${s}`);
@@ -458,13 +464,13 @@ test('browser: the demo’s Tips, Log a Shift, Owed to You, Mark Settled and Owe
       await b.ev(click('Log a Shift'));
       assert.equal(await b.until(`!!document.querySelector('.tip-sheet')`), true);
       assert.deepEqual(await b.ev(`[...document.querySelectorAll('.tip-sheet input[data-money]')].map(i=>i.inputMode)`), ['decimal', 'decimal', 'decimal', 'decimal'].slice(0, await b.ev(`document.querySelectorAll('.tip-sheet input[data-money]').length`)));
-      await b.ev(typeInto('.tip-sheet input[name=cash]', '64')); await b.ev(typeInto('.tip-sheet input[name=card]', '231'));
+      await b.ev(typeInto('.tip-sheet input[name=total]', '295'));
       await b.ev(typeInto('.tip-sheet input[name=tipout]', '29')); await b.ev(typeInto('.tip-sheet input[name=hours]', '6'));
       await b.ev(`document.querySelector('.tip-sheet [role=switch]').click()`);
       await b.until(`!!document.querySelector('.tip-sheet input[name=owedAmount]')`);
       await b.ev(typeInto('.tip-sheet input[name=owedAmount]', '40'));
-      await b.ev(click('Cash tips not paid out', `document.querySelector('.tip-sheet')`));
-      assert.match(await b.until(`document.querySelector('.tip-sheet-foot')?.innerText`), /\$266\.00[\s\S]*\+\$40\.00/);
+      await b.ev(click('Tips not paid out', `document.querySelector('.tip-sheet')`));
+      assert.match(await b.until(`document.querySelector('.tip-sheet-foot')?.innerText`), /Walked with tonight[\s\S]*\$226\.00[\s\S]*\+\$40\.00/);
       c = await look('3 log a shift', w);
       if (w < 800) { const save = await b.ev(`(()=>{const r=[...document.querySelectorAll('.tip-sheet button')].find(x=>x.textContent.trim()==='Save Shift').getBoundingClientRect();return r.bottom<=innerHeight&&r.top>innerHeight*.75})()`); assert.equal(save, true, 'Save Shift in thumb reach'); }
       await b.ev(click('Save Shift'));
@@ -472,10 +478,10 @@ test('browser: the demo’s Tips, Log a Shift, Owed to You, Mark Settled and Owe
       // Owed to You → an item → Mark Settled, part of it
       await go('/tips/owed');
       c = await look('4 owed to you', w); assert.equal(c.title, 'Owed to You'); assert.match(c.text, /\$114\.00/);
-      const opened = await b.ev(`(()=>{const r=[...document.querySelectorAll('.tip-owed-row')].find(x=>x.textContent.includes('Card tips not paid out')&&x.querySelector('.tip-pill.owed'));if(!r)return false;r.querySelector('a').click();return true})()`);
+      const opened = await b.ev(`(()=>{const r=[...document.querySelectorAll('.tip-owed-row')].find(x=>x.textContent.includes('Tips not paid out')&&x.querySelector('.tip-pill.owed'));if(!r)return false;r.querySelector('a').click();return true})()`);
       assert.equal(opened, true);
-      if (w < 800) { await b.until(`/Card tips not paid out/.test(document.querySelector('.tip h1')?.textContent||'')`); await b.ev(click('Mark Settled')); }
-      else await b.until(`/Card tips not paid out/.test(document.querySelector('.tip-detail h2')?.textContent||'')`);
+      if (w < 800) { await b.until(`/Tips not paid out/.test(document.querySelector('.tip h1')?.textContent||'')`); await b.ev(click('Mark Settled')); }
+      else await b.until(`/Tips not paid out/.test(document.querySelector('.tip-detail h2')?.textContent||'')`);
       await b.until(`!!document.querySelector('.tip-settle')`);
       await b.ev(click('Part of It', `document.querySelector('.tip-settle')`));
       await b.until(`!!document.querySelector('.tip-settle input[name=paid]')`);
