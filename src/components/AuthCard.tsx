@@ -109,6 +109,11 @@ export function AuthCard({ title, sub, kicker, foot, brand = 'mise', top, childr
   const t = lookTheme(brand);
   // The rest of the page (tab icon, <html> colours) follows this screen while it's showing.
   useLayoutEffect(() => { setPageBrand(brand); return () => setPageBrand(null); }, [brand]);
+  // Dec 6: a dark photo tops this screen, so a phone's status bar stays dark over it (setPageBrand(null) puts the page's back)
+  useLayoutEffect(() => {
+    const dark = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#1E1C1A');
+    dark(); return onLookChange(dark);
+  }, [brand]);
   // Nov 24 (H8 · Ready for service.): a look with its own sign-in logo (Mise: the plain mise lockup, Figma Lockup/Mise
   // Theme=Dark 508:21) shows that file as it is, at its own size, where Figma 1025:4310 puts the component (47, 32).
   // Every other look: its mark, as before.

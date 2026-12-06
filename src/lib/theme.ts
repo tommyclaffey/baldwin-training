@@ -940,6 +940,8 @@ const LEGACY_KEYS = Object.keys(legacyTokens(THEMES.testabarra));
 const A2_KEYS = Object.keys(themeVars(THEMES.mise)).filter((k) => !(k in themeVars(THEMES.baldwin)));
 const LG_KEYS = ['--h-pt', '--hp-pt', '--h-ct', '--hp-ct', '--h-sh', '--hp-sh', '--h-ch', '--hp-ch', '--h-sx', '--hp-sx', '--h-s', '--hp-s', '--h-weight', '--h-ff', '--h-ls', '--lg-page', '--lg-tint', '--lg-fill', '--lg-cap', '--lg-glow-a', '--lg-glow-b', '--lg-panel', '--lg-on-panel', '--lg-ink', '--c-primary', '--c-on-primary', '--c-primary-pressed'];
 const PAINT_KEY = 'look-paint'; // Dec 4: the last look's page and ink, so public/theme-init.js paints a dark look before the app runs
+/** What a phone paints its status bar (Dec 6): the page under a floating glass bar, the dark panel above a flat look's bar. */
+export const barColor = (t: Theme) => color(t, t.glass ? 'page' : 'inverse');
 // The look changed: the class on <html>, the role variables, and a 'brandchange' event (favicon.ts swaps the tab icon on it).
 function apply() {
   if (!inBrowser) return;
@@ -954,8 +956,9 @@ function apply() {
   for (const k of A2_KEYS) root.style.removeProperty(k); // (a look without them never keeps Mise's)
   for (const k of LG_KEYS) root.style.removeProperty(k);
   root.style.removeProperty('background-color'); root.style.removeProperty('color'); // public/theme-init.js's first paint: the CSS takes over
-  try { if (b === 'mise') localStorage.removeItem(PAINT_KEY); else localStorage.setItem(PAINT_KEY, JSON.stringify({ b, dark: !!t.dark, page: color(t, 'page'), ink: color(t, 'ink') })); } catch { /* private mode */ }
+  try { if (b === 'mise') localStorage.removeItem(PAINT_KEY); else localStorage.setItem(PAINT_KEY, JSON.stringify({ b, dark: !!t.dark, page: color(t, 'page'), ink: color(t, 'ink'), bar: barColor(t) })); } catch { /* private mode */ }
   for (const [k, v] of Object.entries(themeVars(t))) root.style.setProperty(k, v);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barColor(t));
   loadFonts(t);
   window.dispatchEvent(new Event('brandchange'));
 }

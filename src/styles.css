@@ -3474,7 +3474,7 @@ body.eip-lock .em-bar.floating, body.menu-lock .em-bar.floating { display: none;
 .em-card.on .em-card-btn:hover { border-color: #F2EEE7; }
 
 .mobile-tools { display: flex; align-items: center; gap: 8px; }
-.em-toggle { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 8px; border-radius: 12px; border: 0; background: #34302C; color: #F2EEE7;
+.em-toggle { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: 0; background: #34302C; color: #F2EEE7;
   font: 700 14px 'Archivo', sans-serif; cursor: pointer; }
 .em-toggle img { width: 28px; height: 28px; padding: 6px; box-sizing: border-box; border-radius: 999px; background: #C49A6C; }
 .em-toggle.on { background: #C49A6C; color: #1E1C1A; }
@@ -3643,7 +3643,7 @@ body.eip-lock .em-bar.floating, body.menu-lock .em-bar.floating { display: none;
 .brand-mise .em-card-title { color: var(--eg-ink); }
 .brand-mise .em-card-body { color: var(--eg-muted); }
 .brand-mise .em-card-btn { background: var(--eg-ink); border-color: var(--eg-ink); color: var(--eg-on-ink); border-radius: 999px; }
-.brand-mise .em-card-btn:hover { background: var(--eg-raised); }
+.brand-mise .em-card-btn:hover { background: color-mix(in srgb, var(--eg-ink) 84%, var(--eg-page)); }
 .brand-mise .em-card.on .em-card-btn { background: transparent; border-color: var(--eg-muted); color: var(--eg-ink); }
 .brand-mise .em-toggle { background: var(--eg-chip); color: var(--eg-ink); }
 .brand-mise .em-toggle img { background: var(--eg-page); }
@@ -3891,7 +3891,7 @@ body.eip-lock .em-bar.floating, body.menu-lock .em-bar.floating { display: none;
    espresso, for light surfaces; Mise: bone, for dark ones). Each ring keeps its shape and offset; only the colours change
    and the band is added. Prep and the sign-in screens already draw ink / light rings by surface, so they keep theirs. ── */
 :focus-visible:not(.prp *, .prp-sheet *, .si *) { outline-color: var(--c-focus, var(--copper)) !important; }
-:is(a, button, input, select, textarea, summary, [tabindex], [role="button"], [role="checkbox"]):focus-visible:not(.flink:not(.ftext), [data-name^="Photo · "], .is-ctl, .carousel, .row-link, .prp *, .prp-sheet *, .si *, .tc-compose textarea, :is(.search, .find-box, .mg-find, .tc-search, .table-finder) input) {
+:is(a, button, input, select, textarea, summary, [tabindex], [role="button"], [role="checkbox"]):focus-visible:not(.flink:not(.ftext), [data-name^="Photo · "], .is-ctl, .carousel, .row-link, .prp *, .prp-sheet *, .si *, .tc-compose textarea, :is(.search, .find-box, .mg-find, .tc-search, .table-finder, .tip-input, .hq-picker-find, .yl-url) input) {
   box-shadow: 0 0 0 2px var(--c-focus-band, var(--ink)) !important;
 }
 /* rings drawn inside the edge (chips, carousels): the band on both sides of the accent */
@@ -5591,7 +5591,7 @@ td > .temp-tag { display: flex; width: max-content; }
 .brand-mise .theme-toggle { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
   background: var(--eg-glass-strong); color: var(--eg-ink); box-shadow: var(--glass-edge), 0 0 0 1px rgb(var(--eg-ink-rgb) / .1);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
-.brand-mise .theme-toggle:hover { background: var(--eg-glass-hover); }
+@media (hover: hover) { .brand-mise .theme-toggle:hover { background: var(--eg-glass-hover); } } /* Dec 6: never a phone's leftover tap */
 .brand-mise .theme-toggle:active { background: var(--eg-press); }
 .brand-mise .theme-toggle:focus-visible { outline: 2px solid var(--eg-signal); outline-offset: 2px; }
 .brand-mise .theme-toggle.account-theme { margin-left: auto; }
@@ -5868,7 +5868,16 @@ td > .temp-tag { display: flex; width: max-content; }
 /* a checked box with focus keeps its fill and tick; the signal ring sits just inside its edge */
 /* other working controls (filters, tabs, chips): the ring hugs the control inside its own edge, so nothing clips it */
 .brand-mise .is-ctl:not([role="checkbox"]):focus-visible { outline: 2px solid var(--eg-signal); outline-offset: -2px; }
-@media screen and (max-width: 1239px) { .brand-mise .mobile-brand .look-logo-box { height: 24px !important; } } /* Dec 4: the logo sits inside its capsule with room (uniform scale) */
+@media screen and (max-width: 1239px) { .brand-mise .mobile-brand .look-logo { width: min(var(--lw), 24px * var(--la)); } } /* Dec 4: the logo sits inside its capsule with room. Dec 6: capped by width, so its box keeps the artwork's proportions (a capped height cut the bottom off) */
+/* Dec 6, phone fixes: the bar's Edit is glass like the buttons beside it; a card's shadow fades out inside the 16 px it sits
+   from a phone's edge, not cut by the screen */
+.brand-mise .em-toggle { box-shadow: var(--lq-rim), var(--lq-lift); }
+.brand-mise .em-toggle:not(.on) { background-color: var(--lq-cap); background-image: var(--lq-sheen); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.brand-mise.mise-dark .em-toggle img { background: #F4F1ED; } /* (the pen is drawn dark) */
+@media screen and (max-width: 699px) {
+  .brand-mise { --glass-shadow: 0 1px 3px rgb(60 30 20 / .06), 0 16px 28px -14px rgb(60 30 20 / .28); }
+  .brand-mise.mise-dark { --glass-shadow: 0 2px 4px rgb(0 0 0 / .25), 0 16px 28px -14px rgb(0 0 0 / .7); }
+}
 /* Dec 4: in the dark, a checked checklist box is cream, so its tick is espresso (it was drawn cream on cream, there since Dec 2) */
 .brand-mise.mise-dark .is-ctl[role="checkbox"][aria-checked="true"] [data-name="Checkbox"] svg path[stroke] { stroke: #121011; }
 /* Dec 4: the bottles in "On Our Shelf" (server/shelf.mjs, drawn white pills with a line) are capsules of glass too */
@@ -5942,7 +5951,10 @@ td > .temp-tag { display: flex; width: max-content; }
 /* the light / dark button in every look: round, light on the look's dark sidebar and phone bar */
 html:not(.brand-mise) .theme-toggle { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
   background: rgb(255 255 255 / .1); color: var(--c-on-inverse); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); }
-html:not(.brand-mise) .theme-toggle:hover { background: rgb(255 255 255 / .18); }
+/* Dec 6 (Tommy: "when I switch from light to dark mode back to light you lose the icon"): a phone keeps :hover after a tap,
+   and this swapped the dark capsule for a see-through one, so the cream icon sat on the cream page. Only where there's a
+   real pointer now, and it lightens what's there instead of replacing the fill */
+@media (hover: hover) { html:not(.brand-mise) .theme-toggle:hover { filter: brightness(1.25); } }
 html:not(.brand-mise) .theme-toggle:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 html:not(.brand-mise) .theme-toggle.account-theme { margin-left: auto; }
 html:not(.brand-mise) .theme-toggle.admin-theme { margin: auto 0 4px 12px; }
@@ -6057,7 +6069,7 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
     background-color: rgb(var(--lg-panel) / .88); box-shadow: var(--lg-dark-rim), var(--lg-lift);
     -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
   }
-  .look-glass .mobile-brand .look-logo-box { max-height: 26px; }
+  .look-glass .mobile-brand .look-logo { width: min(var(--lw), 26px * var(--la)); } /* Dec 6: whole artwork (a max-height cut the bottom off a tall logo) */
   .look-glass .mobile-tools :is(.chat-btn, .menu-btn, .theme-toggle) {
     width: 44px; height: 44px; border-radius: 999px; color: var(--lg-on-panel);
     background-color: rgb(var(--lg-panel) / .88); box-shadow: var(--lg-dark-rim), var(--lg-lift);
@@ -6545,4 +6557,13 @@ html:not(.brand-mise) .admin-side nav .admin-count, html:not(.brand-mise) .admin
 /* Dec 6 (the glass audit): on phones, Home's row of glass cards bleeds past its edges by the shadow's size and pads back in */
 @media screen and (max-width: 699px) {
   .look-glass .fn[data-name="Cards"]:has(> .glass) { box-sizing: border-box; width: calc(100% + 32px) !important; max-width: none !important; padding: 12px 16px 44px !important; margin: -12px -16px -44px !important; }
+}
+
+/* ── Dec 6, phone fixes (as Mise's): Edit is glass like the buttons beside it; card shadows fade out inside the 16 px they sit
+   from a phone's edge ── */
+.look-glass .em-toggle { box-shadow: var(--lg-dark-rim), var(--lg-lift); }
+.look-glass .em-toggle:not(.on) { background-color: rgb(var(--lg-panel) / .88); color: var(--lg-on-panel); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); }
+@media screen and (max-width: 699px) {
+  .look-glass { --lg-shadow: 0 1px 3px rgb(var(--lg-ink) / .06), 0 16px 28px -14px rgb(var(--lg-ink) / .26); }
+  .look-glass.look-dark { --lg-shadow: 0 2px 4px rgb(0 0 0 / .25), 0 16px 28px -14px rgb(0 0 0 / .7); }
 }
