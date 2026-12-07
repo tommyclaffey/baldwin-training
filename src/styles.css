@@ -5962,6 +5962,28 @@ td > .temp-tag { display: flex; width: max-content; }
   .brand-mise .fn[data-name="Cards"]:has(> .glass) { box-sizing: border-box; width: calc(100% + 32px) !important; max-width: none !important; padding: 12px 16px 44px !important; margin: -12px -16px -44px !important; }
 }
 
+/* ══ Dec 6 (Mise dark, the parts text checks miss: icons, boxes, edges, tracks) ══ */
+.brand-mise.mise-dark .tip-pill.settled svg { color: #9FD4A8; }
+.brand-mise.mise-dark .search svg { stroke: var(--c-ink-muted); }
+.brand-mise.mise-dark .ed-photo-btn .em-icon { filter: brightness(0) invert(1); }
+.brand-mise.mise-dark .fsvg path[stroke="#8A5A3A"] { stroke: var(--c-accent-text); }
+.brand-mise.mise-dark [data-name="Not done"] { border-color: color-mix(in srgb, var(--c-ink) 52%, transparent) !important; }
+.brand-mise.mise-dark :is(.field, .row, .prp-field, .prp-select, .pp-due) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { border-color: color-mix(in srgb, var(--c-ink) 52%, var(--c-card)) !important; }
+.brand-mise.mise-dark :is(.tip, .tip-sheet) { --tip-edge: color-mix(in srgb, var(--c-ink) 52%, var(--c-card)); }
+.brand-mise.mise-dark .mi-kind:not(.on) .mi-radio { border-color: color-mix(in srgb, var(--c-ink) 60%, var(--c-card)); }
+.brand-mise.mise-dark :is(.mg-bar, .rq-bar .none, .quiz-steps span:not(.done, .right, .wrong), [data-name="Progress"]) { background-color: color-mix(in srgb, var(--c-ink) 22%, transparent) !important; }
+.brand-mise.mise-dark :is(.tip-grab, .eip-handle) { background-color: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+.brand-mise.mise-dark :is(.rq-label, .qm-level-label) i { background: currentColor; }
+.brand-mise.mise-dark [data-name="Timer"] .ftext { color: #FFFFFF !important; }
+/* Mise: Edit Mode's bar is a near-solid sheet over the page, its pen on cream; the active tab and page icons; the red @ count */
+.brand-mise.mise-dark .em-bar { background-color: rgb(38 34 32 / .96) !important; }
+.brand-mise.mise-dark .em-copy span { color: #C9C0B7; }
+.brand-mise.mise-dark .em-pen { background: #F4F1ED; }
+.brand-mise.mise-dark .tab-count.at { color: #FFFFFF; }
+.brand-mise.mise-dark .tab.on { background: rgb(194 69 60 / .34); }
+.brand-mise.mise-dark .side .nav-item.is-active .fsvg path { stroke: #F4B4AC; }
+.brand-mise.mise-dark :is(.wc-tile, .tc .tc-chan.on .tc-hash) { color: #151211; }
+
 /* ══ Dec 4: liquid glass and light / dark for every look (Tommy: "we also need to give the liquid glass look to the custom
    brands", "switch option would be nice and a light and dark mode button would be good too"). The Baldwin, Testa Barra,
    J.Baldwin's and website-made looks. src/lib/theme.ts sets <html class="look-glass"> when the company's look wears its
@@ -6591,3 +6613,44 @@ html:not(.brand-mise) .admin-side nav .admin-count, html:not(.brand-mise) .admin
   .look-glass { --lg-shadow: 0 1px 3px rgb(var(--lg-ink) / .06), 0 16px 28px -14px rgb(var(--lg-ink) / .26); }
   .look-glass.look-dark { --lg-shadow: 0 2px 4px rgb(0 0 0 / .25), 0 16px 28px -14px rgb(0 0 0 / .7); }
 }
+
+/* ══ Dec 6 (every other look's dark, the parts text checks miss). Mise draws "on" as cream with dark type; the custom looks
+   drew it in their dark panel, dark on dark: ticked boxes and selected tabs lost their fill. ══ */
+.look-dark .is-ctl[role="checkbox"][aria-checked="true"] > .marker:first-child { background-color: var(--c-ink) !important; border-color: var(--c-ink) !important; }
+.look-dark .is-ctl[role="checkbox"][aria-checked="true"] > .marker:first-child svg path { stroke: var(--c-page); }
+.look-dark .is-ctl[aria-pressed="true"]:is([data-name^="Option · "], [data-name^="Tab · "]) { background-color: var(--c-ink) !important; }
+.look-dark .is-ctl[aria-pressed="true"]:is([data-name^="Option · "], [data-name^="Tab · "]) .ftext { color: var(--c-page) !important; }
+.look-dark .tip-pill.settled svg { color: #9FD4A8; }
+.look-dark .search svg { stroke: var(--c-ink-muted); }
+.look-dark .ed-photo-btn .em-icon { filter: brightness(0) invert(1); }
+.look-dark .fsvg path[stroke="#8A5A3A"] { stroke: var(--c-accent-text); }
+.look-dark [data-name="Not done"] { border-color: color-mix(in srgb, var(--c-ink) 52%, transparent) !important; }
+/* a field's edge is its only outline: 3:1 */
+.look-dark :is(.field, .row, .prp-field, .prp-select, .pp-due) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { border-color: color-mix(in srgb, var(--c-ink) 52%, var(--c-card)) !important; }
+.look-dark :is(.tip, .tip-sheet) { --tip-edge: color-mix(in srgb, var(--c-ink) 52%, var(--c-card)); }
+.look-dark .mi-kind:not(.on) .mi-radio { border-color: color-mix(in srgb, var(--c-ink) 60%, var(--c-card)); }
+/* empty tracks and the sheets' grab bars */
+.look-dark :is(.mg-bar, .rq-bar .none, .quiz-steps span:not(.done, .right, .wrong), [data-name="Progress"]) { background-color: color-mix(in srgb, var(--c-ink) 22%, transparent) !important; }
+.look-dark :is(.tip-grab, .eip-handle) { background-color: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+.look-dark :is(.rq-label, .qm-level-label) i { background: currentColor; }
+.look-dark :is(.rq-level.red .rq-label, .qm-level.red .qm-level-label) i { background: #F4776A; }
+/* the cleaning timer: both lines read on its coloured circle */
+.look-dark [data-name="Timer"] .ftext { color: var(--c-on-accent) !important; }
+/* tonight's team: the rows kept a pale fill under light names */
+.look-dark [data-name="Tonight’s team"] > .fn > .fn.wide.fx-h { background-color: color-mix(in srgb, var(--c-ink) 9%, transparent) !important; }
+.look-dark [data-name="Tonight’s team"] > .fn > .fn.wide.fx-h .ftext { color: var(--c-ink) !important; }
+.look-dark :is(.mg-sum-pill.ok, .mg-sum-pill.bad) { border-color: transparent; }
+.look-dark :is(.mg-status.behind, .mg-sum-pill.bad, .qm-level.red, .qm-pill.red, .rq-level.red, .qm-why.wrong) { background-color: color-mix(in srgb, #C2453C 26%, var(--c-card)) !important; color: #FFBDB5 !important; } /* still red, and readable */
+.look-dark :is(.pp-stats .bad small, .qm-level.red .qm-level-sub, .pp-step.late .pp-step-main small) { color: #FFBDB5 !important; }
+.look-dark :is(.qm-level.yellow, .qm-level.yellow .qm-level-sub, .qm-pill.yellow, .rq-level.yellow) { color: #EBD291 !important; }
+.look-dark :is(.pill.copper, .mg-av:not(.lg, .mh-ask *, .mh-cert *)) { color: color-mix(in srgb, var(--copper-dk) 78%, #FFFFFF); }
+.look-dark .mg-status.new { color: #C4DCF5 !important; }
+.look-dark .mp-stage.now .mp-num { color: var(--on-copper); }
+.look-dark .tc .tc-react.mine .tc-react-n { color: var(--c-ink); }
+.look-dark :is(.tc, .tcp) .tc-av.mgr { color: var(--on-copper); }
+.look-dark .tc .tc-chan.on .tc-hash { color: var(--c-page); }
+.look-dark .mp-program .mp-track { background-color: color-mix(in srgb, var(--c-ink) 22%, transparent); }
+.look-dark [data-name="Key · Contains"] > [data-name="Ellipse"] { background-color: #8E2F24 !important; } /* (the marks it explains are red) */
+/* the drawn main button takes the look's dark main colour, like the coded ones (Testa Barra's stayed navy on navy, its icon dark) */
+.look-dark .is-primary { background-color: var(--c-primary) !important; }
+.look-dark .is-primary .ftext { color: var(--c-on-primary) !important; }
