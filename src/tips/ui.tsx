@@ -128,7 +128,7 @@ export function Chips<T extends string>({ label, value, options, onChange }: { l
     <fieldset className="tip-field tip-chipset">
       <legend>{label}</legend>
       <div className="tip-chips" role="radiogroup" aria-label={label}>
-        {options.map((o) => <button key={o.key} type="button" role="radio" aria-checked={value === o.key} className={'tip-chip' + (value === o.key ? ' on' : '')} onClick={() => onChange(o.key)}>{o.label}</button>)}
+        {options.map((o) => <button key={o.key} type="button" role="radio" aria-checked={value === o.key} className={'tip-chip' + (value === o.key ? ' on' : '')} onClick={() => onChange(o.key)}><span className="yr-t">{o.label}</span></button>)}
       </div>
     </fieldset>
   );

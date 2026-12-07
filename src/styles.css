@@ -5265,6 +5265,8 @@ td > .temp-tag { display: flex; width: max-content; }
    What the eye reads as the middle of a label is the middle of its capitals. Archivo draws them a little above the
    middle of the line, so drawn text in it drops by that much (the box keeps its size). ══ */
 .ftext[style*="font-family: Archivo"] { margin-top: .65px; margin-bottom: -.65px; }
+.fn[data-name="In circle"] { gap: 10px !important; } /* words on a circle are centred by their letters, whatever the typeface */
+.fn[data-name="In circle"] > .ftext { margin-top: 0; margin-bottom: 0; text-box: trim-both cap alphabetic; }
 .ftext[style*="Geist Mono"] { margin-top: .25px; margin-bottom: -.25px; }
 .ftext[style*="Bebas Neue"] { margin-top: .5px; margin-bottom: -.5px; }
 .ftext[style*="Montserrat"] { margin-top: .25px; margin-bottom: -.25px; }

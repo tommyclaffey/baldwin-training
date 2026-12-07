@@ -23,9 +23,9 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const sharp = createRequire(import.meta.url)('sharp');
 export const DPR = 2;
-/** Within 1 px, plus the half pixel a 2x screenshot can't tell apart (letters snap to whole device pixels). */
+/** Within 1 px, plus the quarter pixel a 2x screenshot can't tell apart (letters snap to whole device pixels). */
 const EASE = process.platform === 'linux' ? .5 : 0; // Linux (CI) snaps letters to whole pixels; Macs and iPhones don't
-const TOL = 1.5 + EASE;
+const TOL = 1.25 + EASE;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Deliberate exceptions: [kind (or *), a piece of the element's path, why]. */
@@ -119,6 +119,7 @@ export function judge({ items, groups }, ink) {
       for (const l of t.L) {
         const q = t.em ? { x: l.x, y: l.b - t.cap, r: l.x + l.w, b: l.b } : ink(l.x - 1, l.y - 2, l.w + 2, l.h + 4); if (!q) continue; // (emoji are coloured: their box)
         l.ink = q; l.top = Math.max(q.y, l.b - t.cap - .5); l.bot = Math.min(q.b, l.b + .25); if (l.bot <= l.top || (t.flat && !t.em && Math.abs(q.b - l.b) < t.fs * .4)) { l.top = Math.max(q.y, q.b - t.cap - 1); l.bot = q.b; } // (no tails: the ink itself)
+        if (t.L.length === 1 && /^\d+$/.test((t.t || '').trim())) { l.top = q.y; l.bot = q.b; } // (figures have no tails, and some faces draw them taller than the capitals)
       }
       t.L = t.L.filter((l) => l.ink); if (!t.L.length) { t.gone = true; continue; }
       t.ix = Math.min(...t.L.map((l) => l.ink.x)); t.ir = Math.max(...t.L.map((l) => l.ink.r)); t.it = t.L[0].top; t.ib = t.L[t.L.length - 1].bot; t.fullB = t.L[t.L.length - 1].ink.b; t.fullT = t.L[0].ink.y;

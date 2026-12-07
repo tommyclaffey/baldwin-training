@@ -53,7 +53,7 @@ export const closedError = (e: string) => /private to|signed in as someone|for p
 /* ------------------------------------------------------------------ Tips home */
 /** Week, Month and (Dec 6) Year. */
 function Toggles({ view, onPick }: { view: string; onPick: (v: string) => void }) {
-  return <div className="tip-toggles" role="group" aria-label="Show">{[['week', 'Week'], ['month', 'Month'], ['year', 'Year']].map(([v, w]) => <button key={v} type="button" className={'tip-chip' + (view === v ? ' on' : '')} aria-pressed={view === v} onClick={() => onPick(v)}>{w}</button>)}</div>;
+  return <div className="tip-toggles" role="group" aria-label="Show">{[['week', 'Week'], ['month', 'Month'], ['year', 'Year']].map(([v, w]) => <button key={v} type="button" className={'tip-chip' + (view === v ? ' on' : '')} aria-pressed={view === v} onClick={() => onPick(v)}><span className="yr-t">{w}</span></button>)}</div>;
 }
 function TipsHome() {
   const [sp, setSp] = useSearchParams();

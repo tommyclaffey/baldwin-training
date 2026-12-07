@@ -386,6 +386,7 @@ html:not(.brand-mise) .yr-what { font-weight: var(--h-weight, 700); font-size: 2
 .yr-step button { display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--c-ink); cursor: pointer; }
 .yr-step button:disabled { opacity: .35; cursor: default; }
 .yr-step input, .yr-day input { width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--yr-iftext); text-align: center; font: 600 18px/44px var(--font-numbers, var(--font-body)); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.02em; }
+html:not(.brand-mise) :is(.yr-step, .yr-day) input { box-sizing: border-box; padding-top: 2px; } /* (Archivo and Montserrat draw figures a little high) */
 .brand-mise .yr :is(.yr-step, .yr-day) input { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; }
 .yr .yr-step input:focus-visible, .yr .yr-day input:focus-visible { outline: none !important; box-shadow: none; }
 .yr-step:focus-within:has(input:focus) { box-shadow: 0 0 0 2px var(--c-ink); }
