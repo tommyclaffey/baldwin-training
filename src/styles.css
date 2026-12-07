@@ -5584,7 +5584,7 @@ td > .temp-tag { display: flex; width: max-content; }
 @media screen and (max-width: 699px) {
   .brand-mise .tabbar { position: fixed; z-index: 64; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
     display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 6px; border-radius: 999px;
-    background: var(--glass-photo); }
+    background: rgb(255 255 255 / .9); } /* (Dec 7: the words read over a dark photo too, 5:1 or better) */
   .brand-mise .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; border-radius: 999px;
     color: var(--eg-muted); text-decoration: none; font: 500 12px/1.1 'Geist', system-ui, sans-serif; letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
   .brand-mise .tab.on { background: rgba(176, 55, 47, .14); color: var(--eg-ink); font-weight: 600; }
@@ -6187,7 +6187,7 @@ html:not(.brand-mise) .theme-toggle.bar-theme { display: none; }
 @media screen and (max-width: 699px) {
   .look-glass .tabbar { position: fixed; z-index: 64; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
     display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 6px; border-radius: 999px;
-    background-color: rgb(var(--lg-tint) / .82); background-image: var(--lg-sheen);
+    background-color: rgb(var(--lg-tint) / .92); background-image: var(--lg-sheen);
     -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-line), var(--lg-shadow); }
   .look-glass.look-dark .tabbar { background-color: rgb(var(--lg-panel) / .9); }
   .look-glass .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; border-radius: 999px;
