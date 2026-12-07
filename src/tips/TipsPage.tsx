@@ -1,6 +1,7 @@
 // Tip Tracker (Nov 25; Tommy approved Figma 09 · Idea Board → 52, 1041:4459). A private tip log: log a shift at the end of
 // the night, see this week and this month (Nov 30, Tommy: tips taken home outside the paycheck, not payroll), and keep a list of money the restaurant still owes you until it's settled.
 //   /tips              Tips home (phone 1044:4605, empty 1044:4460, full week 1044:4817; desktop 1048:4845)
+//   /tips?view=year    the year: earned, on pace for, What If (Dec 6, YearView.tsx)
 //   /tips/owed         Owed to You (phone 1046:4673; desktop 1050:4864, with the selected item on the right)
 //   /tips/owed/:id     an owed item (phone 1046:5067); on desktop the same Owed page with that item selected
 //   Log a Shift (phone 1045:4629 / 1045:4794; desktop panel 1049:4853), Edit Shift (1045:4947), Mark as Settled (1046:4852)
@@ -15,6 +16,7 @@ import {
   type Owed, type OwedList, type Reason, type Shift, type TipsPageData,
 } from './data';
 import { Chips, DateField, DemoData, ErrorBox, HoursField, Ico, Loading, Money, MoneyField, PrivacyPill, SettleForm, Sheet, StatusPill, Switch, TextField, useWide } from './ui';
+import { YearHome } from './YearView';
 import './tips.css';
 
 export function TipsPage() {
@@ -37,7 +39,7 @@ export const Crumbs = ({ parts }: { parts: [string, string?][] }) => (
   <p className="tip-crumbs">{parts.map(([w, to], i) => <span key={w}>{i > 0 && <span aria-hidden="true">/</span>}{to ? <Link to={to}>{w}</Link> : w}</span>)}</p>
 );
 /** Signed in as someone (a super admin's support view): the page stays closed. */
-function Closed({ error }: { error: string }) {
+export function Closed({ error }: { error: string }) {
   return (
     <div className="tip">
       <Crumbs parts={[['Private'], ['Tips']]} />
@@ -46,10 +48,19 @@ function Closed({ error }: { error: string }) {
     </div>
   );
 }
-const closedError = (e: string) => /private to|signed in as someone|for people on a restaurant/i.test(e);
+export const closedError = (e: string) => /private to|signed in as someone|for people on a restaurant/i.test(e);
 
 /* ------------------------------------------------------------------ Tips home */
+/** Week, Month and (Dec 6) Year. */
+function Toggles({ view, onPick }: { view: string; onPick: (v: string) => void }) {
+  return <div className="tip-toggles" role="group" aria-label="Show">{[['week', 'Week'], ['month', 'Month'], ['year', 'Year']].map(([v, w]) => <button key={v} type="button" className={'tip-chip' + (view === v ? ' on' : '')} aria-pressed={view === v} onClick={() => onPick(v)}>{w}</button>)}</div>;
+}
 function TipsHome() {
+  const [sp, setSp] = useSearchParams();
+  if (sp.get('view') === 'year') return <YearHome toggles={<Toggles view="year" onPick={(v) => v !== 'year' && setSp(v === 'month' ? { view: v } : {}, { replace: true })} />} />;
+  return <TipsList />;
+}
+function TipsList() {
   const [sp, setSp] = useSearchParams();
   const view = sp.get('view') === 'month' ? 'month' : 'week';
   const at = sp.get('at') || '';
@@ -61,7 +72,7 @@ function TipsHome() {
   if (!data) return <div className="tip"><Loading /></div>;
   const go = (next: { view?: string; at?: string | null }) => {
     const q = new URLSearchParams();
-    const v = next.view ?? view; if (v === 'month') q.set('view', 'month');
+    const v = next.view ?? view; if (v !== 'week') q.set('view', v);
     const a = next.at === undefined ? at : next.at; if (a) q.set('at', a);
     setSp(q, { replace: true });
   };
@@ -85,12 +96,7 @@ function TipsHome() {
     {toast && <Toast text={toast} onDone={() => setToast('')} />}
   </>;
   const logBtn = (cls = '') => <button type="button" className={'tip-btn primary ' + cls} onClick={() => setSheet({ kind: 'log' })}>{Ico.plus}Log a Shift</button>;
-  const toggles = (
-    <div className="tip-toggles" role="group" aria-label="Show">
-      <button type="button" className={'tip-chip' + (!month ? ' on' : '')} aria-pressed={!month} onClick={() => go({ view: 'week', at: null })}>Week</button>
-      <button type="button" className={'tip-chip' + (month ? ' on' : '')} aria-pressed={month} onClick={() => go({ view: 'month', at: null })}>Month</button>
-    </div>
-  );
+  const toggles = <Toggles view={view} onPick={(v) => go({ view: v, at: null })} />;
   const steps = (label?: ReactNode) => (
     <div className="tip-steps">
       <button type="button" className="tip-round" aria-label={`Earlier ${unit}`} disabled={!data.prev} onClick={() => data.prev && go({ at: data.prev })}>{Ico.left}</button>
@@ -233,7 +239,7 @@ function Stat({ label, c, sub }: { label: string; c: number; sub: string }) {
 }
 
 /* ------------------------------------------------------------------ Log a Shift (1045:4629, owed on 1045:4794, desktop 1049:4853) */
-function LogShift({ data, onClose, onDone }: { data: TipsPageData; onClose: () => void; onDone: (msg: string) => void }) {
+export function LogShift({ data, onClose, onDone }: { data: Pick<TipsPageData, 'today' | 'positions' | 'position'>; onClose: () => void; onDone: (msg: string) => void }) {
   const wide = useWide();
   const [day, setDay] = useState(data.today);
   const [part, setPart] = useState<'lunch' | 'dinner'>(partNow());

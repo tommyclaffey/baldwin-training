@@ -13,6 +13,9 @@ export function migrateTips(db) {
       label TEXT NOT NULL, amount_cents INT NOT NULL, note TEXT, created_at TEXT NOT NULL, updated_at TEXT);
     CREATE INDEX IF NOT EXISTS tip_owed_user ON tip_owed(user_id);
     CREATE INDEX IF NOT EXISTS tip_owed_store ON tip_owed(store_id);
+    -- Dec 6 (Tips → Year, server/tipyear.mjs): each person's before / after tip-out choice, averages and What If. Theirs alone.
+    CREATE TABLE IF NOT EXISTS tip_prefs(user_id INTEGER PRIMARY KEY, company_id INT NOT NULL, basis TEXT NOT NULL DEFAULT 'before', tip_pct INT NOT NULL DEFAULT 2000,
+      guest_cents INT NOT NULL DEFAULT 6000, out_pct INT, out_of TEXT NOT NULL DEFAULT 'tips', plan TEXT, updated_at TEXT);
     CREATE TABLE IF NOT EXISTS tip_payments(id INTEGER PRIMARY KEY, owed_id INT NOT NULL, company_id INT NOT NULL, store_id INT,
       user_id INT NOT NULL, amount_cents INT NOT NULL, paid_on TEXT NOT NULL, by_user INT, by_name TEXT, at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS tip_payments_owed ON tip_payments(owed_id);

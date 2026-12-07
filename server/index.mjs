@@ -32,6 +32,7 @@ import { enterStore, isBrgCompany } from './variant.mjs';
 import { migrateAcks, ackOf, signAck, ACK_KEY, ACK_LEVEL } from './acks.mjs';
 import * as prep from './prep.mjs';
 import * as tips from './tips.mjs';
+import * as tipYear from './tipyear.mjs'; // Dec 6: Tips → Year
 import { initCompanyData, companyDataRoutes, ownedFiles } from './companydata.mjs';
 import { writeFilesBackup, bytesOf, roomLeft, fullMessage, storageCapBytes, mediaVisible } from './files.mjs';
 import * as captions from './captions.mjs';
@@ -816,6 +817,8 @@ async function api(req, res, url) {
       const u = tips.needOwnTips(c.user);
       const q = url.searchParams;
       if (p === '/api/tips' && m === 'GET') return sendJson(res, 200, tips.tipsPage(db, u, { view: q.get('view'), at: q.get('at') }));
+      if (p === '/api/tips/year' && m === 'GET') return sendJson(res, 200, tipYear.yearPage(db, u, { year: q.get('year') }));
+      if (p === '/api/tips/year' && m === 'PATCH') return sendJson(res, 200, tipYear.saveSettings(db, u, await readJson(req, 4000)));
       if (p === '/api/tips/shifts' && m === 'POST') return sendJson(res, 200, tips.logShift(db, u, c.store, await readJson(req, 8000)));
       const sm = /^\/api\/tips\/shifts\/(\d+)$/.exec(p);
       if (sm && m === 'GET') return sendJson(res, 200, tips.shiftDetail(db, u, sm[1]));

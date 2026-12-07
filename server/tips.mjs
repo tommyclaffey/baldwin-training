@@ -11,6 +11,7 @@
 //                 Walked With = total − tip-out − what the house still owes from the shift.
 //   tip_owed      money the restaurant still owes the person: why (cash tips not paid out, card tips not paid out, drawer short,
 //                 other), how much, the day and shift it's from (kept here too, so deleting the shift leaves it on the list).
+//   tip_prefs     Dec 6, Tips → Year (server/tipyear.mjs): their before / after tip-out choice, averages and What If.
 //   tip_payments  each time some or all of an owed item was paid: how much, the day it was paid, and who marked it (the
 //                 person, or a manager or owner of that store). Status comes from the payments: Owed (none), Part Settled,
 //                 Settled (paid in full).
@@ -46,7 +47,7 @@ const no = (status, message) => { throw new TipError(status, message); };
 export { migrateTips } from './tipsdb.mjs';
 /** A person removed for good (30 days after Remove): their tip records go with them. */
 export function dropTipsOf(db, userId) {
-  for (const t of ['tip_payments', 'tip_owed', 'tip_shifts']) db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).run(userId);
+  for (const t of ['tip_payments', 'tip_owed', 'tip_shifts', 'tip_prefs']) db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).run(userId);
 }
 
 /* ------------------------------------------------------------------ money, hours, days */
@@ -267,7 +268,7 @@ export function deleteShift(db, u, id) {
   db.prepare('DELETE FROM tip_shifts WHERE id = ?').run(r.id);
 }
 /** A shift's Total Tips: its total, or (a row from before Dec 6 the migration hasn't reached) its cash + card. */
-const totalOf = (r) => r.total_cents ?? (r.cash_cents + r.card_cents);
+export const totalOf = (r) => r.total_cents ?? (r.cash_cents + r.card_cents);
 const netOf = (r) => totalOf(r) - r.tipout_cents;
 function shiftOut(r, owed) {
   const stillOwed = owed.reduce((n, o) => n + o.remaining, 0);
@@ -281,6 +282,12 @@ export function shiftDetail(db, u, id) {
   const rows = db.prepare('SELECT * FROM tip_owed WHERE shift_id = ? AND user_id = ?').all(r.id, u.id);
   const pays = paymentsOf(db, rows.map((x) => x.id));
   return shiftOut(r, rows.map((x) => owedOut(x, pays.get(x.id) || [], u.id, false)));
+}
+/** What the house still owes from these shifts (the Year view's Breakdown). */
+export function yearOwed(db, u, ids) {
+  if (!ids.length) return 0;
+  const mine = new Set(ids);
+  return myOwed(db, u).open.reduce((n, o) => n + (mine.has(o.shiftId) ? o.remaining : 0), 0);
 }
 /** Totals for a list of shifts. Hourly counts only shifts with hours logged. */
 export function totalsOf(shifts) {
@@ -353,8 +360,8 @@ export function settleForTeam(db, u, storeRow, id, b) {
 }
 
 /* ------------------------------------------------------------------ the demo (Fig & Fire cast, the approved screens' numbers) */
-// Marisol Vega's last nine weeks (the approved screens' numbers for the first three, counted back from the demo's own day;
-// the weeks before follow the same pattern), so This Week, This Month, the weeks and month before, and Owed to You are all
+// Marisol Vega's last three weeks (the approved screens' numbers, counted back from the demo's own day;
+// regularShifts below fills more than a year before them), so This Week, This Month, the weeks and month before, and Owed to You are all
 // full. In the employee demo tonight's dinner isn't logged yet: the visitor logs it (the screens' Log a Shift). In the
 // manager demo it is, with the $40 cash the house still owes her. Dorian, Teddy and Quinn have the owed items the manager
 // view shows. Example data, shown as Demo data on screen.
@@ -365,15 +372,24 @@ const MARISOL = [ // [days ago, part, hours, cash, card, tip-out, note]
   [12, 'dinner', 6, 58, 176, 24], [10, 'dinner', 7, 104, 268, 37], [11, 'dinner', 7.5, 121, 301, 42], [13, 'dinner', 6, 47, 152, 20],
   [14, 'lunch', 4.5, 19, 74, 9], [16, 'dinner', 6, 61, 170, 23], [17, 'dinner', 7, 96, 244, 34], [18, 'dinner', 7.5, 112, 289, 40], [20, 'dinner', 5.5, 38, 131, 17],
 ];
-// The six weeks before that: five dinners a week (two nights off), the same week's pattern with small changes, so a month
-// earlier in the year looks like a real month, not a copy.
-const WEEK = [[6, 58, 176, 24], [7, 104, 268, 37], [7.5, 121, 301, 42], [6, 47, 152, 20], [5.5, 38, 131, 17]];
-for (let n = 21; n < 63; n++) {
-  const k = (n - 21) % 7;
-  if (k === 2 || k === 5) continue; // nights off
-  const [h, cash, card, out] = WEEK[[0, 1, 0, 2, 3, 0, 4][k]];
-  const w = Math.floor((n - 21) / 7), bump = [0, 6, -4, 9, -7, 3][w];
-  MARISOL.push([n, 'dinner', h, cash + bump, card + bump * 2, out + Math.round(bump / 3)]);
+// Before that, back through more than a year (Dec 6, the Year view): her regular week, by weekday. Wednesday to Saturday
+// dinners, Sunday lunch, a Tuesday every other week; Friday and Saturday pay best, the patio months are busier, January is
+// slow, two weeks off in March. Small changes shift to shift so no two months are copies.
+const REGULAR = { 2: [6, 118, 'dinner'], 3: [6, 158, 'dinner'], 4: [6.5, 226, 'dinner'], 5: [7.5, 312, 'dinner'], 6: [7.5, 304, 'dinner'], 0: [5, 172, 'lunch'] }; // weekday (Sunday 0): hours, tips
+const SEASON = [.78, .84, .92, .95, 1.05, 1.12, 1.1, 1.08, 1.02, 1, 1.02, 1.1]; // January … December
+const DEMO_DAYS = 430;
+/** Marisol's regular shifts as [day, part, hours, total, tip-out] in dollars, from 21 to DEMO_DAYS days before `today`. */
+export function regularShifts(today) {
+  const out = [];
+  for (let n = 21; n <= DEMO_DAYS; n++) {
+    const day = addDays(today, -n), wd = new Date(day + 'T12:00:00Z').getUTCDay(), r = REGULAR[wd];
+    if (!r || (day.slice(5) >= '03-09' && day.slice(5) <= '03-22')) continue;
+    const i = Math.floor(Date.parse(day + 'T12:00:00Z') / 864e5);
+    if (wd === 2 && Math.floor(i / 7) % 2) continue;
+    const total = Math.round(r[1] * SEASON[+day.slice(5, 7) - 1] * (1 + (((i * 37) % 23) - 11) / 100));
+    out.push([day, r[2], r[0], total, Math.round(total / 10)]);
+  }
+  return out;
 }
 export function seedDemoTips(db, { company, store, employeeDemo }) {
   const today = dayOf();
@@ -390,6 +406,9 @@ export function seedDemoTips(db, { company, store, employeeDemo }) {
   if (marisol) {
     const ids = new Map();
     for (const [n, part, h, cash, card, out, note] of MARISOL) ids.set(`${n}${part}`, shift(marisol, n, part, h, cash, card, out, note));
+    const add = db.prepare(`INSERT INTO tip_shifts(company_id, store_id, user_id, day, part, position, total_cents, tipout_cents, minutes, created_at) VALUES (?,?,?,?,?,'Server',?,?,?,?)`);
+    for (const [day, part, h, total, out] of regularShifts(today)) add.run(company, store, marisol.id, day, part, total * 100, out * 100, h * 60, t);
+    db.prepare('INSERT OR REPLACE INTO tip_prefs(user_id, company_id, plan, updated_at) VALUES (?,?,?,?)').run(marisol.id, company, JSON.stringify({ mode: 'shift', extra: 1, each: 30000 }), t);
     owe(marisol, ids.get('1dinner'), 1, 'dinner', 'card', REASONS.card, 54);
     const party = owe(marisol, ids.get('4dinner'), 4, 'dinner', 'other', 'Private party gratuity', 60, 'Split from the 7:30 party, paid later');
     pay(marisol, party, 40, 2, marisol);

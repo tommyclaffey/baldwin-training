@@ -53,7 +53,7 @@ test('browser, dark: a ticked box and the selected tab stand out; the cleaning t
       await send('Page.navigate', { url: `${base}/cleanliness` });
       assert.ok(await until(`document.querySelectorAll('[data-name="Timer"] .ftext').length > 1`));
       assert.ok(await r(css2('[data-name="Timer"] .ftext:last-child', 'color'), css2('[data-name="Timer"] [data-name="Ellipse"] + [data-name="Ellipse"]', 'background-color')) > 4.5, demo + ': the timer');
-      await send('Page.navigate', { url: `${base}/tips` });
+      await send('Page.navigate', { url: `${base}/tips/owed` }); // (Owed to You always lists a settled item; a week may have none, Dec 7)
       assert.ok(await until(`!!document.querySelector('.tip-pill.settled svg')`));
       assert.ok(await r(css2('.tip-pill.settled svg', 'color'), css2('.tip-pill.settled', 'background-color')) > 4.5, demo + ': Settled');
     }

@@ -55,7 +55,7 @@ function ownedRows(db, companyId) {
     // Nov 25 (Tip Tracker): each person's shifts and tips are private to them ("Only you can see this. Not your manager, not
     // the owner."), so the owner's export never holds them. What the store owes its people is in it (managers and owners
     // see that in Owed to Staff already), without the person's own notes.
-    if (t === 'tip_shifts') continue;
+    if (t === 'tip_shifts' || t === 'tip_prefs') continue; // (tip_prefs, Dec 6: their What If and averages)
     const cols = colsOf(db, t);
     const where = [], args = [];
     if (cols.includes('company_id')) { where.push('company_id = ?'); args.push(companyId); }
