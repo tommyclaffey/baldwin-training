@@ -67,6 +67,10 @@ test('browser: toggle there and back keeps its icon and the status bar; one ring
     await send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] }); // what a phone leaves behind after a tap
     assert.equal(await ev(look), before, 'light again: same capsule, icon and status bar');
 
+    // Tommy, Dec 6: "there is just way too much at the top": logo + menu; light / dark and Edit Mode are at the top of the menu
+    const tools = `[...document.querySelectorAll('.mobile-tools > *')].filter(e=>e.offsetWidth).map(e=>e.className.split(' ')[0]).join()`;
+    assert.equal(await ev(tools), 'menu-btn');
+    assert.deepEqual(await ev(`(()=>{const s=document.querySelector('.side').getBoundingClientRect();return [...document.querySelectorAll('.side-quick button')].map(b=>[b.textContent,b.scrollWidth<=b.clientWidth&&b.getBoundingClientRect().right<=s.right-12])})()`), [['Dark Mode', true], ['Edit Mode', true]]);
     await ev(`document.querySelector('.em-toggle').click()`); // Edit Mode on, then to Tips
     await send('Page.navigate', { url: `${base}/tips` });
     assert.ok(await until(`[...document.querySelectorAll('.tip button')].some(b=>/Log a Shift/.test(b.textContent))`));

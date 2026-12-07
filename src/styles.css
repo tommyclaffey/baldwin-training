@@ -5257,6 +5257,28 @@ td > .temp-tag { display: flex; width: max-content; }
 }
 @media (prefers-reduced-motion: reduce) { .ab-toast { transition: none; } }
 
+/* ══ Dec 6 (Tommy, on his iPhone: "there is just way too much at the top"): on phones with the tab bar the top bar is the logo
+   and the menu. Chat is a tab; light / dark and Edit Mode are in the menu. While Edit Mode is on, its way out stays up here. ══ */
+@media screen and (max-width: 699px) {
+  html body.has-tabbar .mobile-tools :is(.chat-btn, .theme-toggle.bar-theme, .em-toggle:not(.on)) { display: none; }
+}
+.side-quick { display: none; }
+@media screen and (max-width: 699px) {
+  html body.has-tabbar .side-quick { display: flex; gap: 8px; box-sizing: border-box; width: 100%; max-width: 264px; padding: 16px 20px 4px; }
+  html body.has-tabbar .side-quick > button.side-edit, html body.has-tabbar .side-quick > button.theme-toggle.side-theme { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0;
+    width: auto; height: 44px; padding: 0 6px; border: 0; border-radius: 999px; font: 600 13px/1 var(--font-body); white-space: nowrap; color: var(--quick-ink); cursor: pointer;
+    background: color-mix(in srgb, var(--quick-ink) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--quick-ink) 14%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html .side-quick { --quick-ink: var(--c-on-inverse); }
+  html.brand-mise .side-quick { --quick-ink: var(--eg-ink); }
+  .side-quick svg { width: 16px; height: 16px; flex: none; }
+  .side-quick .side-edit:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  html body.has-tabbar .side :is(.em-card, .theme-toggle.account-theme) { display: none; } /* (both are in the row above) */
+}
+/* Dec 6: the menu's contents drew a second sheet of glass inside Mise's menu: a hard line across it, and the page behind the words */
+@media screen and (max-width: 1239px) {
+  .brand-mise .side .sidebar > .fn.glass { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
 /* ══ Dec 6 · Food Matrix tables (Tommy, on The Baldwin's Home: "fix sizing issue line breaks, size layout however"). The drawn
    rows were fixed-width flex columns that shrank unevenly: allergen pills stacked into ragged two-line piles that ran into
    the Pairing column, wine names broke mid-name, and the right of the row sat empty under the hover tools. Every look:

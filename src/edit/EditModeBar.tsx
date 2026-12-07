@@ -102,13 +102,25 @@ export function EditModeCard({ onToggle }: { onToggle?: () => void }) {
   );
 }
 
+/** Edit Mode at the top of the phone menu (Dec 6, Tommy: "there is just way too much at the top"). */
+export function EditModeQuick({ onToggle }: { onToggle?: () => void }) {
+  const { can, on, setOn, here } = useEditMode();
+  if (!can || !here) return null;
+  return (
+    <button type="button" className={'side-edit' + (on ? ' on' : '')} aria-pressed={on} onClick={() => { setOn(!on); onToggle?.(); }}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l1-4.2L16.4 4.4a1.8 1.8 0 0 1 2.6 0l.6.6a1.8 1.8 0 0 1 0 2.6L8.2 19 4 20Z" /><path d="M14.5 6.5l3 3" /></svg>
+      <span>{on ? 'Stop Editing' : 'Edit Mode'}</span>
+    </button>
+  );
+}
+
 /** The pen in the top bar (laptops, tablets and phones, where the sidebar is a menu). */
 export function EditModeToggle() {
   const { can, on, setOn, here } = useEditMode();
   if (!can || !here) return null; // Dec 6 (Tommy, on Tips: "what is the edit button"): only where there's something to edit
   return (
     <button type="button" className={'em-toggle' + (on ? ' on' : '')} aria-pressed={on} aria-label={on ? 'Turn off Edit Mode' : 'Turn on Edit Mode'} onClick={() => setOn(!on)}>
-      <Pen size={18} /><span>{on ? 'Editing' : 'Edit'}</span>
+      <Pen size={18} /><span>{on ? 'Done' : 'Edit'}</span>
     </button>
   );
 }
