@@ -433,9 +433,12 @@ html:not(.brand-mise) .yr-what { font-weight: var(--h-weight, 700); font-size: 2
 .yr-key > span { display: inline-flex; align-items: center; gap: 7px; }
 .yr-key b { color: var(--c-ink); font-size: 13px; }
 .yr-trendkey, .yr-ln { display: block; width: 20px; height: 0; border-top: 3px solid var(--yr-trend); border-radius: 2px; }
-.yr-ln.now { border-color: var(--yr-now); } .yr-ln.est { border-top: 3px dashed var(--yr-now); } .yr-ln.if { border-top: 3px dotted var(--yr-if); }
+.yr-ln.now { border-color: var(--yr-now); } .yr-ln.est, .yr-ln.if { border: 0; height: 3px; border-radius: 0; } /* whole dashes and dots, never a cut one */
+.yr-ln.est { background: linear-gradient(90deg, var(--yr-now) 8px, transparent 8px 12px, var(--yr-now) 12px); }
+.yr-ln.if { background: radial-gradient(circle closest-side, var(--yr-if) 96%, transparent) 0 0 / 5px 3px; }
 .yr-linesvg { display: block; width: 100%; overflow: visible; }
 .yr-linesvg text { font: 500 12px var(--font-numbers, var(--font-body)); fill: var(--c-ink-muted); }
+.yr-linesvg .v.n { paint-order: stroke; stroke: var(--c-card); stroke-width: 6px; stroke-linejoin: round; } /* clear of the grid line behind it */
 .yr-linesvg .v { font-size: 14px; font-weight: 600; fill: var(--c-ink); }
 .yr-linesvg .v.if { fill: var(--yr-iftext); }
 .yr-linesvg .grid { stroke: var(--c-line); }
@@ -502,3 +505,8 @@ html:not(.brand-mise) .yr-what { font-weight: var(--h-weight, 700); font-size: 2
 }
 @media screen and (min-width: 901px) and (max-width: 1239px) { .yr-ask { grid-template-columns: 1fr; gap: 20px; } .yr-story b { font-size: 36px; } .yr-days { grid-template-columns: repeat(7, minmax(0, 60px)) auto; } }
 @media (prefers-reduced-motion: reduce) { .yr-bar i { transition: none; } }
+/* Dec 7: the running total's key on phones is a list (line, name, amount), never a wrapped row */
+@media screen and (max-width: 900px) {
+  .yr-key:has(.yr-ln) { display: grid; gap: 12px; }
+  .yr-key:has(.yr-ln) > span { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; }
+}

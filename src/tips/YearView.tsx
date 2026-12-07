@@ -263,8 +263,9 @@ function WhatIf({ usual, full, basis, avg, onAvg, plan, onPlan, wide, actions, r
   );
   const sales = (
     <div className={'yr-sell' + (wide ? '' : ' tip-card')}>
-      {plan.mode === 'goal' && <p>You’d need to {after ? 'take home' : 'make'} <b>{dollars(each)} a shift</b></p>}
-      <p>To {after ? 'take home' : 'make'} {dollars(each)}{plan.mode === 'day' ? ' a week' : ''}, sell about</p>
+      {plan.mode === 'goal'
+        ? <p>That’s <b>{dollars(each)}</b> {after ? 'to keep ' : ''}each shift. Sell about</p>
+        : <p>To {after ? 'take home' : 'make'} {dollars(each)}{plan.mode === 'day' ? ' a week' : ''}, sell about</p>}
       {s ? <b className="tip-money" aria-live="polite">{dollars(s.sales)} {per}</b> : <b className="yr-no">That tip-out takes all of it</b>}
       <p>{s ? `${s1(s.guests, 'guest')} at ${dollars(avg.guest)}, ${pct(avg.tipPct)} tips` : 'Lower the tip-out, or raise your average tip.'} <button type="button" className="yr-link" aria-expanded={edit} onClick={() => setEdit(!edit)}>{edit ? 'Done' : 'Change'}</button></p>
       {edit && <div className="yr-fields">
@@ -362,7 +363,7 @@ function Line({ side, est, gain, today, year, wide }: { side: Side; est: boolean
   const ref = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(wide ? 1016 : 334);
   useLayoutEffect(() => { const el = ref.current; if (!el) return; const on = () => setW(el.clientWidth || 334); on(); const o = new ResizeObserver(on); o.observe(el); return () => o.disconnect(); }, []);
-  const H = wide ? 206 : 236, L = 40, R = wide ? 76 : 10, T = wide ? 14 : 30, B = 24;
+  const H = wide ? 206 : 216, L = 40, R = wide ? 76 : 4, T = wide ? 14 : 10, B = 24;
   const days = (Date.parse(`${year}-12-31`) - Date.parse(`${year}-01-01`)) / 864e5 + 1;
   const now = ((Date.parse(today) - Date.parse(`${year}-01-01`)) / 864e5 + 1) / days;
   const end = est ? side.onPace : side.earned, top = Math.max(end, end + gain, 1);
@@ -380,7 +381,7 @@ function Line({ side, est, gain, today, year, wide }: { side: Side; est: boolean
   return (
     <div className="yr-graph" ref={ref} aria-hidden="true">
       <svg className="yr-linesvg" width={W} height={H}>
-        {Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step).map((v) => <g key={v}><line className="grid" x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} /><text x={0} y={Y(v) + 4}>{v ? axis(v) : '$0'}</text></g>)}
+        {Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step).map((v) => <g key={v}><line className="grid" x1={L} x2={wide ? W - R : W} y1={Y(v)} y2={Y(v)} /><text x={0} y={Y(v) + 4}>{v ? axis(v) : '$0'}</text></g>)}
         {MON.map((m, i) => <text key={i} textAnchor="middle" x={X((i + .5) / 12)} y={H - 5}>{wide ? m : m[0]}</text>)}
         {est && gain !== 0 && <path className="if" d={d([[now, sum], [1, end + gain]])} />}
         {est && <path className="est" d={d([[now, sum], [1, end]])} />}
@@ -388,9 +389,9 @@ function Line({ side, est, gain, today, year, wide }: { side: Side; est: boolean
         <circle className="now" cx={X(now)} cy={Y(sum)} r="5.5" />
         {est && <circle className="end" cx={X(1)} cy={Y(end)} r="4" />}{est && gain !== 0 && <circle className="endif" cx={X(1)} cy={Y(end + gain)} r="4" />}
         {wide && est && <><text className="v" x={X(1) + 12} y={Y(end) + 5 - (near ? up * 9 : 0)}>{k(end)}</text>{gain !== 0 && <text className="v if" x={X(1) + 12} y={Y(end + gain) + 5 + (near ? up * 9 : 0)}>{k(end + gain)}</text>}</>}
-        {(!est || now < .86) && <text className="v n" textAnchor="end" x={X(now) - 10} y={Y(sum) - 10}>{dollars(sum)}</text>}
+        {wide && (!est || now < .86) && <text className="v n" textAnchor="end" x={X(now) - 10} y={Y(sum) - 10}>{dollars(sum)}</text>}
       </svg>
-      <p className="yr-key"><span><i className="yr-ln now" /><span className="yr-t">So far</span></span>{est && <span><i className="yr-ln est" /><span className="yr-t">On pace</span>{!wide && <b className="tip-money yr-t">{k(end)}</b>}</span>}{est && gain !== 0 && <span><i className="yr-ln if" /><span className="yr-t">What If</span>{!wide && <b className="tip-money yr-t">{k(end + gain)}</b>}</span>}</p>
+      <p className="yr-key"><span><i className="yr-ln now" /><span className="yr-t">So far</span>{!wide && <b className="tip-money yr-t">{k(sum)}</b>}</span>{est && <span><i className="yr-ln est" /><span className="yr-t">On pace</span>{!wide && <b className="tip-money yr-t">{k(end)}</b>}</span>}{est && gain !== 0 && <span><i className="yr-ln if" /><span className="yr-t">What If</span>{!wide && <b className="tip-money yr-t">{k(end + gain)}</b>}</span>}</p>
     </div>
   );
 }
