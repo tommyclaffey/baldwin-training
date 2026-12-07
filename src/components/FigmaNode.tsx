@@ -22,6 +22,7 @@ import { ChipsEditor, EditText, PhotoTools, SpecEditor, TagsEditor } from '../ed
 
 // One node of the Figma layout export (see scripts/build-content.mjs).
 export type FNode = {
+  mk?: number; mkh?: number; // Dec 7 (the alignment gate): phones, how far a small leading marker drops to the middle of the first line of its text (-1: one line, centred); a taller marker's height, for the text beside it
   t: 'F' | 'T' | 'R' | 'E' | 'S';
   n?: string; w: number; h: number; x?: number; y?: number; abs?: 1;
   skipTab?: 1; // clickable, but Tab skips it: it repeats a link right beside it
@@ -205,6 +206,8 @@ function boxStyle(node: FNode, parentLm: 'H' | 'V' | undefined, parentH?: number
   if (inFlow && parentLm === 'H' && node.t !== 'T' && node.sh !== 'F' && node.w >= 300) cls.push('big');
   // (a narrow rail, e.g. a timeline dot and line, counts too)
   if (inFlow && parentLm === 'H' && ((node.t !== 'T' && node.w <= 48 && node.h >= 6 && (node.h <= 48 || node.w <= 24)) || (node.t === 'T' && node.w <= 20 && node.h <= 24))) cls.push('marker');
+  if (node.mk !== undefined) { if (node.mk < 0) cls.push('mk-one'); else (st as Record<string, unknown>)['--mk'] = `${node.mk}px`; }
+  if (node.mkh) { cls.push('mk-by'); (st as Record<string, unknown>)['--mkh'] = `${node.mkh}px`; }
   if (node.op !== undefined) st.opacity = node.op;
   if (node.rot) { st.transform = `rotate(${-node.rot}deg)`; st.transformOrigin = 'top left'; }
   return { st, cls };
@@ -266,6 +269,37 @@ function PairLink({ to, children }: { to: string; children: ReactNode }) {
   if (!inLink) return <Link to={to} className="pair-link">{children}</Link>;
   const go = (e: { preventDefault(): void; stopPropagation(): void }) => { e.preventDefault(); e.stopPropagation(); nav(to); };
   return <span role="link" tabIndex={0} className="pair-link" onClick={go} onKeyDown={(e) => { if (e.key === 'Enter') go(e); }}>{children}</span>;
+}
+
+/** The first line of text in a part: its height in px, and whether the part is just one line. */
+function firstLine(n: FNode): { h: number; one: boolean } | null {
+  if (n.t === 'T') { const z = n.z || 14, h = typeof n.lh === 'number' ? n.lh : z * (typeof n.lh === 'string' ? Number(n.lh.replace('%', '')) / 100 : 1.22); return { h, one: (n.s || '').length < 30 && n.h < h * 1.7 }; }
+  const c = (n.c || []).find((x) => !x.abs && x.t !== 'S' && x.t !== 'E'); const f = n.t === 'F' && n.lm && c ? firstLine(c) : null;
+  return f && { h: f.h + (n.pd?.[0] || 0) * 2, one: false };
+}
+/** Dec 7 (the alignment gate): on phones a centred row's text can wrap, so its leading marker (dot, icon, number) sits on the
+ *  middle of the first line, not at the top of the row and not halfway down a paragraph. styles.css .mk-one / .mk-by. */
+function withMarker(kids: FNode[], row: FNode): FNode[] {
+  const [m, t] = kids; if (row.lm !== 'H' || row.ca !== 'C' || !m || !t || m.abs || t.abs || m.t === 'T' || m.w > 48 || m.h < 6 || (m.h > 48 && m.w > 24)) return kids;
+  const f = firstLine(t); if (!f) return kids;
+  if (f.one) return [{ ...m, mk: -1 }, ...kids.slice(1)];
+  return m.h <= f.h + 1 ? [{ ...m, mk: Math.round((f.h - m.h) * 5) / 10 }, ...kids.slice(1)] : [{ ...m, mk: 0 }, { ...t, mkh: m.h }, ...kids.slice(2)];
+}
+/** Dec 7: words drawn on a circle by hand ("30 / min" on the cleaning timer) are centred in it as one group, in any typeface. */
+function inCircles(kids: FNode[]): FNode[] {
+  let out = kids;
+  for (const e of kids) {
+    if (e.t !== 'E' || e.w > 130 || Math.abs(e.w - e.h) > 1 || e.x === undefined || e.y === undefined) continue;
+    const on = out.filter((t) => t.t === 'T' && t.x !== undefined && t.y !== undefined && t.x >= e.x! && t.y >= e.y! && t.x + Math.min(t.w, 20) <= e.x! + e.w && t.y + t.h <= e.y! + e.h + 2);
+    if (!on.length || on.length > 3) continue;
+    // and they read on it: white or ink, whichever stands out more ("min" was grey on red)
+    const top = [...out].reverse().find((c) => c.t === 'E' && c.x === e.x && c.y === e.y && c.w === e.w)?.f?.find((x) => x.c)?.c;
+    const lum = (h: string) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const ink = top && (1.05 / (lum(top) + 0.05) > (lum(top) + 0.05) / 0.0613 ? '#FFFFFF' : '#1E1C1A');
+    const group = { t: 'F', n: 'In circle', x: e.x, y: e.y, w: e.w, h: e.h, lm: 'V', pa: 'C', ca: 'C', gap: 2, c: on.map((t) => ({ ...t, ...(ink ? { f: [{ c: ink }] } : {}), x: undefined, y: undefined, ta: 'C', ar: 'W', sh: 'H', sv: 'H' })) } as FNode;
+    out = [...out.filter((t) => !on.includes(t)), group];
+  }
+  return out;
 }
 
 const padX = (n: FNode) => (n.pd ? n.pd[1] + n.pd[3] : 0);
@@ -605,6 +639,8 @@ function Node({ node: drawn, parentLm, parentH, rootStyle }: { node: FNode; pare
   const holder = chatLookup && !inLink && !chat ? holderTarget(node, chatLookup) : null;
   const plan = chat?.shape === 'card' || holder || arc?.shape === 'card' ? cardPlan(node) : null;
   if (plan && laid) laid = withBand(laid, plan, (chat || holder) && arc ? 2 : 1);
+  if (laid) laid = withMarker(laid, node);
+  if (laid && !node.lm) laid = inCircles(laid);
   let kids: ReactNode = laid?.map((c, i) => (
     // Tonight's sections: the name in each row is live (and editable for a signed-in manager).
     m?.assign && c.t === 'T' && c.s === 'Unassigned'

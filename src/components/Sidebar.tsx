@@ -100,7 +100,7 @@ function withImport(n: FNode): FNode {
 // Team links for managers in the book's sidebar (Nov 11, Tommy: "there is no people button"). Same icons as the admin's.
 const ICON = (d: string) => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="${d}" stroke="#B8AFA3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 (svgs as Record<string, string>)['team-people'] = ICON('M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 10a7 7 0 0 1 14 0M17 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3');
-(svgs as Record<string, string>)['team-signoffs'] = ICON('M3 17c3-4 5-8 7-8s-1 8 1 8 3-5 5-5-1 5 1 5h4M3 21h18');
+(svgs as Record<string, string>)['team-signoffs'] = ICON('M3 14c3-4 5-8 7-8s-1 8 1 8 3-5 5-5-1 5 1 5h4M3 18h18');
 (svgs as Record<string, string>)['team-owed'] = ICON('M12 3c4.5 0 8 1.3 8 3s-3.5 3-8 3-8-1.3-8-3 3.5-3 8-3ZM4 6v6c0 1.7 3.5 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.5 3 8 3s8-1.3 8-3v-6');
 /** Puts a TEAM group (People, Sign-offs with its count) under Home, built from the drawn group label and nav items. */
 function withTeam(n: FNode, signoffs: number, owed = false): FNode {

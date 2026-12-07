@@ -1089,13 +1089,17 @@ body.print-measure .page > .fn [data-name="Body"] > [data-name="Matrix table"] {
 }
 @media screen and (max-width: 859px) {
   /* Markers keep their own size (a number circle doesn't stretch into a pill). */
-  .fx-h:has(> :not(.marker)) > .marker:not(.ftext) { flex: none !important; align-self: flex-start !important; }
+  .fx-h:has(> :not(.marker)) > .marker:not(.ftext) { flex: none !important; }
+  /* A leading one sits on the first line of its text, which may wrap (Dec 7, the alignment gate; FigmaNode withMarker). */
+  .fx-h:has(> :not(.marker)) > .marker:first-child:not(.ftext, .mk-one) { align-self: flex-start !important; margin-top: var(--mk, 0px); }
+  .fx-h > .marker.mk-one { align-self: center !important; }
+  .fx-h > .mk-by { align-self: flex-start !important; min-height: var(--mkh); justify-content: center; align-content: center; }
   /* Stat boxes never squeeze below their content. */
   [data-name="Stats"] { flex-shrink: 0 !important; height: auto !important; overflow: visible !important; }
   /* Allergen Guide: each dish lists the allergens it has as small chips (name + mark). */
   [data-name="Allergen grid"] [data-name^="Row · "] { flex-wrap: wrap !important; height: auto !important; gap: 6px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
   [data-name="Allergen grid"] [data-name^="Row · "] > :first-child { flex: 1 1 100% !important; width: auto !important; height: auto !important; }
-  [data-name="Allergen grid"] [data-label] { flex: 0 0 auto !important; width: auto !important; height: auto !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; gap: 6px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--wash); overflow: visible !important; }
+  [data-name="Allergen grid"] [data-label] { flex: 0 0 auto !important; width: auto !important; height: auto !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; gap: 6px; padding: 3px 7px; border-radius: 999px; background: var(--wash); overflow: visible !important; }
   [data-name="Allergen grid"] [data-label]::before { flex: none; margin: 0; color: var(--ink); letter-spacing: .08em; }
   /* Nov 15 audit #1: the chips used to be hidden (no cell had a label). Each chip is as tall as its words and its mark,
      the mark centred beside the name; the row stays a wrapping line of chips (the stacked-table grid below is for other tables). */
@@ -1236,7 +1240,7 @@ body.print-measure .page > .fn [data-name="Body"] > [data-name="Matrix table"] {
   [data-name="Carousel controls"] > :nth-child(2) { justify-self: start; }
   /* Styles and brands (liqueurs and spirits): the style takes a fixed column, the brands line up beside it. */
   [data-name^="Sub · "] { flex-wrap: nowrap !important; align-items: flex-start !important; gap: 14px !important; }
-  [data-name^="Sub · "] > [data-name="Name"] { flex: 0 0 34% !important; width: auto !important; }
+  [data-name^="Sub · "] > [data-name="Name"] { flex: 0 0 34% !important; width: auto !important; min-width: min-content !important; }
   [data-name^="Sub · "] > .ftext { flex: 1 1 0 !important; width: auto !important; min-width: 0; white-space: normal !important; }
   [data-name^="Sub · "] > .fsvg { margin-top: 2px; }
   /* Hospitality (Our Story): tight cards, label over the line. */
@@ -3487,7 +3491,7 @@ body.eip-lock .em-bar.floating, body.menu-lock .em-bar.floating { display: none;
 .ed-input { display: inline-block; max-width: 100%; min-width: 1ch; vertical-align: top; outline: none; white-space: inherit; overflow-wrap: anywhere; caret-color: #C49A6C; }
 .ed-text.ed-m .ed-input { display: block; }
 .ed-input:empty::before { content: attr(data-ph); opacity: .7; pointer-events: none; }
-.ed-affix { display: inline-block; vertical-align: top; }
+.ed-affix { display: inline-block; vertical-align: top; white-space: pre; } /* (pre: the space in " Station" shows) */
 .ed-text:has(> .ed-input:empty:not(:focus)) > .ed-affix { display: none; } /* "$" only once there's a price */
 .ed-card .ed-text, .ed-text.ed-cell { outline-color: transparent; }
 /* On a copper pill (a dish's tags, a drink's menu price) the box is drawn in ink. */
@@ -5257,6 +5261,54 @@ td > .temp-tag { display: flex; width: max-content; }
 }
 @media (prefers-reduced-motion: reduce) { .ab-toast { transition: none; } }
 
+/* ══ Dec 7 · The alignment gate (tools/align-check.mjs; Tommy: "figure out how I can get you to center and align things properly").
+   What the eye reads as the middle of a label is the middle of its capitals. Archivo draws them a little above the
+   middle of the line, so drawn text in it drops by that much (the box keeps its size). ══ */
+.ftext[style*="font-family: Archivo"] { margin-top: .65px; margin-bottom: -.65px; }
+.ftext[style*="Geist Mono"] { margin-top: .25px; margin-bottom: -.25px; }
+.ftext[style*="Bebas Neue"] { margin-top: .5px; margin-bottom: -.5px; }
+.ftext[style*="Montserrat"] { margin-top: .25px; margin-bottom: -.25px; }
+/* a label and its sentence share a baseline */
+.fx-h[data-name^="Storage"], .fx-h[data-name^="Keg"], .fx-h[data-name="Premium"], .fx-h[data-name="Call"], .fx-h[data-name="Well"] { align-items: baseline !important; }
+/* nothing is cut off: long names wrap, counts keep their room, a garnish stays clear of the pairing */
+.has-video [data-name="Copy"] > .ftext, .fx-v[data-name="Title"] > .ftext, .fx-v[data-name="Head"] > .ftext { max-width: 100%; white-space: normal !important; }
+[data-name="Photos"].marker, [data-name="Videos"].marker, .fx-h[data-name="Media"] { overflow: visible !important; }
+.fx-h[data-name="Title row"] { max-width: 100%; }
+.fx-h[data-name="Title row"] > .ftext:first-child { flex: 0 1 auto !important; min-width: 0; white-space: normal !important; }
+@media (min-width: 860px) { [data-name="Restrooms"] > [data-name="Timer"] { width: 96px !important; flex: none !important; } }
+[data-name="GARNISH"] { box-sizing: border-box; padding-right: 12px !important; }
+/* a small label over a name, in one button or tile */
+.gl-btn > .fx-v, [data-name="Branch"] > [data-name^="Pill"] > .ftext { margin-top: 1px; margin-bottom: -1px; }
+[data-name^="Sibling · "] > :first-child { margin-top: 1px; }
+[data-name^="Sibling · "] > :last-child { margin-bottom: -1px; }
+[data-name="Step nav"] { align-items: stretch !important; }
+.ftext.display + .fx-h:has(> [data-name^="Pill"], .marker), .ftext.display + [data-name^="Pill"] { margin-top: 2px; }
+[data-name^="Pour · "] > [data-name="Name"] > .ftext, [data-name^="Wine · "] > [data-name="Name"] > .ftext { overflow-wrap: break-word; }
+[data-name="Nav · Hospitality Program"] > .fsvg > svg { position: relative; top: -.75px; } /* (the cloche is drawn low) */
+[data-name="Play icon"] > .fsvg > svg { position: relative; top: .5px; }
+.nav-item > .marker:first-child { align-self: center !important; margin-top: 0 !important; } /* (a menu row is one line) */
+/* the tab bar: icon and word are centred together by the word's capitals, whatever the look's typeface */
+@supports (text-box: trim-both cap alphabetic) {
+  html body .tc-av.tc-av:not(:has(img)) { display: inline-block; text-align: center; align-content: center; text-box: trim-both cap alphabetic; }
+  html:not(.brand-mise) .nav-item > .ftext:not(.marker) { text-box: trim-both cap alphabetic; margin-top: 0; margin-bottom: 0; }
+  .tab .tab-label { text-box: trim-both cap alphabetic; } html body .tabbar .tab { gap: 4.5px; padding-bottom: 4.5px; box-sizing: border-box; } }
+@media screen and (max-width: 859px) {
+  /* a manager's wine rows keep room for two buttons, which cut the names ("Chardonn"): narrower price columns */
+  [data-name="Head cells"] > .ftext, [data-name^="Pour · "] > [data-name="Prices"] > .ftext { width: 46px !important; letter-spacing: .04em !important; }
+  [data-name^="Pour · "] > [data-name="Prices"], [data-name="Head cells"] { flex-wrap: nowrap !important; }
+  /* a manager's rows keep room for two buttons: the name gets its own line, the prices sit under it in their columns */
+  [data-name^="Pour · "]:has(> .item-archive) { flex-wrap: wrap !important; row-gap: 6px; }
+  [data-name^="Pour · "]:has(> .item-archive) > [data-name="Name"] { flex: 1 0 100% !important; }
+  [data-name^="Pour · "]:has(> .item-archive) > [data-name="Prices"] { margin-left: auto; }
+  /* J.Baldwin's wide capitals: "INTRODUCTORY" fits its card */
+  html:not(.brand-mise) .mid.hero-flow .ftext.hr-2[style*="Cinzel"] { font-size: 16px !important; letter-spacing: 0 !important; }
+}
+.ftext { font-variant-numeric: lining-nums; } /* (Playfair's old-style 3 hangs below its circle) */
+[data-name="In circle"] { aspect-ratio: 1; } /* (phones let drawn heights go; a circle stays a circle) */
+.fixh[data-name="Number"] { justify-content: center !important; align-items: center !important; padding: 0 !important; }
+.prp-btn > svg:first-child, .prp-pill > svg:first-child, .tip-privacy > svg { margin-top: -1px; }
+.tc-dm-top + * { margin-top: 2px; }
+
 /* ══ Dec 6 (Tommy, on his iPhone: "there is just way too much at the top"): on phones with the tab bar the top bar is the logo
    and the menu. Chat is a tab; light / dark and Edit Mode are in the menu. While Edit Mode is on, its way out stays up here. ══ */
 @media screen and (max-width: 699px) {
@@ -5493,6 +5545,7 @@ td > .temp-tag { display: flex; width: max-content; }
 @media screen and (max-width: 699px) {
   .brand-mise :is(.btn, .mg-btn, .mp-btn, .qb-btn, .hq-btn, .quiz-btn, .tour-btn, .tip-btn, .prp-btn, .em-btn, .ack-btn, .qc-btn) { min-height: 44px; }
   .brand-mise [data-name^="Button"] { min-height: 44px; }
+  .brand-mise .fx-h[data-name^="Button"] { align-items: center !important; } /* (Dec 7: drawn top-aligned, taller here) */
 }
 
 /* ── Chips, tags and pills: capsules (Figma Espresso/Chip); "new" in signal ── */
@@ -5959,7 +6012,7 @@ td > .temp-tag { display: flex; width: max-content; }
    (as the custom looks do); on phones the row bleeds past its edges by the shadow's size and pads back in */
 @media screen and (min-width: 700px) { .brand-mise .fn[data-name="Cards"]:has(> .glass) { overflow: clip !important; overflow-clip-margin: 36px; } }
 @media screen and (max-width: 699px) {
-  .brand-mise .fn[data-name="Cards"]:has(> .glass) { box-sizing: border-box; width: calc(100% + 32px) !important; max-width: none !important; padding: 12px 16px 44px !important; margin: -12px -16px -44px !important; }
+  .brand-mise .fn[data-name="Cards"]:has(> .glass) { box-sizing: border-box; width: calc(100% + 28px) !important; max-width: none !important; padding: 12px 14px 44px !important; margin: -12px -14px -44px !important; }
 }
 
 /* ══ Dec 6 (Mise dark, the parts text checks miss: icons, boxes, edges, tracks) ══ */
@@ -6602,7 +6655,7 @@ html:not(.brand-mise) .admin-side nav .admin-count, html:not(.brand-mise) .admin
 .look-glass.look-roles .em-card-body { color: color-mix(in srgb, var(--c-on-inverse-label) 78%, white); }
 /* Dec 6 (the glass audit): on phones, Home's row of glass cards bleeds past its edges by the shadow's size and pads back in */
 @media screen and (max-width: 699px) {
-  .look-glass .fn[data-name="Cards"]:has(> .glass) { box-sizing: border-box; width: calc(100% + 32px) !important; max-width: none !important; padding: 12px 16px 44px !important; margin: -12px -16px -44px !important; }
+  .look-glass .fn[data-name="Cards"]:has(> .glass) { box-sizing: border-box; width: calc(100% + 28px) !important; max-width: none !important; padding: 12px 14px 44px !important; margin: -12px -14px -44px !important; }
 }
 
 /* ── Dec 6, phone fixes (as Mise's): Edit is glass like the buttons beside it; card shadows fade out inside the 16 px they sit
