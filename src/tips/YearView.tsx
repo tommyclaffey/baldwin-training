@@ -397,6 +397,6 @@ function Line({ side, est, gain, today, year, wide }: { side: Side; est: boolean
 }
 /** The graphs in words, for a screen reader. */
 function MonthTable({ side, est, year }: { side: Side; est: boolean; year: number }) {
-  return <table className="sr-only"><caption>Tips by month, {year}</caption><thead><tr><th scope="col">Month</th><th scope="col">Logged</th>{est && <th scope="col">Estimate still to come</th>}</tr></thead>
-    <tbody>{MONTHS.map((m, i) => <tr key={m}><th scope="row">{m}</th><td>{dollars(side.months[i])}</td>{est && <td>{side.est[i] > 0 ? about(side.est[i]) : 'none'}</td>}</tr>)}</tbody></table>;
+  return <div className="sr-only"><table><caption>Tips by month, {year}</caption><thead><tr><th scope="col">Month</th><th scope="col">Logged</th>{est && <th scope="col">Estimate still to come</th>}</tr></thead>
+    <tbody>{MONTHS.map((m, i) => <tr key={m}><th scope="row">{m}</th><td>{dollars(side.months[i])}</td>{est && <td>{side.est[i] > 0 ? about(side.est[i]) : 'none'}</td>}</tr>)}</tbody></table></div>;
 }

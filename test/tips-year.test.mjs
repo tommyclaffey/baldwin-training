@@ -175,6 +175,7 @@ test('browser: the year, the What If on one bar, Before / After Tip-Out, typing,
       for (const w of ['Line', 'Best Shifts', 'Breakdown']) { await click(w); await sleep(150); await lined(`${demo} phone, ${w}`); }
       await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1024, deviceScaleFactor: 1, mobile: false });
       await go('/tips?view=year'); assert.ok(await until(`!!document.querySelector('.yr-hero')`)); await ev('document.fonts.ready.then(()=>1)'); await lined(`${demo} desktop`);
+      assert.ok(await ev(`document.documentElement.scrollHeight - document.querySelector('.shell').getBoundingClientRect().height < 2`), 'nothing hidden stretches the page past the side menu');
       if (full > 0) { const was = await ev(`document.querySelector('.yr-story').textContent`); await click('Try It'); await sleep(200); assert.notEqual(await ev(`document.querySelector('.yr-story').textContent`), was); for (const w of ['By Day', 'Start from a goal instead']) { await click(w); await sleep(150); await lined(`${demo} desktop, ${w}`); } }
       await ev(`document.querySelector('[aria-label="Earlier year"]').click()`); assert.ok(await until(`/Earned in/.test(document.querySelector('.yr-hero')?.textContent)`)); assert.equal(await ev(`document.querySelectorAll('.yr-ask,.yr-bar').length`), 0, 'a past year has no estimate');
       assert.ok(await ev(`document.body.textContent.includes('A personal record, not payroll.')`));
