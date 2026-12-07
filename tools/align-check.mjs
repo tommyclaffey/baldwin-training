@@ -119,7 +119,7 @@ export function judge({ items, groups }, ink) {
       for (const l of t.L) {
         const q = t.em ? { x: l.x, y: l.b - t.cap, r: l.x + l.w, b: l.b } : ink(l.x - 1, l.y - 2, l.w + 2, l.h + 4); if (!q) continue; // (emoji are coloured: their box)
         l.ink = q; l.top = Math.max(q.y, l.b - t.cap - .5); l.bot = Math.min(q.b, l.b + .25); if (l.bot <= l.top || (t.flat && !t.em && Math.abs(q.b - l.b) < t.fs * .4)) { l.top = Math.max(q.y, q.b - t.cap - 1); l.bot = q.b; } // (no tails: the ink itself)
-        if (t.L.length === 1 && /^\d+$/.test((t.t || '').trim())) { l.top = q.y; l.bot = q.b; } // (figures have no tails, and some faces draw them taller than the capitals)
+        if (t.L.length === 1 && t.fs >= 18 && /^\d+$/.test((t.t || '').trim())) { l.top = q.y; l.bot = q.b; } // (big figures have no tails, and some faces draw them taller than the capitals; a small count can have the icon behind it in its ink)
       }
       t.L = t.L.filter((l) => l.ink); if (!t.L.length) { t.gone = true; continue; }
       t.ix = Math.min(...t.L.map((l) => l.ink.x)); t.ir = Math.max(...t.L.map((l) => l.ink.r)); t.it = t.L[0].top; t.ib = t.L[t.L.length - 1].bot; t.fullB = t.L[t.L.length - 1].ink.b; t.fullT = t.L[0].ink.y;

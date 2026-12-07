@@ -71,6 +71,10 @@ test('browser: toggle there and back keeps its icon and the status bar; one ring
     const tools = `[...document.querySelectorAll('.mobile-tools > *')].filter(e=>e.offsetWidth).map(e=>e.className.split(' ')[0]).join()`;
     assert.equal(await ev(tools), 'menu-btn');
     assert.deepEqual(await ev(`(()=>{const s=document.querySelector('.side').getBoundingClientRect();return [...document.querySelectorAll('.side-quick button')].map(b=>[b.textContent,b.scrollWidth<=b.clientWidth&&b.getBoundingClientRect().right<=s.right-12])})()`), [['Dark Mode', true], ['Edit Mode', true]]);
+    // Dec 7: the message box in Team Chat can be tapped (the tab bar used to cover it)
+    await send('Page.navigate', { url: `${base}/team-chat/foh` }); assert.ok(await until(`!!document.querySelector('.tc-compose textarea')`));
+    assert.ok(await until(`(()=>{const c=document.querySelector('.tc-compose').getBoundingClientRect();return c.height>0&&c.bottom<=innerHeight-84&&document.documentElement.scrollHeight<=innerHeight+1})()`), 'the message box is above the tab bar, and the page does not scroll');
+    await send('Page.navigate', { url: `${base}/food-matrix` }); assert.ok(await until(`!!document.querySelector('.em-toggle')`));
     await ev(`document.querySelector('.em-toggle').click()`); // Edit Mode on, then to Tips
     await send('Page.navigate', { url: `${base}/tips` });
     assert.ok(await until(`[...document.querySelectorAll('.tip button')].some(b=>/Log a Shift/.test(b.textContent))`));

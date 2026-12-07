@@ -5316,6 +5316,13 @@ td > .temp-tag { display: flex; width: max-content; }
 @media screen and (max-width: 699px) {
   html body.has-tabbar .mobile-tools :is(.chat-btn, .theme-toggle.bar-theme, .em-toggle:not(.on)) { display: none; }
 }
+/* Dec 7: Team Chat's message box sits above the tab bar (the bar covered it, so it couldn't be tapped) */
+@media screen and (max-width: 699px) {
+  html body.has-tabbar .tc.tc-page { height: calc(100dvh - var(--tc-top, 0px) - var(--tb, 0px)); min-height: 360px; }
+  html body.has-tabbar .shell:has(.tc-page) { min-height: 0; } /* (and the page itself doesn't scroll) */
+  html body.has-tabbar .tc .tc-room-head .tc-titles { margin-left: 8px; } /* (clear of the green dot) */
+  .look-roles .tc .tc-hash-big { margin-top: -1.5px; }
+}
 .side-quick { display: none; }
 @media screen and (max-width: 699px) {
   html body.has-tabbar .side-quick { display: flex; gap: 8px; box-sizing: border-box; width: 100%; max-width: 264px; padding: 16px 20px 4px; }
