@@ -5316,6 +5316,13 @@ td > .temp-tag { display: flex; width: max-content; }
 @media screen and (max-width: 699px) {
   html body.has-tabbar .mobile-tools :is(.chat-btn, .theme-toggle.bar-theme, .em-toggle:not(.on)) { display: none; }
 }
+/* Dec 8 (Tommy: "a little gradient so it doesn't have content behind the dock"): the page fades out just above the tab bar and
+   is clear behind it, in every look. Not where nothing runs behind it (Team Chat) or a page fades on its own (Tips' Log a Shift). */
+@media screen and (max-width: 699px) {
+  body.has-tabbar::after { content: ''; position: fixed; z-index: 59; left: 0; right: 0; bottom: 0; height: calc(var(--tb, 84px) + 28px); pointer-events: none;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--c-page) 90%, transparent) 28px, var(--c-page) 48px); }
+  body.has-tabbar:is(.menu-lock, :has(.tc-page, .tip-dock, .qm-scrim, .modal-back, .tip-sheet-back, [aria-modal="true"]))::after { display: none; }
+}
 /* Dec 7: Team Chat's message box sits above the tab bar (the bar covered it, so it couldn't be tapped) */
 @media screen and (max-width: 699px) {
   html body.has-tabbar .tc.tc-page { height: calc(100dvh - var(--tc-top, 0px) - var(--tb, 0px)); min-height: 360px; }

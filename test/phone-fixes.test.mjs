@@ -71,6 +71,9 @@ test('browser: toggle there and back keeps its icon and the status bar; one ring
     const tools = `[...document.querySelectorAll('.mobile-tools > *')].filter(e=>e.offsetWidth).map(e=>e.className.split(' ')[0]).join()`;
     assert.equal(await ev(tools), 'menu-btn');
     assert.deepEqual(await ev(`(()=>{const s=document.querySelector('.side').getBoundingClientRect();return [...document.querySelectorAll('.side-quick button')].map(b=>[b.textContent,b.scrollWidth<=b.clientWidth&&b.getBoundingClientRect().right<=s.right-12])})()`), [['Dark Mode', true], ['Edit Mode', true]]);
+    // Dec 8: the page fades out behind the tab bar (not in Team Chat, where nothing runs behind it), and the fade never takes a tap
+    const fade = `(()=>{const c=getComputedStyle(document.body,'::after');return [c.display!=='none'&&c.content!=='none'&&/gradient/.test(c.backgroundImage),c.pointerEvents].join()})()`;
+    await ev(`document.body.classList.remove('menu-lock');document.querySelectorAll('[aria-modal]').forEach(e=>e.removeAttribute('aria-modal'))`); assert.equal(await ev(fade), 'true,none');
     // Dec 7: the message box in Team Chat can be tapped (the tab bar used to cover it)
     await send('Page.navigate', { url: `${base}/team-chat/foh` }); assert.ok(await until(`!!document.querySelector('.tc-compose textarea')`));
     assert.ok(await until(`(()=>{const c=document.querySelector('.tc-compose').getBoundingClientRect();return c.height>0&&c.bottom<=innerHeight-84&&document.documentElement.scrollHeight<=innerHeight+1})()`), 'the message box is above the tab bar, and the page does not scroll');
