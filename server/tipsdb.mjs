@@ -25,5 +25,9 @@ export function migrateTips(db) {
   // shifts leave them at 0.
   const cols = db.prepare('PRAGMA table_info(tip_shifts)').all().map((c) => c.name);
   if (!cols.includes('total_cents')) db.exec('ALTER TABLE tip_shifts ADD COLUMN total_cents INT');
+  // Dec 8 (Tips → Year from day one): the usual week someone types before they have 4 weeks of shifts. Empty for everyone else.
+  const prefs = db.prepare('PRAGMA table_info(tip_prefs)').all().map((c) => c.name);
+  if (!prefs.includes('week_shifts')) db.exec('ALTER TABLE tip_prefs ADD COLUMN week_shifts INT');
+  if (!prefs.includes('week_each')) db.exec('ALTER TABLE tip_prefs ADD COLUMN week_each INT');
   db.exec('UPDATE tip_shifts SET total_cents = cash_cents + card_cents WHERE total_cents IS NULL');
 }

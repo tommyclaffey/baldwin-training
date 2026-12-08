@@ -44,3 +44,23 @@ export function dollars(c: number, { sign = false } = {}) {
   return `${c < 0 && d ? '−' : sign && d ? '+' : ''}$${String(d).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 }
 export const pct = (bp: number) => `${String(Math.round(bp) / 100)}%`;
+
+/* Dec 8: the year from a usual week they typed, until they have 4 weeks of shifts. The same sum as the server's:
+   earned + a week × the weeks left until Dec 31 (a fraction, by days). Never "4 weeks a month". */
+export type Week = { shifts: number; each: number };
+/** Tips → what's kept after the tip-out. The other way round from tipsFor. */
+export const keptOf = (tips: number, a: Averages) => Math.max(0, tips * (a.outOf === 'tips' ? 1 - a.outPct / 10000 : 1 - a.outPct / a.tipPct));
+const NIGHTS = [5, 4, 3, 6, 2, 1, 0]; // By Day starts them on Saturday, Friday, Thursday… They can move it.
+export function guessOf(week: Week, earned: number, basis: Basis, a: Averages, today: string, daysLeft: number) {
+  const each = Math.round((basis === 'after' ? keptOf(week.each, a) : week.each) / 100) * 100;
+  const avgWeek = each * week.shifts, more = Math.round((avgWeek * daysLeft) / 7);
+  const usual = Array<number>(7).fill(0), est = Array<number>(12).fill(0);
+  for (let i = 0; i < week.shifts; i++) usual[NIGHTS[i % 7]] += each;
+  const t = Date.parse(today + 'T12:00:00Z');
+  for (let d = 1; d <= daysLeft; d++) est[new Date(t + d * 864e5).getUTCMonth()] += more / daysLeft;
+  for (let i = 0; i < 12; i++) est[i] = Math.round(est[i]);
+  est[11] += more - sum(est); // the last cents go to December, so the months add up
+  return { each, avgWeek, onPace: earned + more, usual, est };
+}
+/** "$1,000 a week × 21.6 weeks left in 2026": where On pace for comes from. */
+export const howWords = (avgWeek: number, daysLeft: number, year: number) => { const n = Math.round((daysLeft / 7) * 10) / 10; return `${dollars(avgWeek)} a week × ${n} ${n === 1 ? 'week' : 'weeks'} left in ${year}`; };

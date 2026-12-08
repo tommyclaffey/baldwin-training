@@ -121,6 +121,7 @@ function TipsList() {
             <li><span>2</span>Tip-out and what’s still owed come off, so you see what you walked with</li>
             <li><span>3</span>Add hours if you like, to see your hourly</li>
           </ol>
+          <Link to="/tips?view=year" className="tip-btn tip-firstyear">See Where Your Year Is Headed</Link>
         </section>
         <Link to="/tips/owed" className="tip-owedcard">
           <span className="tip-label">Owed to You</span>

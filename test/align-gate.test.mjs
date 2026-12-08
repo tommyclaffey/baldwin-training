@@ -32,7 +32,7 @@ test('browser: core screens line up, in three looks, and the gate still sees the
   try {
     await Promise.all([
       run({ look: 'mise', width: 402 }, [['/', dot], '/recipe/seared-scallops', '/spirit/gin', '/allergen-guide', ['/tips/owed', owed], '/tips?view=year', ['/tips?view=year', whatIf], '/tips?view=year&details=1']),
-      run({ look: 'mise', width: 402, role: 'manager', mode: 'dark' }, [['/recipe/seared-scallops', edit], '/the-bar/wine', '/admin', '/admin/people', '/prep']),
+      run({ look: 'mise', width: 402, role: 'manager', mode: 'dark' }, [['/recipe/seared-scallops', edit], '/the-bar/wine', '/admin', '/admin/people', '/prep', '/tips?view=year']),
       run({ look: 'baldwin', width: 402 }, [['/cleanliness', timer], '/food-matrix', '/classic/martini', '/quizzes', '/tips?view=year']),
       run({ look: 'baldwin', width: 1440, role: 'manager' }, ['/', '/cleanliness', '/step-1/greet', '/admin']),
       run({ look: 'jbaldwins', width: 402 }, ['/sommelier-program', '/steps-of-service', '/tips']),

@@ -347,7 +347,6 @@ a.tip-stat.dark small { color: var(--c-on-inverse); font-weight: 600; }
 .yr-story .if b, .yr-line.if b { color: var(--yr-iftext); }
 .yr-story .off .yr-dot { background: none; border: 1.5px solid var(--tip-edge); }
 .yr-story:last-child { margin-bottom: 0; }
-.yr-story:has(.yr-wait) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); margin-bottom: 0; }
 .yr-bar { display: flex; gap: 3px; height: 28px; border-radius: 999px; overflow: hidden; }
 .yr-bar i { flex: 0 1 0; min-width: 3px; border-radius: 4px; transition: flex-grow .25s ease; }
 .yr-bar .now { background: var(--yr-now); }
@@ -357,11 +356,14 @@ a.tip-stat.dark small { color: var(--c-on-inverse); font-weight: 600; }
 .yr-bar .room { background: var(--yr-track); }
 .yr-bar i:first-child { border-radius: 999px 4px 4px 999px; }
 .yr-bar i:last-child { border-radius: 4px 999px 999px 4px; }
-.yr-wait { display: flex; flex-direction: column; gap: 10px !important; }
-.yr-wait h3 { font: 600 20px/1.2 var(--font-body); }
-.yr-weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.yr-weeks i { height: 8px; border-radius: 99px; background: var(--yr-track); }
-.yr-weeks .on { background: var(--yr-now); }
+/* Dec 8: the usual week someone new types in */
+.tip-firstyear { margin-top: 20px; }
+.yr-usual { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 32px; align-items: center; }
+.yr-usual > div:first-child { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+.yr .yr-see { background: var(--c-ink) !important; border-color: var(--c-ink) !important; color: var(--c-page) !important; }
+.yr-usualrow { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 20px; }
+.yr-usualrow > div { display: flex; flex-direction: column; gap: 5px; }
+.yr-usualrow b { font-size: 15px; font-weight: 600; line-height: 1.2; } .yr-usualrow small { font-size: 14px; line-height: 1.4; color: var(--c-ink-muted); }
 .yr-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
 .yr-line > b { font-size: 20px; line-height: 1.2; }
 
@@ -386,7 +388,7 @@ html:not(.brand-mise) .yr-what { font-weight: var(--h-weight, 700); font-size: 2
 .yr-step button { display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--c-ink); cursor: pointer; }
 .yr-step button:disabled { opacity: .35; cursor: default; }
 .yr-step input, .yr-day input { width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--yr-iftext); text-align: center; font: 600 18px/44px var(--font-numbers, var(--font-body)); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.02em; }
-html:not(.brand-mise) :is(.yr-step, .yr-day) input { box-sizing: border-box; padding-top: 2px; } /* (Archivo and Montserrat draw figures a little high) */
+html:not(.brand-mise) :is(.yr-step, .yr-day) input { box-sizing: border-box; padding-top: 1px; } /* (Archivo and Montserrat draw figures a little high) */
 .brand-mise .yr :is(.yr-step, .yr-day) input { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; }
 .yr .yr-step input:focus-visible, .yr .yr-day input:focus-visible { outline: none !important; box-shadow: none; }
 .yr-step:focus-within:has(input:focus) { box-shadow: 0 0 0 2px var(--c-ink); }
@@ -470,7 +472,9 @@ html:not(.brand-mise) :is(.yr-step, .yr-day) input { box-sizing: border-box; pad
   .yr-hero, .yr-result { display: flex; flex-direction: column; gap: 12px; }
   .yr-big { font-size: 46px; line-height: 1; letter-spacing: -.02em !important; }
   .yr-bar { height: 22px; }
-  .yr-wait { padding-top: 14px; border-top: 1px solid var(--c-line); }
+  .yr-how { margin: -10px 0 0 20px; font-size: 13px; line-height: 1.4; color: var(--c-ink-muted); }
+  .yr-usual { grid-template-columns: minmax(0, 1fr); gap: 8px; } .yr-usual .yr-what { font-size: 28px; } html:not(.brand-mise) .yr-usual .yr-what { font-size: 20px; }
+  .yr-see { width: 100%; min-height: 48px; font-size: 16px; }
   .yr-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px 12px 18px; color: var(--c-ink); font: 600 15px/1.2 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
   .yr-row > span { display: inline-flex; align-items: center; gap: 6px; }
   .yr-row > span:first-child { flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
