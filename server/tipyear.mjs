@@ -1,20 +1,16 @@
-// Tips → Year (Dec 6, Tommy approved Figma 09 · Idea Board → 55b, 1138:5223: "everything else is approved"). One story:
-// Earned so far → On pace for → With your What If. The page's own numbers come from here; the What If sums are in
-// src/tips/whatif.ts (the same file the screen and the tests use). Whole cents throughout.
+// Tips → Year. Dec 8 (Tommy; Figma 09 · Idea Board → 55d, 1154:5403): the What If is a 52-week salary, never the rest of this
+// year. "Like a grade in Canvas: if I were to get 100% on this next assignment, how would that change my grade?"
+//   Now      their average week × 52       What if  (average week + the extra shifts) × 52       (a month is the year ÷ 12)
+// The page's own numbers come from here; the sums are in src/tips/whatif.ts (the same file the screen and the tests use).
 //
-// THE ESTIMATE, defined once:
+// THE AVERAGE WEEK, defined once:
 //   today        the store's Detroit date (tips.mjs dayOf), like every Tips day.
-//   earned       every shift logged in the year, today included.
 //   window       the last 8 weeks = the 56 days ending today. Someone who started later than that: the days since their
-//                first shift, that day included. Weeks off inside it count (as weeks with nothing), so time off slows the pace.
+//                first shift, that day included. Weeks off inside it count (as weeks with nothing).
 //   avgWeek      the window's tips ÷ (its days ÷ 7).
-//   weeksLeft    (days after today, up to and including Dec 31) ÷ 7, as a fraction. Leap years need nothing special: it counts days.
-//   onPace       earned + avgWeek × weeksLeft, rounded to the cent. (The screen shows it to the nearest $100, with "~".)
-//   fullWeeks    weeksLeft rounded down. What If only counts full weeks: an extra shift a week can be worked that many times.
-//   when         real shifts are used from 28 days after the first shift ever logged (readyOn). A past year has no estimate.
-//   usual week   Dec 8 (Tommy couldn't find where to put his numbers in: the page hid them for 4 weeks). Until readyOn, someone can
-//                type a usual week (settings.week: shifts a week × tips each, before tip-out). Same sum, × the weeks left in the
-//                year (whatif.ts guessOf). Their real shifts take over on readyOn. Works with no shifts logged at all.
+//   when         real shifts are used from 28 days after the first shift ever logged (readyOn). Until then, and after 8 weeks
+//                with nothing logged, someone types a usual week (settings.week: shifts a week × tips each, before tip-out).
+//   earned       what was really logged in the year: its own row and the Details. A past year shows only that.
 // Every figure comes twice: `before` tip-out (total tips) and `after` it (total − the tip-out really logged).
 //
 // Private like the rest of Tips (needOwnTips on every route; WHERE user_id = them; never in the export; gone at the purge).
@@ -26,13 +22,11 @@ const between = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(
 export const WINDOW = 56, READY = 28;
 const dow = (iso) => (new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7; // Monday 0 … Sunday 6
 
-/** The estimate's calendar for a person whose first shift was `first`: what counts, what's left. */
+/** For a person whose first shift was `first`: which days the average week counts, and when it's theirs to use. */
 export function calendar(today, first) {
-  const end = today.slice(0, 4) + '-12-31';
   const days = Math.min(WINDOW, between(first, today) + 1);
-  const daysLeft = between(today, end);
   const readyOn = addDays(first, READY);
-  return { from: addDays(today, 1 - days), days, daysLeft, weeksLeft: daysLeft / 7, fullWeeks: Math.floor(daysLeft / 7), readyOn, daysToReady: Math.max(0, between(today, readyOn)) };
+  return { from: addDays(today, 1 - days), days, readyOn, daysToReady: Math.max(0, between(today, readyOn)) };
 }
 /** The month-by-month trend: a straight line through whole months. Needs three. `per` = cents a month. */
 export function trendOf(points) {
@@ -44,26 +38,20 @@ export function trendOf(points) {
 }
 const monthOf = (iso) => +iso.slice(5, 7) - 1;
 
-/** One side of the page (before or after tip-out). `rows` = the year's shifts, `recent` = the estimate window's, as { day, part, v }. */
+/** One side of the page (before or after tip-out). `rows` = the year's shifts, `recent` = the average week's window, as { day, part, v }. */
 export function side(rows, recent, { year, today, current, cal, first }) {
   const earned = rows.reduce((s, r) => s + r.v, 0);
   const months = Array(12).fill(0);
   for (const r of rows) months[monthOf(r.day)] += r.v;
-  const est = Array(12).fill(0);
   const usual = Array(7).fill(0);
-  let avgWeek = 0, onPace = earned;
+  let avgWeek = 0;
   if (current) {
     const weeks = cal.days / 7;
     for (const r of recent) usual[dow(r.day)] += r.v;
     const sum = usual.reduce((s, v) => s + v, 0);
     avgWeek = Math.round(sum / weeks);
-    onPace = earned + Math.round((sum / weeks) * cal.weeksLeft);
     for (let i = 0; i < 7; i++) usual[i] = Math.round(usual[i] / weeks / 100) * 100; // the usual week, in whole dollars
-    // the estimate by month, by its days; the last cents go to December so the months add up to On pace for
-    const perDay = cal.daysLeft ? (onPace - earned) / cal.daysLeft : 0;
-    for (let d = 1; d <= cal.daysLeft; d++) est[monthOf(addDays(today, d))] += perDay;
-    for (let i = 0; i < 12; i++) est[i] = Math.round(est[i]);
-    est[11] += onPace - earned - est.reduce((s, v) => s + v, 0);
+    usual[usual.indexOf(Math.max(...usual))] += Math.round(avgWeek / 100) * 100 - usual.reduce((s, v) => s + v, 0); // and its days add up to it
   }
   // whole months only: not this one, and not the one they started in (unless they started on its first day)
   const points = [];
@@ -76,7 +64,7 @@ export function side(rows, recent, { year, today, current, cal, first }) {
   for (const r of rows) { const k = dow(r.day) + r.part; const b = by.get(k) || { dow: dow(r.day), part: r.part, n: 0, sum: 0 }; b.n++; b.sum += r.v; by.set(k, b); }
   const all = [...by.values()].map((b) => ({ dow: b.dow, part: b.part, count: b.n, avg: Math.round(b.sum / b.n) })).sort((a, b) => b.avg - a.avg || a.dow - b.dow);
   const often = all.filter((b) => b.count > 1); // one great night isn't a pattern
-  return { earned, avgWeek, onPace, usual, months, est, trend: trendOf(points), best: (often.length ? often : all).slice(0, 6) };
+  return { earned, avgWeek, usual, months, trend: trendOf(points), best: (often.length ? often : all).slice(0, 6) };
 }
 
 export function yearPage(db, u, q = {}, today = dayOf()) {
@@ -109,7 +97,7 @@ export function yearPage(db, u, q = {}, today = dayOf()) {
   return {
     ...base, prev, next,
     since: rows.length && bounds.a > `${year}-01-01` && bounds.a.slice(0, 4) === String(year) ? bounds.a : `${year}-01-01`,
-    estimate: current ? { ready: cal.daysToReady === 0, readyOn: bounds.a ? cal.readyOn : null, daysToReady: cal.daysToReady, days: cal.days, daysLeft: cal.daysLeft, fullWeeks: cal.fullWeeks } : null,
+    estimate: current ? { ready: cal.daysToReady === 0, readyOn: bounds.a ? cal.readyOn : null, daysToReady: cal.daysToReady, days: cal.days } : null,
     before, after,
     ownOut: tips > 0 ? Math.min(6000, Math.round((out / tips) * 100) * 100) : 0, // their own tip-out, whole % of tips, in hundredths of a %
     breakdown: { total: before.earned, tipout, stillOwed, walked: after.earned - stillOwed, shifts: rows.length, minutes, hourly: minutes ? Math.round((timed * 60) / minutes) : null },
@@ -129,7 +117,7 @@ const whole = (v, min, max, what) => { if (!Number.isInteger(v) || v < min || v 
 /** A What If: { mode: 'shift', extra, each } · { mode: 'day', days: [Mon…Sun change in cents] } · { mode: 'goal', goal, extra } · null. */
 export function readPlan(p) {
   if (p === null || p === undefined) return null;
-  if (p.mode === 'shift') return { mode: 'shift', extra: whole(p.extra, 1, 7, 'Extra shifts'), each: whole(p.each, 0, 1_000_000, 'Tips each shift') };
+  if (p.mode === 'shift') return { mode: 'shift', extra: whole(p.extra, 0, 7, 'Extra shifts'), each: whole(p.each, 0, 1_000_000, 'Tips each shift') };
   if (p.mode === 'goal') return { mode: 'goal', goal: whole(p.goal, 100, 50_000_000, 'The goal'), extra: whole(p.extra, 1, 7, 'Extra shifts') };
   if (p.mode === 'day' && Array.isArray(p.days) && p.days.length === 7) return { mode: 'day', days: p.days.map((d) => whole(d, -1_000_000, 1_000_000, 'A day’s tips')) };
   return no(400, 'That What If isn’t one this can keep.');

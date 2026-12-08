@@ -1,25 +1,23 @@
-// Tips → Year (Dec 6; Tommy approved Figma 09 · Idea Board → 55b, 1138:5223). One story, three steps:
-//   1 Your year   Earned so far → On pace for → With your What If, on one bar (desktop 1138:5227, phone 1138:5765, 1138:5911)
-//   2 What If     only moves the end of that bar. Per Shift or By Day, or from a goal (1138:6062, 1140:5314, 1142:5480)
-//   Dec 8 (55c, 1153:5351): no 4-week wait. Someone new types a usual week on the page and gets the same year and What If from
-//   it; their real shifts take over after 4 weeks. Works before the first shift is logged.
-//   3 Details     Months, Best Shifts, Breakdown, one at a time (on a phone behind a tap, 1138:6232)
-// The numbers: server/tipyear.mjs (the estimate, defined there once) and whatif.ts (the What If sums). Before / After Tip-Out
-// switches every one of them. Inputs are a grid (labels left, one size of control right), never a sentence.
+// Tips → Year: what you make now, and what if (Dec 8; Tommy approved Figma 09 · Idea Board → 55d, 1154:5407, 1154:5549).
+//   1 Now next to What if   the year, the month and the week, side by side, like a grade in Canvas. A salary: a week × 52
+//   2 The What If           right under it, and every change moves the numbers. Per shift, by day, or from a goal for the year
+//   3 Earned in 2026        what was really logged, then Months, Best Shifts and Breakdown (on a phone behind a tap)
+// Someone new types a usual week first; their real shifts take over after 4 weeks. The average week: server/tipyear.mjs. The
+// sums: whatif.ts. Before / After Tip-Out switches every number. Inputs are a grid (labels left, one size of control right).
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { Toast, useLoad } from '../prep/ui';
 import { FOOTNOTE, hoursOf, money, monthDay, partWord } from './data';
-import { DemoData, ErrorBox, Ico, Loading, PrivacyPill, Sheet, useWide } from './ui';
-import { about, dollars, eachFor, gainOf, guessOf, howWords, pct, perWeek, sell, weekOf, type Averages, type Basis, type Plan, type Week } from './whatif';
+import { DemoData, ErrorBox, Ico, Loading, PrivacyPill, useWide } from './ui';
+import { dollars, eachFor, guessOf, payOf, payWith, pct, sell, weekOf, WEEKS, type Averages, type Basis, type Pay, type Plan, type Week } from './whatif';
 import { closedError, Closed, Crumbs, LogShift, Title } from './TipsPage';
 
-type Side = { earned: number; avgWeek: number; onPace: number; usual: number[]; months: number[]; est: number[]; trend: { from: number; to: number; start: number; end: number; per: number } | null; best: { dow: number; part: 'lunch' | 'dinner'; count: number; avg: number }[] };
+type Side = { earned: number; avgWeek: number; usual: number[]; months: number[]; trend: { from: number; to: number; start: number; end: number; per: number } | null; best: { dow: number; part: 'lunch' | 'dinner'; count: number; avg: number }[] };
 type Settings = { basis: Basis; tipPct: number; guest: number; outPct: number | null; outOf: 'tips' | 'sales'; plan: Plan | null; week: Week | null };
 type YearData = {
   today: string; year: number; current: boolean; prev: number | null; next: number | null; any: boolean; positions: string[]; position: string; settings: Settings;
-  since: string; estimate: { ready: boolean; readyOn: string | null; daysToReady: number; days: number; daysLeft: number; fullWeeks: number } | null;
+  since: string; estimate: { ready: boolean; readyOn: string | null; daysToReady: number; days: number } | null;
   before: Side; after: Side; ownOut: number; breakdown: { total: number; tipout: number; stillOwed: number; walked: number; shifts: number; minutes: number; hourly: number | null };
 };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -34,10 +32,9 @@ export function YearHome({ toggles }: { toggles: ReactNode }) {
   const year = sp.get('year') || '';
   const { data, error, load, setData } = useLoad<YearData>(`/api/tips/year${year ? '?year=' + year : ''}`);
   const wide = useWide();
-  const [sheet, setSheet] = useState<'log' | 'whatif' | null>(null);
+  const [sheet, setSheet] = useState<'log' | null>(null);
   const [toast, setToast] = useState('');
   const [saveError, setSaveError] = useState('');
-  const [draft, setDraft] = useState<Plan | null>(null); // desktop: the fields before Try It
   const saving = useRef<{ t: number; body: Partial<Settings> } | null>(null);
   const details = !wide && sp.get('details') === '1';
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [details]);
@@ -55,13 +52,13 @@ export function YearHome({ toggles }: { toggles: ReactNode }) {
     saving.current = { body: { ...was?.body, ...body }, t: window.setTimeout(() => void flush(), 500) };
   };
   const avg: Averages = { tipPct: set.tipPct, guest: set.guest, outPct: set.outPct ?? data.ownOut, outOf: set.outOf };
-  const e = data.estimate, full = e?.fullWeeks ?? 0;
-  const guess = e && !e.ready && set.week ? guessOf(set.week, data[basis].earned, basis, avg, data.today, e.daysLeft) : null; // their usual week, until their real shifts can do it
+  const e = data.estimate; // this year only
+  const real = !!e?.ready && data.before.avgWeek > 0;
+  const guess = e && !real && set.week ? guessOf(set.week, basis, avg) : null; // their usual week, until their real shifts can do it
   const side: Side = guess ? { ...data[basis], ...guess } : data[basis];
-  const ready = !!e?.ready || !!guess, planning = ready && full > 0;
-  const plan = planning ? set.plan : null;
-  const gain = plan ? Math.max(-(side.onPace - side.earned), gainOf(plan, side.usual, full)) : 0;
-  const start: Plan = { mode: 'shift', extra: 1, each: Math.max(5000, Math.round((guess ? guess.each : side.earned / Math.max(1, data.breakdown.shifts)) / 1000) * 1000) };
+  const ready = real || !!guess;
+  const shifts = data.breakdown.shifts;
+  const plan: Plan = set.plan || { mode: 'shift', extra: 1, each: Math.max(5000, Math.round((guess ? guess.each : side.earned / Math.max(1, shifts)) / 1000) * 1000) };
   const go = (q: Record<string, string>) => void flush().then(() => setSp(new URLSearchParams({ view: 'year', ...q }), { replace: true }));
   const steps = (label?: ReactNode) => (
     <div className="tip-steps">
@@ -71,21 +68,20 @@ export function YearHome({ toggles }: { toggles: ReactNode }) {
     </div>
   );
   const basisPick = <BasisPick value={basis} onChange={(v) => save({ basis: v })} />;
-  const hero = <Hero data={data} side={side} gain={gain} plan={plan} wide={wide} pick={basisPick} ready={ready} guess={!!guess} />;
-  const det = (data.any || ready) && <Details data={data} side={side} gain={gain} plan={!!plan} wide={wide} ready={ready} />;
-  const shifts = data.breakdown.shifts;
-  const takeover = e?.readyOn ? `Your real shifts take over ${monthDay(e.readyOn)}` : 'Your real shifts take over after 4 weeks';
+  const asking = !!e && !real && (!guess || editWeek);
+  const now = payOf(side.avgWeek), then = payWith(plan, side.avgWeek, side.usual);
+  const pay = ready && !asking && <PayCard now={now} then={then} pick={basisPick} wide={wide} how={guess ? 'Your usual week × 52' : 'Average week × 52'} what={planWords(plan, basis)} />;
+  const ask = ready && !asking && <WhatIf usual={side.usual} basis={basis} avg={avg} onAvg={save} plan={plan} onPlan={(p) => save({ plan: p })} wide={wide} />;
+  const det = data.any && <Details data={data} side={side} wide={wide} />;
+  const takeover = e?.ready ? 'Your real shifts take over when you log again' : e?.readyOn ? `Your real shifts take over ${monthDay(e.readyOn)}` : 'Your real shifts take over after 4 weeks';
   const weekWords = set.week && `${s1(set.week.shifts, 'shift')} a week at ${dollars(set.week.each)}`;
-  const asking = !!e && !e.ready && e.daysLeft > 0 && (!guess || editWeek);
-  const week = asking ? <UsualWeek start={set.week || { shifts: 4, each: shifts ? Math.min(500000, Math.max(1000, Math.round(data.before.earned / shifts / 1000) * 1000)) : 20000 }} daysLeft={e.daysLeft} onDone={(w) => { save({ week: w }); void flush(); setEditWeek(false); }} />
-    : guess && (wide ? <section className="tip-card yr-card yr-usualrow"><div><b>{weekWords}</b><small>{takeover}</small></div><button type="button" className="yr-link" onClick={() => setEditWeek(true)}>Change</button></section>
-      : <button type="button" className="tip-card yr-row yr-usualset" onClick={() => setEditWeek(true)}><span><b>{weekWords}</b><small>{takeover}</small></span><span className="yr-go">Change{Ico.chev}</span></button>);
-  const wi = { usual: side.usual, full, basis, avg, onAvg: save, daysLeft: e?.daysLeft ?? 0 };
+  const askWeek = asking && <UsualWeek start={set.week || { shifts: 4, each: shifts ? Math.min(500000, Math.max(1000, Math.round(data.before.earned / shifts / 1000) * 1000)) : 20000 }} onDone={(w) => { save({ week: w }); void flush(); setEditWeek(false); window.scrollTo(0, 0); }} />;
+  const week = guess && !asking && (wide ? <section className="tip-card yr-card yr-usualrow"><div><b>{weekWords}</b><small>{takeover}</small></div><button type="button" className="yr-link" aria-label="Change your usual week" onClick={() => setEditWeek(true)}>Change</button></section>
+    : <button type="button" className="tip-card yr-row yr-usualset" onClick={() => { setEditWeek(true); window.scrollTo(0, 0); }}><span><b>{weekWords}</b><small>{takeover}</small></span><span className="yr-go">Change{Ico.chev}</span></button>);
+  const past = !data.current && <section className="tip-card yr-card yr-hero" aria-label={`Your ${data.year} tips`}><div className="yr-line"><p>Earned in {data.year}</p>{basisPick}</div><b className="tip-money yr-big">{dollars(side.earned)}</b></section>;
   const logBtn = <button type="button" className={'tip-btn primary' + (wide ? '' : ' wide')} onClick={() => setSheet('log')}>{Ico.plus}Log a Shift</button>;
   const extra = <>
     {sheet === 'log' && <LogShift data={data} onClose={() => setSheet(null)} onDone={(m) => { setSheet(null); setToast(m); void flush().then(load); }} />}
-    {sheet === 'whatif' && <WhatIfSheet {...wi} side={side} saved={set.plan} start={start} pick={basisPick} onClose={() => setSheet(null)}
-      onKeep={(p) => { save({ plan: p }); void flush(); setSheet(null); setToast(p ? 'What If kept.' : 'What If removed.'); }} />}
     {toast && <Toast text={toast} onDone={() => setToast('')} />}
     {saveError && <p className="tip-err yr-err" role="alert">{saveError} Your last change wasn’t saved.</p>}
   </>;
@@ -98,13 +94,9 @@ export function YearHome({ toggles }: { toggles: ReactNode }) {
         <div className="tip-tools"><DemoData /><Link to="/tips/owed" className="tip-btn">Owed to You</Link>{logBtn}</div>
       </div>
       <div className="tip-controls">{toggles}{steps(<span className="tip-range">{data.year}</span>)}</div>
-      {hero}
+      {past}{askWeek}{pay}
+      {ask}
       {week}
-      {planning && <section className="tip-card yr-card yr-ask" aria-labelledby="yr-whatif">
-        <WhatIf {...wi} wide plan={set.plan || draft || start} onPlan={(p) => (set.plan ? save({ plan: p }) : setDraft(p))}
-          actions={set.plan ? <button type="button" className="yr-link" onClick={() => { setDraft(set.plan); save({ plan: null }); }}>Remove</button>
-            : <button type="button" className="tip-btn primary" onClick={() => save({ plan: draft || start })}>Try It</button>} />
-      </section>}
       {det}
       <p className="tip-foot">{FOOTNOTE}</p>
       {extra}
@@ -125,15 +117,10 @@ export function YearHome({ toggles }: { toggles: ReactNode }) {
       <Crumbs parts={[['Private'], ['Tips']]} />
       <div className="tip-titlerow"><Title>Tips</Title><span className="tip-pills"><PrivacyPill /></span></div>
       <div className="tip-controls">{toggles}{steps()}</div>
-      {hero}
+      {past}{askWeek}{pay}
+      {ask}
       {week}
-      {planning && !asking && (
-        <button type="button" className="tip-card yr-row yr-try" onClick={() => setSheet('whatif')}>
-          <span><b className="yr-what">What if?</b><small>{plan ? planWords(plan, basis, side.usual) : 'See what one more shift a week adds'}</small></span>
-          <span className="yr-go">{plan ? 'Change' : 'Try It'}{Ico.chev}</span>
-        </button>
-      )}
-      {(data.any || ready) && <Link to={`/tips?view=year${year ? '&year=' + year : ''}&details=1`} className="tip-card yr-row"><b>Details</b><span className="yr-sub">Months, best shifts, breakdown{Ico.chev}</span></Link>}
+      {data.any && <Link to={`/tips?view=year${year ? '&year=' + year : ''}&details=1`} className="tip-card yr-row yr-earned"><b>{data.current ? `Earned in ${data.year}` : 'Details'}</b><span className="yr-sub">{data.current ? `${dollars(side.earned)} so far` : 'Months, best shifts, breakdown'}{Ico.chev}</span></Link>}
       <p className="tip-foot">{FOOTNOTE}</p>
       <div className="tip-dock">{logBtn}</div>
       {extra}
@@ -142,10 +129,9 @@ export function YearHome({ toggles }: { toggles: ReactNode }) {
 }
 
 /** "1 more shift a week at $300", and after tip-out "1 more shift a week, $300 to keep". */
-function planWords(p: Plan, basis: Basis, usual: number[]) {
-  if (p.mode === 'shift') return `${p.extra} more ${p.extra === 1 ? 'shift' : 'shifts'} a week${basis === 'after' ? `, ${dollars(p.each)} to keep` : ` at ${dollars(p.each)}`}`;
-  if (p.mode === 'goal') return `${dollars(p.goal)} more by Dec 31`;
-  const d = perWeek(p, usual, 1); return `Your week, day by day: ${dollars(d, { sign: true })}`;
+function planWords(p: Plan, basis: Basis) {
+  if (p.mode === 'shift') return p.extra ? `With ${p.extra} more ${p.extra === 1 ? 'shift' : 'shifts'} a week${basis === 'after' ? `, ${dollars(p.each)} to keep` : ` at ${dollars(p.each)}`}` : 'With no extra shifts';
+  return p.mode === 'goal' ? `With ${dollars(eachFor(p))} from ${s1(p.extra, 'more shift')} a week` : 'With the week you filled in';
 }
 /** Before / After Tip-Out: the phone's own picker, drawn as a pill. Switches every number in the Year view. */
 function BasisPick({ value, onChange }: { value: Basis; onChange: (v: Basis) => void }) {
@@ -156,65 +142,38 @@ function Pick({ className, label, value, options, onChange }: { className: strin
   return <span className={className}><span className="yr-t" aria-hidden="true">{options.find((o) => o[0] === value)?.[1]}</span><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="m1.5 3.25 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
     <select aria-label={label} value={value} onChange={(ev) => onChange(ev.target.value)}>{options.map(([v, w]) => <option key={v} value={v}>{w}</option>)}</select></span>;
 }
-const Dot = ({ is }: { is: 'now' | 'est' | 'if' }) => <i className={'yr-dot ' + is} aria-hidden="true" />;
 
-/* ------------------------------------------------------------------ 1 · your year */
-/** The one bar: earned, on pace, What If. A What If that makes less takes its share off the end of On pace. */
-function Bar({ earned, onPace, gain, room }: { earned: number; onPace: number; gain: number; room?: boolean }) {
-  const rest = Math.max(0, onPace - earned), more = Math.max(0, gain), less = Math.max(0, -gain);
-  const parts: [string, number][] = [['now', earned], ['est', rest - less], [less ? 'if less' : 'if', more + less]];
-  if (room && !more && !less) parts[2] = ['room', onPace * .1];
-  return <div className="yr-bar" aria-hidden="true">{parts.filter((p) => p[1] > 0).map(([c, v]) => <i key={c} className={c} style={{ flexGrow: v }} />)}</div>;
+/* ------------------------------------------------------------------ 1 · now next to what if */
+function PayCard({ now, then, pick, wide, how, what }: { now: Pay; then: Pay; pick: ReactNode; wide: boolean; how: string; what: string }) {
+  const more = then.year - now.year;
+  const words = more ? `${dollars(Math.abs(more))} ${more > 0 ? 'more' : 'less'} a year` : 'Same as now';
+  return (
+    <section className="tip-card yr-card yr-paycard" aria-labelledby="yr-could">
+      <div className="yr-line"><h2 id="yr-could">What you could make</h2>{pick}</div>
+      <table className="yr-pay">
+        <thead><tr><td /><th scope="col">Now</th><th scope="col" className="if">What if</th></tr></thead>
+        <tbody>{([['Year', 'year'], ['Month', 'month'], ['Week', 'week']] as const).map(([w, f]) => <tr key={f} className={f}><th scope="row">{w}</th><td className="tip-money">{dollars(now[f])}</td><td className="tip-money if">{dollars(then[f])}</td></tr>)}</tbody>
+      </table>
+      {wide ? <div className="yr-diff" aria-live="polite"><b className="tip-money">{more ? dollars(Math.abs(more)) : '$0'}</b><span>{more < 0 ? 'less' : 'more'} a year</span><small>{what}</small><small>{how}</small></div>
+        : <div className="yr-sum"><small>{how}</small><b aria-live="polite">{words}</b></div>}
+    </section>
+  );
 }
 /** Someone new: the week they usually work. A grid like the What If's (Figma 1153:5355). */
-function UsualWeek({ start, daysLeft, onDone }: { start: Week; daysLeft: number; onDone: (w: Week) => void }) {
+function UsualWeek({ start, onDone }: { start: Week; onDone: (w: Week) => void }) {
   const [w, setW] = useState(start);
-  const n = Math.round((daysLeft / 7) * 10) / 10;
   return (
     <section className="tip-card yr-card yr-usual" aria-labelledby="yr-usual">
-      <div><h2 id="yr-usual" className="yr-what">Your usual week</h2><p className="yr-note">Put in your numbers. We multiply them by the {n} {n === 1 ? 'week' : 'weeks'} left this year.</p></div>
+      <div><h2 id="yr-usual" className="yr-what">Your usual week</h2><p className="yr-note">Put in your numbers. We do the math.</p></div>
       <div className="yr-fields">
         <Field name="Shifts" sub="a week"><Stepper label="Shifts a week" value={w.shifts} onChange={(v) => setW({ ...w, shifts: v })} step={1} min={1} max={14} show={String} read={readInt} /></Field>
         <Field name="Tips each shift" sub="before tip-out"><Stepper label="Usual tips each shift, before tip-out" value={w.each} onChange={(v) => setW({ ...w, each: v })} step={1000} min={1000} max={500000} show={dollars} read={readMoney} /></Field>
       </div>
-      <button type="button" className="tip-btn yr-see" onClick={() => onDone(w)}><span className="yr-t">See My Year</span></button>
+      <button type="button" className="tip-btn yr-see" onClick={() => onDone(w)}><span className="yr-t">See What I Make</span></button>
     </section>
   );
 }
-function Hero({ data, side, gain, plan, wide, pick, ready, guess }: { data: YearData; side: Side; gain: number; plan: Plan | null; wide: boolean; pick: ReactNode; ready: boolean; guess: boolean }) {
-  const e = data.estimate && { ...data.estimate, ready };
-  const how = e && e.daysLeft > 0 ? howWords(side.avgWeek, e.daysLeft, data.year) : '';
-  const from = data.since.slice(5) === '01-01' ? 'Jan 1' : monthDay(data.since);
-  const to = data.current ? monthDay(data.today) : 'Dec 31';
-  const title = data.current ? 'Earned so far' : `Earned in ${data.year}`;
-  const note = guess ? 'From your usual week. Busy and slow seasons will move it.' : `Estimates use ${(e?.days ?? 56) < 56 ? 'your weeks so far' : 'your last 8 weeks'}. Busy and slow seasons will move them.`;
-  if (wide) return (
-    <section className="tip-card yr-card yr-hero" aria-label="Your year">
-      <div className="yr-head"><h2>{`Your ${data.year} tips`}</h2>{pick}{e?.ready && <p className="yr-note">{note}</p>}</div>
-      <div className="yr-story">
-        <div><p><Dot is="now" />{title}</p><b className="tip-money">{dollars(side.earned)}</b><small>{from} to {to}</small></div>
-        {e?.ready && <div><p><Dot is="est" />On pace for</p><b className="tip-money">{about(side.onPace)}</b><small>by Dec 31{how && <><br />{how}</>}</small></div>}
-        {e?.ready && e.fullWeeks > 0 && <div className={plan ? 'if' : 'off'}><p><Dot is="if" />With your What If</p>{plan ? <><b className="tip-money">{about(side.onPace + gain)}</b><small>by Dec 31, that’s {dollars(Math.abs(gain))} {gain < 0 ? 'less' : 'more'}</small></> : <small>Try one below. It only changes this number.</small>}</div>}
-      </div>
-      {e?.ready && <Bar earned={side.earned} onPace={side.onPace} gain={gain} />}
-    </section>
-  );
-  return (
-    <section className="tip-card yr-card yr-hero" aria-label="Your year">
-      <div className="yr-line"><p><Dot is="now" />{title}</p>{pick}</div>
-      <b className="tip-money yr-big">{dollars(side.earned)}</b>
-      {e?.ready ? <>
-        <Bar earned={side.earned} onPace={side.onPace} gain={gain} room={e.fullWeeks > 0} />
-        <div className="yr-line"><p><Dot is="est" />On pace for by Dec 31</p><b className="tip-money">{about(side.onPace)}</b></div>
-        {how && <small className="yr-how">{how}</small>}
-        {plan && <div className="yr-line if"><p><Dot is="if" />With your What If</p><b className="tip-money">{about(side.onPace + gain)}</b></div>}
-      </> : <small className="yr-note">{from} to {to}</small>}
-    </section>
-  );
-}
-
 /* ------------------------------------------------------------------ 2 · What If */
-type Ask = { usual: number[]; full: number; basis: Basis; avg: Averages; onAvg: (s: Partial<Settings>) => void; daysLeft: number };
 /** − value +, and the value can be typed. One size everywhere (164 × 44). */
 function Stepper({ label, value, onChange, step, min, max, show, read }: { label: string; value: number; onChange: (v: number) => void; step: number; min: number; max: number; show: (v: number) => string; read: (s: string) => number | null }) {
   const [text, setText] = useState<string | null>(null);
@@ -238,8 +197,8 @@ const Field = ({ name, sub, children }: { name: string; sub: ReactNode; children
 function Seg<T extends string>({ label, value, options, onChange }: { label: string; value: T | null; options: [T, string][]; onChange: (v: T) => void }) {
   return <div className="yr-seg" role="group" aria-label={label}>{options.map(([v, w]) => <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}><span className="yr-t">{w}</span></button>)}</div>;
 }
-/** The What If card's inside, the same on desktop and in the phone's sheet (`result` goes between the fields and the sales on a phone). */
-function WhatIf({ usual, full, basis, avg, onAvg, plan, onPlan, wide, actions, result }: Ask & { plan: Plan; onPlan: (p: Plan) => void; wide?: boolean; actions?: ReactNode; result?: ReactNode }) {
+/** The What If: on the page under the numbers it changes, saved as they go. */
+function WhatIf({ usual, basis, avg, onAvg, plan, onPlan, wide }: { usual: number[]; basis: Basis; avg: Averages; onAvg: (s: Partial<Settings>) => void; plan: Plan; onPlan: (p: Plan) => void; wide: boolean }) {
   const [edit, setEdit] = useState(false);
   const last = useRef<Partial<Record<Plan['mode'], Plan>>>({});
   useEffect(() => { last.current[plan.mode] = plan; });
@@ -247,12 +206,12 @@ function WhatIf({ usual, full, basis, avg, onAvg, plan, onPlan, wide, actions, r
   const extra = 'extra' in plan ? plan.extra : 1;
   const mode = (m: Plan['mode']) => {
     if (m === plan.mode) return;
-    const each = plan.mode === 'goal' ? eachFor(plan, full) : 30000;
-    onPlan(last.current[m] || (m === 'day' ? { mode: 'day', days: Array(7).fill(0) } : m === 'goal' ? { mode: 'goal', goal: Math.min(500000, Math.max(50000, Math.round((full * extra * 30000) / 50000) * 50000)), extra } : { mode: 'shift', extra, each }));
+    const each = plan.mode === 'goal' ? eachFor(plan) : plan.mode === 'shift' ? plan.each : 20000, n = Math.max(1, extra);
+    onPlan(last.current[m] || (m === 'day' ? { mode: 'day', days: Array(7).fill(0) } : m === 'goal' ? { mode: 'goal', goal: Math.max(50000, Math.round((WEEKS * n * each) / 50000) * 50000), extra: n } : { mode: 'shift', extra: n, each }));
   };
   const week = plan.mode === 'day' ? weekOf(usual, plan.days) : [];
-  const total = week.reduce((s, v) => s + v, 0), diff = plan.mode === 'day' ? perWeek(plan, usual, full) : 0;
-  const each = plan.mode === 'shift' ? plan.each : plan.mode === 'goal' ? eachFor(plan, full) : total;
+  const total = week.reduce((s, v) => s + v, 0), diff = plan.mode === 'day' ? total - usual.reduce((s, v) => s + v, 0) : 0;
+  const each = plan.mode === 'shift' ? plan.each : plan.mode === 'goal' ? eachFor(plan) : total;
   const s = sell(each, basis, avg);
   const per = plan.mode === 'day' ? 'a week' : 'a shift';
   const outField = after && (
@@ -262,8 +221,8 @@ function WhatIf({ usual, full, basis, avg, onAvg, plan, onPlan, wide, actions, r
   );
   const head = <h2 id="yr-whatif" className="yr-what">What if?</h2>;
   const seg = <Seg label="How to fill it in" value={plan.mode === 'goal' ? null : plan.mode} options={[['shift', 'Per Shift'], ['day', 'By Day']]} onChange={mode} />;
-  const goal = <button type="button" className="yr-link" onClick={() => mode(plan.mode === 'goal' ? 'shift' : 'goal')}>{plan.mode === 'goal' ? 'Back to shifts' : 'Start from a goal instead'}</button>;
-  const extraField = <Field name="Extra shifts" sub="a week"><Stepper label="Extra shifts a week" value={extra} onChange={(v) => onPlan({ ...plan, extra: v } as Plan)} step={1} min={1} max={7} show={String} read={readInt} /></Field>;
+  const goal = <button type="button" className="yr-link" onClick={() => mode(plan.mode === 'goal' ? 'shift' : 'goal')}>{plan.mode === 'goal' ? 'Back to shifts' : 'Start from a goal'}</button>;
+  const extraField = <Field name="Extra shifts" sub="a week"><Stepper label="Extra shifts a week" value={extra} onChange={(v) => onPlan({ ...plan, extra: v } as Plan)} step={1} min={plan.mode === 'goal' ? 1 : 0} max={7} show={String} read={readInt} /></Field>;
   const fields = plan.mode === 'day' ? (
     <div className="yr-byday">
       <p className="yr-note">Your usual week is filled in. Change any day.</p>
@@ -273,7 +232,7 @@ function WhatIf({ usual, full, basis, avg, onAvg, plan, onPlan, wide, actions, r
     </div>
   ) : (
     <div className="yr-fields">
-      {plan.mode === 'goal' && <Field name="I want" sub={after ? 'more to keep by Dec 31' : 'more by Dec 31'}><Stepper label="How much more by December 31" value={plan.goal} onChange={(v) => onPlan({ ...plan, goal: v })} step={50000} min={10000} max={10000000} show={dollars} read={readMoney} /></Field>}
+      {plan.mode === 'goal' && <Field name="I want" sub={after ? 'more a year to keep' : 'more a year'}><Stepper label="How much more a year" value={plan.goal} onChange={(v) => onPlan({ ...plan, goal: v })} step={50000} min={10000} max={10000000} show={dollars} read={readMoney} /></Field>}
       {extraField}
       {plan.mode === 'shift' && <Field name={after ? 'Take home' : 'Tips each shift'} sub={after ? 'each shift' : 'before tip-out'}><Stepper label={after ? 'Take home each shift' : 'Tips each shift, before tip-out'} value={plan.each} onChange={(v) => onPlan({ ...plan, each: v })} step={1000} min={0} max={500000} show={dollars} read={readMoney} /></Field>}
       {outField}
@@ -292,8 +251,9 @@ function WhatIf({ usual, full, basis, avg, onAvg, plan, onPlan, wide, actions, r
       </div>}
     </div>
   );
-  if (wide) return <><div className="yr-left"><div className="yr-asktop">{head}{seg}{goal}<span className="yr-acts">{actions}</span></div>{fields}</div>{sales}</>;
-  return <>{seg}<div className="tip-card yr-card">{fields}</div>{result}{sales}{goal}</>;
+  if (wide) return <section className="tip-card yr-card yr-ask" aria-labelledby="yr-whatif"><div className="yr-left"><div className="yr-asktop">{head}{seg}{goal}</div>{fields}</div>{sales}</section>;
+  return <><section className="tip-card yr-card yr-in" aria-label="What if">{fields}</section>
+    <div className="yr-ways">{plan.mode === 'shift' ? <><button type="button" className="yr-link" onClick={() => mode('day')}>Fill it in by day</button>{goal}</> : <button type="button" className="yr-link" onClick={() => mode('shift')}>Back to shifts</button>}</div>{sales}</>;
 }
 function DayBox({ day, short, value, changed, onChange }: { day: string; short: string; value: number; changed: boolean; onChange: (v: number) => void }) {
   const id = useId();
@@ -302,42 +262,22 @@ function DayBox({ day, short, value, changed, onChange }: { day: string; short: 
   return <div className={'yr-day' + (changed ? ' on' : '')}><label htmlFor={id} aria-label={`${day} tips${changed ? ', changed' : ''}`}>{short}</label><input id={id} type="text" inputMode="numeric" autoComplete="off" value={text ?? dollars(value)} onFocus={(ev) => ev.target.select()}
     onChange={(ev) => setText(ev.target.value)} onBlur={done} onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); done(); } }} /></div>;
 }
-/** The phone's What If (1138:6062, 1140:5314, 1142:5480): the year changes as they pick; Keep This What If saves it. */
-function WhatIfSheet({ side, saved, start, pick, onClose, onKeep, ...ask }: Ask & { side: Side; saved: Plan | null; start: Plan; pick: ReactNode; onClose: () => void; onKeep: (p: Plan | null) => void }) {
-  const [plan, setPlan] = useState<Plan>(saved || start);
-  const gain = Math.max(-(side.onPace - side.earned), gainOf(plan, side.usual, ask.full));
-  const result = (
-    <div className="tip-card yr-card yr-result">
-      <div className="yr-line"><p>Your year goes to</p>{pick}</div>
-      <p className="yr-new" aria-live="polite"><b className="tip-money">{about(side.onPace + gain)}</b><span className="tip-money">{dollars(gain, { sign: true })}</span></p>
-      <Bar earned={side.earned} onPace={side.onPace} gain={gain} />
-      <div className="yr-line"><p><Dot is="now" />Earned so far</p><b className="tip-money">{dollars(side.earned)}</b></div>
-      <div className="yr-line"><p><Dot is="est" />On pace for by Dec 31</p><b className="tip-money">{about(side.onPace)}</b></div>
-    </div>
-  );
-  return (
-    <Sheet kind="panel" title="What if?" onClose={onClose} foot={<button type="button" className="tip-btn primary wide" onClick={() => onKeep(plan)}>Keep This What If</button>}>
-      <div className="yr yr-sheet"><WhatIf {...ask} plan={plan} onPlan={setPlan} result={result} />{saved && <button type="button" className="yr-link" onClick={() => onKeep(null)}>Remove my What If</button>}</div>
-    </Sheet>
-  );
-}
-
 /* ------------------------------------------------------------------ 3 · details */
-function Details({ data, side, gain, plan, wide, ready }: { data: YearData; side: Side; gain: number; plan: boolean; wide: boolean; ready: boolean }) {
+function Details({ data, side, wide }: { data: YearData; side: Side; wide: boolean }) {
   const [tab, setTab] = useState<'months' | 'best' | 'sums'>('months');
   const [graph, setGraph] = useState<'bars' | 'line'>('bars');
-  const est = ready && (data.estimate?.daysLeft ?? 0) > 0;
   const b = data.breakdown, after = data.settings.basis === 'after';
   return (
     <section className="tip-card yr-card yr-details" aria-label="Details">
+      {wide && data.current && <div className="yr-line yr-sofar"><h2>Earned in {data.year}</h2><b className="tip-money">{dollars(side.earned)} so far</b></div>}
       <div className="yr-tabs">
         <Seg label="Details" value={tab} onChange={setTab} options={[['months', 'Months'], ['best', 'Best Shifts'], ['sums', 'Breakdown']]} />
         {tab === 'months' && <Seg label="Graph" value={graph} onChange={setGraph} options={[['bars', 'Bars'], ['line', 'Line']]} />}
       </div>
       {tab === 'months' && <>
-        {graph === 'bars' ? <Bars side={side} est={est} today={data.current ? +data.today.slice(5, 7) - 1 : -1} wide={wide} /> : <Line side={side} est={est} gain={plan && est ? gain : 0} today={data.current ? data.today : `${data.year}-12-31`} year={data.year} wide={wide} />}
-        <MonthTable side={side} est={est} year={data.year} />
-        <p className="yr-note">{graph === 'bars' ? trendWords(side) : `Your running total for ${data.year}.${plan && est && gain ? ' The dotted line adds your What If.' : ''}`}</p>
+        {graph === 'bars' ? <Bars side={side} today={data.current ? +data.today.slice(5, 7) - 1 : -1} wide={wide} /> : <Line side={side} today={data.current ? data.today : `${data.year}-12-31`} year={data.year} wide={wide} />}
+        <MonthTable side={side} year={data.year} />
+        <p className="yr-note">{graph === 'bars' ? trendWords(side) : `Your running total for ${data.year}.`}</p>
       </>}
       {tab === 'best' && (side.best.length ? <>
         <p className="yr-note">{`Average ${after ? 'kept after tip-out' : 'total tips'} per shift in ${data.year}`}</p>
@@ -361,30 +301,30 @@ function trendWords(side: Side) {
   const per = Math.round(t.per / 1000) * 1000;
   return `Trend: ${Math.abs(per) < 2000 ? 'about level' : `${per > 0 ? 'up' : 'down'} about ${dollars(Math.abs(per))} a month`} since ${MONTHS[t.from]}. ${best}`;
 }
-function Bars({ side, est, today, wide }: { side: Side; est: boolean; today: number; wide: boolean }) {
+function Bars({ side, today, wide }: { side: Side; today: number; wide: boolean }) {
   const H = wide ? 150 : 170;
-  const tot = side.months.map((m, i) => m + (est ? side.est[i] : 0));
+  const tot = side.months;
   const t = side.trend, max = Math.max(1, ...tot, t?.start ?? 0, t?.end ?? 0);
   return (
     <div className="yr-graph" aria-hidden="true">
       <div className="yr-bars" style={{ height: H }}>
-        {tot.map((v, i) => <span key={i}>{est && side.est[i] > 0 && <i className="est" style={{ height: (side.est[i] / max) * H }} />}{side.months[i] > 0 && <i className="now" style={{ height: (side.months[i] / max) * H }} />}</span>)}
+        {tot.map((v, i) => <span key={i}>{v > 0 && <i className="now" style={{ height: (v / max) * H }} />}</span>)}
         {t && <svg viewBox="0 0 100 100" preserveAspectRatio="none">{['halo', 'ink'].map((c) => <line key={c} className={c} x1={((t.from + .5) / 12) * 100} x2={((t.to + .5) / 12) * 100} y1={100 - (Math.max(0, t.start) / max) * 100} y2={100 - (Math.max(0, t.end) / max) * 100} vectorEffect="non-scaling-stroke" />)}</svg>}
       </div>
       <div className="yr-months">{tot.map((v, i) => <span key={i} className={i === today ? 'today' : ''}>{wide ? MON[i] : MON[i][0]}{wide && <small className="tip-money">{v > 0 ? k(v) : ''}</small>}</span>)}</div>
-      <p className="yr-key"><span><Dot is="now" /><span className="yr-t">Logged</span></span>{est && <span><Dot is="est" /><span className="yr-t">Estimate</span></span>}{t && <span><i className="yr-trendkey" /><span className="yr-t">Trend</span></span>}</p>
+      <p className="yr-key"><span><i className="yr-dot" /><span className="yr-t">Logged</span></span>{t && <span><i className="yr-trendkey" /><span className="yr-t">Trend</span></span>}</p>
     </div>
   );
 }
-/** The running total: so far, then on pace, then with the What If. Drawn at the card's own width so the type stays its size. */
-function Line({ side, est, gain, today, year, wide }: { side: Side; est: boolean; gain: number; today: string; year: number; wide: boolean }) {
+/** The running total. Drawn at the card's own width so the type stays its size. */
+function Line({ side, today, year, wide }: { side: Side; today: string; year: number; wide: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(wide ? 1016 : 334);
   useLayoutEffect(() => { const el = ref.current; if (!el) return; const on = () => setW(el.clientWidth || 334); on(); const o = new ResizeObserver(on); o.observe(el); return () => o.disconnect(); }, []);
-  const H = wide ? 206 : 216, L = 40, R = wide ? 76 : 4, T = wide ? 14 : 10, B = 24;
+  const H = wide ? 206 : 216, L = 40, R = wide ? 16 : 4, T = wide ? 14 : 10, B = 24;
   const days = (Date.parse(`${year}-12-31`) - Date.parse(`${year}-01-01`)) / 864e5 + 1;
   const now = ((Date.parse(today) - Date.parse(`${year}-01-01`)) / 864e5 + 1) / days;
-  const end = est ? side.onPace : side.earned, top = Math.max(end, end + gain, 1);
+  const top = Math.max(side.earned, 1);
   const step = [50000, 100000, 200000, 250000, 500000, 1000000, 2000000, 2500000, 5000000, 10000000].find((x) => top / x <= 4) || 20000000;
   const max = Math.ceil(top / step) * step;
   const X = (f: number) => L + (W - L - R) * f, Y = (v: number) => H - B - (H - B - T) * (v / max);
@@ -394,27 +334,21 @@ function Line({ side, est, gain, today, year, wide }: { side: Side; est: boolean
   for (let m = 0; m <= m1; m++) { sum += side.months[m]; pts.push([m === m1 ? now : at(m), sum]); }
   const d = (p: [number, number][]) => p.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join(' ');
   const axis = (v: number) => (max >= 1000000 || v >= 100000 ? `$${v / 100000}k` : `$${v / 100}`);
-  const near = gain !== 0 && Math.abs(Y(end) - Y(end + gain)) < 18; // the two amounts at the end never sit on each other
-  const up = gain >= 0 ? -1 : 1;
   return (
     <div className="yr-graph" ref={ref} aria-hidden="true">
       <svg className="yr-linesvg" width={W} height={H}>
         {Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step).map((v) => <g key={v}><line className="grid" x1={L} x2={wide ? W - R : W} y1={Y(v)} y2={Y(v)} /><text x={0} y={Y(v) + 4}>{v ? axis(v) : '$0'}</text></g>)}
         {MON.map((m, i) => <text key={i} textAnchor="middle" x={X((i + .5) / 12)} y={H - 5}>{wide ? m : m[0]}</text>)}
-        {est && gain !== 0 && <path className="if" d={d([[now, sum], [1, end + gain]])} />}
-        {est && <path className="est" d={d([[now, sum], [1, end]])} />}
         <path className="now" d={d(pts)} />
         <circle className="now" cx={X(now)} cy={Y(sum)} r="5.5" />
-        {est && <circle className="end" cx={X(1)} cy={Y(end)} r="4" />}{est && gain !== 0 && <circle className="endif" cx={X(1)} cy={Y(end + gain)} r="4" />}
-        {wide && est && <><text className="v" x={X(1) + 12} y={Y(end) + 5 - (near ? up * 9 : 0)}>{k(end)}</text>{gain !== 0 && <text className="v if" x={X(1) + 12} y={Y(end + gain) + 5 + (near ? up * 9 : 0)}>{k(end + gain)}</text>}</>}
-        {wide && (!est || now < .86) && <text className="v n" textAnchor="end" x={X(now) - 10} y={Y(sum) - 10}>{dollars(sum)}</text>}
+        {wide && <text className="v n" textAnchor="end" x={X(now) - 10} y={Y(sum) - 10}>{dollars(sum)}</text>}
       </svg>
-      <p className="yr-key"><span><i className="yr-ln now" /><span className="yr-t">So far</span>{!wide && <b className="tip-money yr-t">{k(sum)}</b>}</span>{est && <span><i className="yr-ln est" /><span className="yr-t">On pace</span>{!wide && <b className="tip-money yr-t">{k(end)}</b>}</span>}{est && gain !== 0 && <span><i className="yr-ln if" /><span className="yr-t">What If</span>{!wide && <b className="tip-money yr-t">{k(end + gain)}</b>}</span>}</p>
+      <p className="yr-key"><span><i className="yr-ln now" /><span className="yr-t">So far</span>{!wide && <b className="tip-money yr-t">{k(sum)}</b>}</span></p>
     </div>
   );
 }
 /** The graphs in words, for a screen reader. */
-function MonthTable({ side, est, year }: { side: Side; est: boolean; year: number }) {
-  return <div className="sr-only"><table><caption>Tips by month, {year}</caption><thead><tr><th scope="col">Month</th><th scope="col">Logged</th>{est && <th scope="col">Estimate still to come</th>}</tr></thead>
-    <tbody>{MONTHS.map((m, i) => <tr key={m}><th scope="row">{m}</th><td>{dollars(side.months[i])}</td>{est && <td>{side.est[i] > 0 ? about(side.est[i]) : 'none'}</td>}</tr>)}</tbody></table></div>;
+function MonthTable({ side, year }: { side: Side; year: number }) {
+  return <div className="sr-only"><table><caption>Tips by month, {year}</caption><thead><tr><th scope="col">Month</th><th scope="col">Logged</th></tr></thead>
+    <tbody>{MONTHS.map((m, i) => <tr key={m}><th scope="row">{m}</th><td>{dollars(side.months[i])}</td></tr>)}</tbody></table></div>;
 }

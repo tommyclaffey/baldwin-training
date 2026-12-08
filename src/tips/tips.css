@@ -325,8 +325,6 @@ a.tip-stat.dark small { color: var(--c-on-inverse); font-weight: 600; }
 .yr-t { display: block; text-box: trim-both cap alphabetic; } /* the capitals' own height, so any look's face sits in the middle */
 .yr-err { margin-top: 12px !important; }
 .yr-dot { flex: none; display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--yr-now); }
-.yr-dot.est { background: var(--yr-est); border: 1.5px dashed var(--yr-now); }
-.yr-dot.if { background: var(--yr-if); }
 .yr-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: -12px 0; padding: 0; border: 0; background: none; color: var(--c-accent-text); font: 600 14px/1.2 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
 .yr-pick, .yr-of { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
 .yr-pick { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--tip-edge); background: var(--c-card); color: var(--c-ink); font: 600 13px/1 var(--font-body); }
@@ -336,26 +334,22 @@ a.tip-stat.dark small { color: var(--c-on-inverse); font-weight: 600; }
 :is(.brand-mise, .look-glass) .tip-x { border-radius: 999px; } /* round, like every other round button under glass */
 
 /* 1 · your year */
-.yr-head { display: flex; align-items: center; gap: 14px; }
-.yr-head h2 { font: 600 24px/1.2 var(--font-body); letter-spacing: -.015em; }
-.yr-head .yr-note { margin-left: auto; }
-.yr-story { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 24px 0; }
-.yr-story > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.yr-story p:not(.yr-note, .tip-label), .yr-line p { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; line-height: 1.2; }
-.yr-story b { font-size: 46px; line-height: 1.1; letter-spacing: -.02em !important; }
-.yr-story small { font-size: 14px; line-height: 1.4; color: var(--c-ink-muted); }
-.yr-story .if b, .yr-line.if b { color: var(--yr-iftext); }
-.yr-story .off .yr-dot { background: none; border: 1.5px solid var(--tip-edge); }
-.yr-story:last-child { margin-bottom: 0; }
-.yr-bar { display: flex; gap: 3px; height: 28px; border-radius: 999px; overflow: hidden; }
-.yr-bar i { flex: 0 1 0; min-width: 3px; border-radius: 4px; transition: flex-grow .25s ease; }
-.yr-bar .now { background: var(--yr-now); }
-.yr-bar .est { background: var(--yr-est); border: 1.5px dashed var(--yr-now); }
-.yr-bar .if { background: var(--yr-if); min-width: 12px; }
-.yr-bar .if.less { background: none; border: 1.5px dashed var(--yr-if); }
-.yr-bar .room { background: var(--yr-track); }
-.yr-bar i:first-child { border-radius: 999px 4px 4px 999px; }
-.yr-bar i:last-child { border-radius: 4px 999px 999px 4px; }
+/* Dec 8 (55d): now next to what if. A table: one left edge for the words, one right edge for each column of money */
+.yr-hero { display: flex; flex-direction: column; gap: 12px; }
+.yr-big { font-size: 46px; line-height: 1; letter-spacing: -.02em !important; }
+.yr-paycard { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 8px 56px; align-items: center; }
+.yr-paycard .yr-line { grid-column: 1 / -1; justify-content: flex-start; gap: 14px; }
+.yr-paycard h2 { font: 600 24px/1.2 var(--font-body); letter-spacing: -.015em; }
+.yr-sofar { align-items: baseline; margin-bottom: 18px; } .yr-sofar h2 { font: 600 20px/1.2 var(--font-body); letter-spacing: -.01em; }
+.yr-pay { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.yr-pay th, .yr-pay td { padding: 0; border: 0; background: none; text-align: right; vertical-align: baseline; font: 600 15px/1.2 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--c-ink); }
+.yr-pay tr > :first-child { width: 23%; text-align: left; } .yr-pay tr > :nth-child(2) { width: 34%; }
+.yr-pay thead th { padding: 6px 0 2px; }
+.yr-pay tbody tr > * { padding: 12px 0; } .yr-pay tbody tr + tr > * { border-top: 1px solid var(--c-line); }
+.yr-pay .tip-money { font-size: 21px; white-space: nowrap; } .yr-pay .year .tip-money { font-size: 34px; letter-spacing: -.02em !important; }
+.yr-pay .if { color: var(--yr-iftext); }
+.yr-diff { display: flex; flex-direction: column; gap: 6px; } .yr-diff b { font-size: 46px; line-height: 1.05; letter-spacing: -.02em !important; color: var(--yr-iftext); }
+.yr-diff span { font-size: 17px; font-weight: 600; } .yr-diff small, .yr-sum small { font-size: 14px; line-height: 1.4; color: var(--c-ink-muted); }
 /* Dec 8: the usual week someone new types in */
 .tip-firstyear { margin-top: 20px; }
 .yr-usual { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 32px; align-items: center; }
@@ -369,12 +363,11 @@ a.tip-stat.dark small { color: var(--c-on-inverse); font-weight: 600; }
 
 /* 2 · What If: a grid of labels and one size of control */
 .yr-what { display: block; font: 400 38px/1.1 var(--font-page-title); color: var(--c-ink); }
-.brand-mise .yr-what, .brand-mise .tip-sheet.panel:has(.yr-sheet) .tip-sheet-title { font-family: 'Instrument Serif', Georgia, serif !important; font-style: italic !important; font-weight: 400 !important; letter-spacing: -.01em; }
+.brand-mise .yr-what { font-family: 'Instrument Serif', Georgia, serif !important; font-style: italic !important; font-weight: 400 !important; letter-spacing: -.01em; }
 html:not(.brand-mise) .yr-what { font-weight: var(--h-weight, 700); font-size: 24px; letter-spacing: var(--h-ls, 0); }
 .yr-ask { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 32px; align-items: center; }
 .yr-left { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .yr-asktop { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; min-height: 44px; }
-.yr-acts { margin-left: auto; display: inline-flex; align-items: center; }
 .yr-seg { display: inline-flex; flex: none; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--c-ink) 8%, transparent); }
 .yr-seg button { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--c-ink); font: 600 14px/1 var(--font-body); white-space: nowrap; cursor: pointer; }
 .yr-seg [aria-pressed="true"] { background: var(--c-ink); color: var(--c-page); }
@@ -420,9 +413,6 @@ html:not(.brand-mise) :is(.yr-step, .yr-day) input { box-sizing: border-box; pad
 .yr-bars > span { display: flex; flex-direction: column; align-items: center; }
 .yr-bars i { display: block; width: min(52px, 72%); }
 .yr-bars .now { background: var(--yr-now); border-radius: 7px 7px 3px 3px; }
-.yr-bars .est { background: var(--yr-est); border: 1.5px dashed var(--yr-now); border-radius: 7px 7px 3px 3px; }
-.yr-bars .est + .now { border-radius: 0 0 3px 3px; }
-.yr-bars .est:has(+ .now) { border-bottom: 0; border-radius: 7px 7px 0 0; }
 .yr-bars svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .yr-bars line { stroke: var(--yr-trend); stroke-width: 2.5; stroke-linecap: round; }
 .yr-bars .halo { stroke: var(--c-card); stroke-width: 6.5; }
@@ -437,20 +427,14 @@ html:not(.brand-mise) :is(.yr-step, .yr-day) input { box-sizing: border-box; pad
 .yr-key b { color: var(--c-ink); font-size: 13px; }
 .yr-trendkey, .yr-ln { display: block; width: 20px; height: 0; border-top: 3px solid var(--yr-trend); border-radius: 2px; }
 .yr-ln.now { border-color: var(--yr-now); } .yr-ln.est, .yr-ln.if { border: 0; height: 3px; border-radius: 0; } /* whole dashes and dots, never a cut one */
-.yr-ln.est { background: linear-gradient(90deg, var(--yr-now) 8px, transparent 8px 12px, var(--yr-now) 12px); }
-.yr-ln.if { background: radial-gradient(circle closest-side, var(--yr-if) 96%, transparent) 0 0 / 5px 3px; }
 .yr-linesvg { display: block; width: 100%; overflow: visible; }
 .yr-linesvg text { font: 500 12px var(--font-numbers, var(--font-body)); fill: var(--c-ink-muted); }
 .yr-linesvg .v.n { paint-order: stroke; stroke: var(--c-card); stroke-width: 6px; stroke-linejoin: round; } /* clear of the grid line behind it */
 .yr-linesvg .v { font-size: 14px; font-weight: 600; fill: var(--c-ink); }
-.yr-linesvg .v.if { fill: var(--yr-iftext); }
 .yr-linesvg .grid { stroke: var(--c-line); }
 .yr-linesvg path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: var(--yr-now); stroke-width: 2.5; }
 .yr-linesvg path.now { stroke-width: 3.5; }
-.yr-linesvg path.est { stroke-dasharray: 7 6; }
-.yr-linesvg path.if { stroke: var(--yr-if); stroke-dasharray: 1 6; stroke-width: 3; }
 .yr-linesvg circle.now { fill: var(--yr-now); stroke: var(--c-card); stroke-width: 3; }
-.yr-linesvg .end { fill: var(--yr-now); } .yr-linesvg .endif { fill: var(--yr-if); }
 .yr-best { list-style: none; margin-top: 16px !important; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 40px; }
 .yr-best li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 8px; }
 .yr-best b { font-size: 15px; font-weight: 600; } .yr-best .tip-money { font-size: 17px; }
@@ -469,10 +453,11 @@ html:not(.brand-mise) :is(.yr-step, .yr-day) input { box-sizing: border-box; pad
   .yr .tip-titlerow { margin-bottom: 16px; }
   .yr .tip-toggles { gap: 6px; } .yr .tip-steps { gap: 8px; }
   .yr-note { font-size: 13.5px; }
-  .yr-hero, .yr-result { display: flex; flex-direction: column; gap: 12px; }
-  .yr-big { font-size: 46px; line-height: 1; letter-spacing: -.02em !important; }
-  .yr-bar { height: 22px; }
-  .yr-how { margin: -10px 0 0 20px; font-size: 13px; line-height: 1.4; color: var(--c-ink-muted); }
+  .yr-paycard { display: block; } .yr-paycard .yr-line { justify-content: space-between; } .yr-paycard h2 { font-size: 15px; letter-spacing: 0; }
+  .yr-pay .tip-money { font-size: 19px; } .yr-pay .year .tip-money { font-size: 26px; } .yr-pay tbody tr > * { padding: 9px 0; }
+  .yr-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 8px; } .yr-sum small { font-size: 13px; } .yr-sum b { font-size: 15px; line-height: 1.2; color: var(--yr-iftext); }
+  .yr-in { padding-block: 4px !important; } .yr-in:has(.yr-byday) { padding-block: 18px !important; }
+  .yr-ways { display: flex; justify-content: center; gap: 24px; } .yr-ways .yr-link { margin: 2px 0; } .yr-ways + .tip-card { margin-top: 0 !important; }
   .yr-usual { grid-template-columns: minmax(0, 1fr); gap: 8px; } .yr-usual .yr-what { font-size: 28px; } html:not(.brand-mise) .yr-usual .yr-what { font-size: 20px; }
   .yr-see { width: 100%; min-height: 48px; font-size: 16px; }
   .yr-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px 12px 18px; color: var(--c-ink); font: 600 15px/1.2 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
@@ -480,23 +465,13 @@ html:not(.brand-mise) :is(.yr-step, .yr-day) input { box-sizing: border-box; pad
   .yr-row > span:first-child { flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
   .yr-row small, .yr-row .yr-sub { font-size: 13px; font-weight: 400; color: var(--c-ink-muted); }
   .yr-row svg { color: var(--c-ink); flex: none; }
-  .yr-row .yr-what { font-size: 28px; } html:not(.brand-mise) .yr-row .yr-what { font-size: 20px; }
   .yr-go, .yr-go svg { color: var(--yr-iftext) !important; flex: none; }
-  .yr-sheet { display: flex; flex-direction: column; gap: 14px; }
-  .yr-sheet > .tip-card { margin: 0 !important; }
-  .tip-sheet.panel:has(.yr-sheet) .tip-sheet-title { font: 400 40px/1.1 var(--font-page-title); }
-  html:not(.brand-mise) .tip-sheet.panel:has(.yr-sheet) .tip-sheet-title { font-weight: var(--h-weight, 700); font-size: var(--hp-pt, 32px); }
-  .tip-sheet.panel:has(.yr-sheet) .tip-sheet-head { align-items: center; }
   .yr-seg { display: flex; } .yr-seg button { flex: 1; padding: 0 8px; }
-  .yr-sheet .yr-link { align-self: center; margin: -8px 0; } .yr-sheet .yr-sell .yr-link { margin: -12px 0 -12px 6px; }
   .yr-fields { grid-template-columns: 1fr; gap: 0; }
   .yr-field { min-height: 64px; }
   .yr-field + .yr-field { border-top: 1px solid var(--c-line); }
-  .yr-sheet > .yr-card:has(> .yr-fields) { padding-block: 4px; }
   .yr-sell.tip-card { padding: 16px 18px; border-radius: 24px; }
   .yr-sell .yr-fields { gap: 0; padding-top: 0; }
-  .yr-new { display: flex; align-items: baseline; gap: 12px; color: var(--yr-iftext); }
-  .yr-new b { font-size: 42px; line-height: 1.05; letter-spacing: -.02em !important; } .yr-new span { font-size: 18px; }
   .yr-days { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px 5px; }
   .yr-day input { height: 48px; line-height: 48px; font-size: 13.5px; }
   .yr-adds { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: space-between; padding: 0; }
@@ -508,8 +483,7 @@ html:not(.brand-mise) :is(.yr-step, .yr-day) input { box-sizing: border-box; pad
   .yr-best { grid-template-columns: 1fr; gap: 16px; }
   .yr-sums { display: block; } .yr-sums > div:nth-child(5) { border-top: 1px solid var(--c-line); }
 }
-@media screen and (min-width: 901px) and (max-width: 1239px) { .yr-ask { grid-template-columns: 1fr; gap: 20px; } .yr-story b { font-size: 36px; } .yr-days { grid-template-columns: repeat(7, minmax(0, 60px)) auto; } }
-@media (prefers-reduced-motion: reduce) { .yr-bar i { transition: none; } }
+@media screen and (min-width: 901px) and (max-width: 1239px) { .yr-ask { grid-template-columns: 1fr; gap: 20px; } .yr-days { grid-template-columns: repeat(7, minmax(0, 60px)) auto; } }
 /* Dec 7: the running total's key on phones is a list (line, name, amount), never a wrapped row */
 @media screen and (max-width: 900px) {
   .yr-key:has(.yr-ln) { display: grid; gap: 12px; }

@@ -1,7 +1,7 @@
 // Tip Tracker (Nov 25; Tommy approved Figma 09 · Idea Board → 52, 1041:4459). A private tip log: log a shift at the end of
 // the night, see this week and this month (Nov 30, Tommy: tips taken home outside the paycheck, not payroll), and keep a list of money the restaurant still owes you until it's settled.
 //   /tips              Tips home (phone 1044:4605, empty 1044:4460, full week 1044:4817; desktop 1048:4845)
-//   /tips?view=year    the year: earned, on pace for, What If (Dec 6, YearView.tsx)
+//   /tips?view=year    the year: what they make now, and what if (YearView.tsx)
 //   /tips/owed         Owed to You (phone 1046:4673; desktop 1050:4864, with the selected item on the right)
 //   /tips/owed/:id     an owed item (phone 1046:5067); on desktop the same Owed page with that item selected
 //   Log a Shift (phone 1045:4629 / 1045:4794; desktop panel 1049:4853), Edit Shift (1045:4947), Mark as Settled (1046:4852)
@@ -121,7 +121,7 @@ function TipsList() {
             <li><span>2</span>Tip-out and what’s still owed come off, so you see what you walked with</li>
             <li><span>3</span>Add hours if you like, to see your hourly</li>
           </ol>
-          <Link to="/tips?view=year" className="tip-btn tip-firstyear">See Where Your Year Is Headed</Link>
+          <Link to="/tips?view=year" className="tip-btn tip-firstyear">See What You Could Make</Link>
         </section>
         <Link to="/tips/owed" className="tip-owedcard">
           <span className="tip-label">Owed to You</span>

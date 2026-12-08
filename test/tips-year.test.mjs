@@ -1,4 +1,4 @@
-// Tips → Year (Dec 6, Figma 55b, approved by Tommy). The estimate (server/tipyear.mjs), the What If sums (src/tips/whatif.ts),
+// Tips → Year (Dec 8, Figma 55d, approved by Tommy): now next to what if, as a 52-week salary. The average week (server/tipyear.mjs), the What If sums (src/tips/whatif.ts),
 // the privacy rules, and the screens in a browser at 402 and 1440, with their alignment measured.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,28 +22,24 @@ function book(shifts) {
 }
 const weekly = (from, to, dollars, out = 0) => { const a = []; for (let d = from; d <= to; d = addDays(d, 7)) a.push([d, dollars, out]); return a; };
 
-test('the calendar: weeks left, the window, when the estimate shows; December, the last day, a leap year', () => {
-  assert.deepEqual(calendar('2026-08-02', '2025-03-01'), { from: '2026-06-08', days: 56, daysLeft: 151, weeksLeft: 151 / 7, fullWeeks: 21, readyOn: '2025-03-29', daysToReady: 0 });
-  assert.equal(calendar('2026-12-06', '2026-01-01').fullWeeks, 3); // 25 days
-  assert.equal(calendar('2026-12-25', '2026-01-01').fullWeeks, 0);
-  const last = calendar('2026-12-31', '2026-01-01'); assert.equal(last.daysLeft, 0); assert.equal(last.fullWeeks, 0);
-  assert.equal(calendar('2028-01-01', '2028-01-01').daysLeft, 365, 'leap year'); assert.equal(calendar('2027-01-01', '2027-01-01').daysLeft, 364);
-  assert.equal(calendar('2028-02-28', '2027-01-01').daysLeft - calendar('2028-03-01', '2027-01-01').daysLeft, 2, 'Feb 29 counts');
+test('the average week’s days: the last 56, or since they started; theirs to use after 28', () => {
+  assert.deepEqual(calendar('2026-08-02', '2025-03-01'), { from: '2026-06-08', days: 56, readyOn: '2025-03-29', daysToReady: 0 });
   const early = calendar('2026-08-03', '2026-07-20'); assert.equal(early.days, 15); assert.equal(early.daysToReady, 14); assert.equal(early.readyOn, '2026-08-17');
   assert.equal(calendar('2026-08-17', '2026-07-20').daysToReady, 0);
 });
-test('on pace for: earned + the average week of the last 8 weeks × the weeks left; to the cent, before and after tip-out', () => {
+test('the average week of the last 8 weeks, before and after tip-out; the days add up to it', () => {
   const db = book(weekly('2026-01-05', '2026-08-02', 700, 70)); // every Monday
   const y = yearPage(db, U, {}, '2026-08-02');
   const n = weekly('2026-01-05', '2026-08-02', 1).length;
   assert.equal(y.before.earned, n * 70000); assert.equal(y.after.earned, n * 63000);
   assert.equal(y.before.avgWeek, 70000); assert.equal(y.after.avgWeek, 63000);
-  assert.equal(y.before.onPace, n * 70000 + Math.round(70000 * 151 / 7)); assert.equal(y.after.onPace, n * 63000 + Math.round(63000 * 151 / 7));
   assert.deepEqual(y.before.usual, [70000, 0, 0, 0, 0, 0, 0]); assert.equal(y.ownOut, 1000);
-  for (const s of [y.before, y.after]) { assert.equal(s.months.reduce((a, b) => a + b), s.earned); assert.equal(s.est.reduce((a, b) => a + b), s.onPace - s.earned, 'the months add up to On pace for'); assert.ok(s.est.slice(0, 7).every((v) => !v)); }
+  for (const s of [y.before, y.after]) assert.equal(s.months.reduce((a, b) => a + b), s.earned);
   assert.deepEqual(y.breakdown, { total: n * 70000, tipout: n * 7000, stillOwed: 0, walked: n * 63000, shifts: n, minutes: n * 360, hourly: 10500 });
+  const odd = yearPage(book([...weekly('2026-06-01', '2026-08-02', 101), ...weekly('2026-06-02', '2026-07-28', 53), ['2026-07-30', 77], ['2026-07-31', 33]]), U, {}, '2026-08-02').before;
+  assert.equal(odd.usual.reduce((a, b) => a + b), Math.round(odd.avgWeek / 100) * 100);
 });
-test('someone new: no estimate before 4 weeks; then the weeks they have, not eight', () => {
+test('someone new: their own average after 4 weeks; then the weeks they have, not eight', () => {
   const db = book(weekly('2026-06-01', '2026-06-29', 350)); // five Mondays
   assert.equal(yearPage(db, U, {}, '2026-06-28').estimate.ready, false);
   const y = yearPage(db, U, {}, '2026-07-05'); // 35 days in
@@ -56,10 +52,10 @@ test('time off slows the pace; a window that crosses New Year still counts last 
   assert.equal(jan.before.earned, 50000, 'one shift this year'); assert.equal(jan.before.avgWeek, 50000, 'eight in the window');
   assert.equal(jan.prev, 2025);
 });
-test('a past year has no estimate; ‹ › only go to years with shifts; someone else’s shifts never count', () => {
+test('a past year is only what was earned; ‹ › only go to years with shifts; someone else’s shifts never count', () => {
   const db = book([['2024-12-31', 100], ['2026-03-01', 200], ['2026-03-01', 999, 0, 'dinner', 2], ['2026-03-01', 999, 0, 'dinner', 1, 9]]);
   const now = yearPage(db, U, {}, '2026-08-02'); assert.equal(now.before.earned, 20000); assert.equal(now.prev, 2024); assert.equal(now.next, null);
-  const old = yearPage(db, U, { year: '2024' }, '2026-08-02'); assert.equal(old.estimate, null); assert.equal(old.before.earned, 10000); assert.equal(old.before.onPace, 10000); assert.equal(old.next, 2026); assert.equal(old.prev, null);
+  const old = yearPage(db, U, { year: '2024' }, '2026-08-02'); assert.equal(old.estimate, null); assert.equal(old.before.earned, 10000); assert.equal(old.next, 2026); assert.equal(old.prev, null);
   assert.equal(yearPage(db, U, { year: '1999' }, '2026-08-02').year, 2024); assert.equal(yearPage(db, U, { year: 'x' }, '2026-08-02').year, 2026);
   assert.equal(yearPage(book([]), U, {}, '2026-08-02').any, false);
 });
@@ -74,14 +70,16 @@ test('best shifts and the trend: whole months only, at least three; one lucky ni
 });
 
 const AVG = { tipPct: 2000, guest: 6000, outPct: 1000, outOf: 'tips' };
-test('What If: one more $300 shift a week for 21 weeks is $6,300; by day; a goal; a smaller week takes away', () => {
-  const usual = [0, 0, 12000, 19000, 29000, 27000, 14200];
-  assert.equal(W.gainOf({ mode: 'shift', extra: 1, each: 30000 }, usual, 21), 630000); assert.equal(W.gainOf({ mode: 'shift', extra: 2, each: 25000 }, usual, 3), 150000);
-  const day = { mode: 'day', days: [0, 12000, 6000, 0, 6000, 6000, 0] }; // the design's week
-  assert.deepEqual(W.weekOf(usual, day.days), [0, 12000, 18000, 19000, 35000, 33000, 14200]); assert.equal(W.perWeek(day, usual, 21), 30000); assert.equal(W.gainOf(day, usual, 21), 630000);
-  assert.equal(W.gainOf({ mode: 'day', days: [-5000, 0, -99999, 0, 0, 0, 0] }, usual, 2), -24000, 'a day never goes under $0');
-  const goal = { mode: 'goal', goal: 500000, extra: 1 }; assert.equal(W.gainOf(goal, usual, 21), 500000); assert.equal(W.eachFor(goal, 21), 23900, '$5,000 ÷ 21, rounded up to the dollar');
-  for (const p of [goal, day, { mode: 'shift', extra: 1, each: 30000 }]) assert.equal(W.gainOf(p, usual, 0), 0, 'no full week left');
+test('like a grade in Canvas: now × 52 next to (now + the extra shifts) × 52; by the year, month and week; by day; a goal', () => {
+  assert.deepEqual(W.payOf(100000), { year: 5200000, month: 433300, week: 100000 }); // the design: $1,000 a week
+  const usual = [0, 0, 12000, 19000, 29000, 27000, 13000];
+  assert.deepEqual(W.payWith({ mode: 'shift', extra: 1, each: 20000 }, 100000, usual), { year: 6240000, month: 520000, week: 120000 });
+  assert.deepEqual(W.payWith({ mode: 'shift', extra: 0, each: 20000 }, 100000, usual), W.payOf(100000), 'no extra shifts: the same as now');
+  assert.equal(W.payOf(101234).year, 101200 * 52, 'whole dollars, so week × 52 checks on a calculator');
+  const day = { mode: 'day', days: [0, 12000, 6000, 0, 6000, 6000, 0] };
+  assert.deepEqual(W.weekOf(usual, day.days), [0, 12000, 18000, 19000, 35000, 33000, 13000]); assert.equal(W.payWith(day, 100000, usual).week, 130000);
+  assert.equal(W.payWith({ mode: 'day', days: [-5000, 0, -99999, 0, 0, 0, 0] }, 100000, usual).week, 88000, 'a day never goes under $0');
+  const goal = { mode: 'goal', goal: 500000, extra: 1 }; assert.equal(W.payWith(goal, 100000, usual).year, 5700000); assert.equal(W.eachFor(goal), 9700, '$5,000 ÷ 52, rounded up to the dollar');
 });
 test('what to sell: tips ÷ tip %, guests ÷ average; after tip-out grossed up, for a share of tips or of sales', () => {
   assert.deepEqual(W.sell(30000, 'before', AVG), { sales: 150000, guests: 25 });
@@ -89,17 +87,14 @@ test('what to sell: tips ÷ tip %, guests ÷ average; after tip-out grossed up, 
   assert.deepEqual(W.sell(131200, 'before', AVG), { sales: 656000, guests: 110 });
   assert.deepEqual(W.sell(30000, 'after', { ...AVG, outOf: 'sales', outPct: 500 }), { sales: 200000, guests: 34 }); // 300 ÷ (20% − 5%)
   assert.equal(W.sell(30000, 'after', { ...AVG, outOf: 'sales', outPct: 2000 }), null, 'a tip-out that takes it all');
-  assert.equal(W.about(4998000), '~$50,000'); assert.equal(W.about(84400), '~$840'); assert.equal(W.dollars(-30000, { sign: true }), '−$300'); assert.equal(W.dollars(30000, { sign: true }), '+$300'); assert.equal(W.pct(1250), '12.5%');
+  assert.equal(W.dollars(-30000, { sign: true }), '−$300'); assert.equal(W.dollars(30000, { sign: true }), '+$300'); assert.equal(W.pct(1250), '12.5%');
 });
-test('from day one: a usual week × the weeks left in the year, with no shifts logged; after tip-out; kept, then removed', () => {
+test('from day one: a usual week they type, with no shifts logged; after tip-out; kept, then removed', () => {
   const none = yearPage(book([]), U, {}, '2026-08-02'); // nobody's shifts yet: the whole page still works
-  assert.equal(none.any, false); assert.equal(none.before.earned, 0); assert.equal(none.estimate.ready, false); assert.equal(none.estimate.readyOn, null); assert.equal(none.estimate.daysLeft, 151);
-  const week = { shifts: 4, each: 25000 }, g = W.guessOf(week, 43000, 'before', AVG, '2026-08-02', 151);
-  assert.equal(g.avgWeek, 100000); assert.equal(g.onPace, 43000 + Math.round(100000 * 151 / 7)); assert.equal(W.about(g.onPace), '~$22,000'); // the design's year
-  assert.equal(g.usual.reduce((a, b) => a + b), 100000); assert.equal(g.est.reduce((a, b) => a + b), g.onPace - 43000); assert.ok(g.est.slice(0, 7).every((v) => !v));
-  assert.equal(W.guessOf(week, 0, 'before', AVG, '2026-12-08', 23).onPace, Math.round(100000 * 23 / 7), 'December: 23 days, not 4 weeks'); assert.equal(W.guessOf(week, 500, 'before', AVG, '2026-12-31', 0).onPace, 500);
-  assert.equal(W.guessOf(week, 0, 'after', AVG, '2026-08-02', 151).avgWeek, 90000); assert.equal(W.guessOf(week, 0, 'after', { ...AVG, outOf: 'sales', outPct: 500 }, '2026-08-02', 151).avgWeek, 75200, '$250 − 5% of $1,250 in sales = $187.50, to the dollar');
-  assert.equal(W.howWords(100000, 151, 2026), '$1,000 a week × 21.6 weeks left in 2026'); assert.equal(W.howWords(100000, 7, 2026), '$1,000 a week × 1 week left in 2026');
+  assert.equal(none.any, false); assert.equal(none.before.earned, 0); assert.equal(none.estimate.ready, false); assert.equal(none.estimate.readyOn, null);
+  const week = { shifts: 4, each: 25000 }, g = W.guessOf(week, 'before', AVG);
+  assert.equal(g.avgWeek, 100000); assert.equal(g.usual.reduce((a, b) => a + b), 100000);
+  assert.equal(W.guessOf(week, 'after', AVG).avgWeek, 90000); assert.equal(W.guessOf(week, 'after', { ...AVG, outOf: 'sales', outPct: 500 }).avgWeek, 75200, '$250 − 5% of $1,250 in sales = $187.50, to the dollar');
   const db = book([]); saveSettings(db, U, { week }); assert.deepEqual(yearPage(db, U, {}, '2026-08-02').settings.week, week); saveSettings(db, U, { basis: 'after' }); assert.deepEqual(yearPage(db, U, {}, '2026-08-02').settings.week, week); assert.equal(saveSettings(db, U, { week: null }).week, null);
   migrateTips(db); migrateTips(db); // the two new columns are added once
 });
@@ -150,7 +145,7 @@ for(const g of document.querySelectorAll('.yr-fields')){if(!g.offsetWidth)contin
 for(const l of document.querySelectorAll('.yr-line,.yr-row')){if(!l.offsetWidth)continue;const k=[...l.children].map(x=>x.getBoundingClientRect());if(k.length>1&&Math.abs((k[0].top+k[0].bottom)/2-(k[1].top+k[1].bottom)/2)>1)bad.push('row not level: '+l.textContent);if(k.length>1&&k[0].right+7>k[1].left)bad.push('row touches: '+l.textContent)}
 const d=[...document.querySelectorAll('.yr-day input')].map(x=>x.getBoundingClientRect());if(new Set(d.map(x=>Math.round(x.top)+':'+Math.round(x.width))).size>1)bad.push('days uneven');for(const i of document.querySelectorAll('.yr-day input,.yr-step input'))if(i.scrollWidth>i.clientWidth+1)bad.push('cut off: '+i.value);
 if(document.documentElement.scrollWidth>innerWidth)bad.push('wider than the screen');return bad})()`;
-test('browser: the year, the What If on one bar, Before / After Tip-Out, typing, keeping and removing it; lined up at 402 and 1440', BROWSER, async () => {
+test('browser: now next to what if, Before / After Tip-Out, typing, by day, a goal, saved as they go; lined up at 402 and 1440', BROWSER, async () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'yr-ch-'));
   const { proc, port } = await startChrome(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${profile}`]);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); let ws;
@@ -170,35 +165,30 @@ test('browser: the year, the What If on one bar, Before / After Tip-Out, typing,
     for (const demo of ['mise', 'baldwin']) {
       await send('Emulation.setDeviceMetricsOverride', { width: 402, height: 874, deviceScaleFactor: 1, mobile: true });
       await go('/demo' + (demo === 'mise' ? '/mise' : '')); assert.equal(await ev(`fetch('/api/demo/start',{method:'POST',headers:{'X-BT':'1','Content-Type':'application/json'},body:JSON.stringify({role:'employee',demo:'${demo}'})}).then(r=>{sessionStorage.setItem('bt-demo-tab','1');return r.status})`), 200);
-      await go('/tips'); assert.ok(await until(`!!document.querySelector('.tip-chip')`)); assert.ok(await click('Year')); assert.ok(await until(`!!document.querySelector('.yr-hero')`), demo); await ev('document.fonts.ready.then(()=>1)'); await lined(`${demo} phone, year`);
-      const full = await ev(`fetch('/api/tips/year',{headers:{'X-BT':'1'}}).then(r=>r.json()).then(y=>y.estimate.fullWeeks)`);
-      if (full > 0) {
-        await ev(`document.querySelector('.yr-try').click()`); assert.ok(await until(`!!document.querySelector('.yr-sheet')`)); await lined(`${demo} phone, per shift`);
-        assert.match(await ev(`document.querySelector('.yr-sell').textContent`), /\$1,500 a shift/);
-        await type('[aria-label="Tips each shift, before tip-out"]', '$250'); assert.match(await ev(`document.querySelector('.yr-sell').textContent`), /\$1,250 a shift/); assert.equal(await ev(`document.querySelector('.yr-new span').textContent`), W.dollars(25000 * full, { sign: true }));
-        await ev(`document.querySelector('[aria-label="More: Tips each shift, before tip-out"]').click()`); assert.equal(await ev(`document.querySelector('[aria-label="Tips each shift, before tip-out"]').value`), '$260');
-        await basis('after'); await sleep(200); await lined(`${demo} phone, after tip-out`); assert.match(await ev(`document.querySelector('.yr-sheet').textContent`), /Take home/); assert.ok(await ev(`!!document.querySelector('[aria-label^="Tip-out, percent"]')`));
-        await basis('before'); await click('By Day'); await sleep(150); await type('.yr-day:nth-child(5) input', '999'); await lined(`${demo} phone, by day`); assert.equal(await ev(`document.querySelectorAll('.yr-day.on').length`), 1);
-        assert.ok(await click('Keep This What If')); assert.ok(await until(`/day by day/.test(document.querySelector('.yr-try')?.textContent)`)); await sleep(300);
-        assert.equal(await ev(`fetch('/api/tips/year',{headers:{'X-BT':'1'}}).then(r=>r.json()).then(y=>y.settings.plan.mode)`), 'day');
-        await ev(`document.querySelector('.yr-try').click()`); await sleep(300); await click('Start from a goal instead'); await sleep(200); await lined(`${demo} phone, goal`); assert.ok(await click('Remove my What If')); assert.ok(await until(`/Try It/.test(document.querySelector('.yr-try')?.textContent)`));
-      }
+      await go('/tips'); assert.ok(await until(`!!document.querySelector('.tip-chip')`)); assert.ok(await click('Year')); assert.ok(await until(`!!document.querySelector('.yr-paycard')`), demo); await ev('document.fonts.ready.then(()=>1)'); await lined(`${demo} phone, year`);
+      const pay = () => ev(`[...document.querySelectorAll('.yr-pay tbody tr')].map(r=>[...r.querySelectorAll('td')].map(c=>+c.textContent.replace(/\\D/g,'')))`);
+      let [yr, mo, wk] = await pay(); for (const i of [0, 1]) { assert.equal(yr[i], wk[i] * 52); assert.equal(mo[i], Math.round(yr[i] / 12)); } assert.equal(wk[1], wk[0] + 300, 'the demo’s extra $300 shift');
+      await type('[aria-label="Tips each shift, before tip-out"]', '$200'); [yr, mo, wk] = await pay(); assert.equal(wk[1], wk[0] + 200); assert.equal(yr[1], yr[0] + 10400); assert.match(await ev(`document.querySelector('.yr-sum').textContent`), /\$10,400 more a year/); assert.match(await ev(`document.querySelector('.yr-sell').textContent`), /\$1,000 a shift/);
+      await ev(`document.querySelector('[aria-label="More: Extra shifts a week"]').click()`); await sleep(100); assert.equal((await pay())[2][1], wk[0] + 400);
+      await basis('after'); await sleep(200); await lined(`${demo} phone, after tip-out`); assert.match(await ev(`document.querySelector('.yr-in').textContent`), /Take home/); assert.ok(await ev(`!!document.querySelector('[aria-label^="Tip-out, percent"]')`)); await basis('before');
+      await click('Fill it in by day'); await sleep(150); assert.deepEqual((await pay()).map((r) => r[0] === r[1]), [true, true, true]); await type('.yr-day:nth-child(5) input', '999'); await lined(`${demo} phone, by day`); assert.equal(await ev(`document.querySelectorAll('.yr-day.on').length`), 1);
+      await sleep(900); assert.equal(await ev(`fetch('/api/tips/year',{headers:{'X-BT':'1'}}).then(r=>r.json()).then(y=>y.settings.plan.mode)`), 'day', 'saved as they go');
+      await click('Back to shifts'); await click('Start from a goal'); await sleep(200); await lined(`${demo} phone, goal`); await click('Back to shifts'); await sleep(100);
       await ev(`[...document.querySelectorAll('a.yr-row')].pop().click()`); assert.ok(await until(`!!document.querySelector('.yr-bars')`)); await lined(`${demo} phone, months`); assert.equal(await ev(`document.querySelectorAll('.yr-details table tbody tr').length`), 12, 'the graph in words');
       for (const w of ['Line', 'Best Shifts', 'Breakdown']) { await click(w); await sleep(150); await lined(`${demo} phone, ${w}`); }
       await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1024, deviceScaleFactor: 1, mobile: false });
-      await go('/tips?view=year'); assert.ok(await until(`!!document.querySelector('.yr-hero')`)); await ev('document.fonts.ready.then(()=>1)'); await lined(`${demo} desktop`);
+      await go('/tips?view=year'); assert.ok(await until(`!!document.querySelector('.yr-paycard')`)); await ev('document.fonts.ready.then(()=>1)'); await lined(`${demo} desktop`);
       assert.ok(await ev(`document.documentElement.scrollHeight - document.querySelector('.shell').getBoundingClientRect().height < 2`), 'nothing hidden stretches the page past the side menu');
-      if (full > 0) { const was = await ev(`document.querySelector('.yr-story').textContent`); await click('Try It'); await sleep(200); assert.notEqual(await ev(`document.querySelector('.yr-story').textContent`), was); for (const w of ['By Day', 'Start from a goal instead']) { await click(w); await sleep(150); await lined(`${demo} desktop, ${w}`); } }
-      await ev(`document.querySelector('[aria-label="Earlier year"]').click()`); assert.ok(await until(`/Earned in/.test(document.querySelector('.yr-hero')?.textContent)`)); assert.equal(await ev(`document.querySelectorAll('.yr-ask,.yr-bar').length`), 0, 'a past year has no estimate');
+      for (const w of ['By Day', 'Start from a goal', 'Per Shift']) { await click(w); await sleep(150); await lined(`${demo} desktop, ${w}`); }
+      await ev(`document.querySelector('[aria-label="Earlier year"]').click()`); assert.ok(await until(`/Earned in/.test(document.querySelector('.yr-hero')?.textContent)`)); assert.equal(await ev(`document.querySelectorAll('.yr-ask,.yr-pay').length`), 0, 'a past year is only what was earned');
       assert.ok(await ev(`document.body.textContent.includes('A personal record, not payroll.')`));
       // someone with no shifts (the demo's manager): Tips → their year → a usual week → On pace and What If
       await send('Emulation.setDeviceMetricsOverride', { width: 402, height: 874, deviceScaleFactor: 1, mobile: true });
       assert.equal(await ev(`fetch('/api/demo/start',{method:'POST',headers:{'X-BT':'1','Content-Type':'application/json'},body:JSON.stringify({role:'manager',demo:'${demo}'})}).then(r=>r.status)`), 200);
-      await go('/tips'); assert.ok(await until(`!!document.querySelector('.tip-firstyear')`)); await click('See Where Your Year Is Headed'); assert.ok(await until(`!!document.querySelector('.yr-usual')`)); await ev('document.fonts.ready.then(()=>1)'); await lined(`${demo} phone, usual week`);
-      await type('[aria-label="Shifts a week"]', '5'); await type('[aria-label="Usual tips each shift, before tip-out"]', '220'); await click('See My Year');
-      const left = await ev(`fetch('/api/tips/year',{headers:{'X-BT':'1'}}).then(r=>r.json()).then(y=>y.estimate.daysLeft)`);
-      if (left > 0) { assert.ok(await until(`/5 shifts a week at \\$220/.test(document.querySelector('.yr-usualset')?.textContent)`)); assert.ok((await ev(`document.querySelector('.yr-hero').textContent`)).includes(W.about(Math.round(110000 * left / 7)))); assert.ok((await ev(`document.querySelector('.yr-how').textContent`)).startsWith('$1,100 a week × ')); await lined(`${demo} phone, year from a usual week`); assert.equal(await ev(`!!document.querySelector('.yr-try')`), left >= 7); }
-      await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1024, deviceScaleFactor: 1, mobile: false }); await go('/tips?view=year'); assert.ok(await until(`!!document.querySelector('.yr-usualrow')`)); await lined(`${demo} desktop, usual week set`); await click('Change'); await sleep(200); assert.ok(await ev(`!!document.querySelector('.yr-usual')`)); await lined(`${demo} desktop, usual week`);
+      await go('/tips'); assert.ok(await until(`!!document.querySelector('.tip-firstyear')`)); await click('See What You Could Make'); assert.ok(await until(`!!document.querySelector('.yr-usual')`)); await ev('document.fonts.ready.then(()=>1)'); await lined(`${demo} phone, usual week`);
+      await type('[aria-label="Shifts a week"]', '5'); await type('[aria-label="Usual tips each shift, before tip-out"]', '220'); await click('See What I Make');
+      assert.ok(await until(`/5 shifts a week at \\$220/.test(document.querySelector('.yr-usualset')?.textContent)`)); assert.deepEqual(await pay(), [[57200, 68640], [4767, 5720], [1100, 1320]]); await lined(`${demo} phone, from a usual week`);
+      await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1024, deviceScaleFactor: 1, mobile: false }); await go('/tips?view=year'); assert.ok(await until(`!!document.querySelector('.yr-usualrow')`)); await lined(`${demo} desktop, usual week set`); await ev(`document.querySelector('.yr-usualrow button').click()`); await sleep(200); assert.ok(await ev(`!!document.querySelector('.yr-usual')`)); await lined(`${demo} desktop, usual week`);
     }
   } finally { try { ws?.close(); } catch { /* gone */ } proc.kill(); await sleep(400); try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* busy */ } }
 });

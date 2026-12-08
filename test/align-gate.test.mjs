@@ -28,7 +28,7 @@ test('browser: core screens line up, in three looks, and the gate still sees the
   const owed = still([['.tip-title + .tip-detailtop{margin-top:0!important}', /touch: .*Part Settled/]], async (b) => { assert.ok(await b.until(`!!document.querySelector('.tip-owed-link')`)); await b.ev(`document.querySelector('.tip-owed-link').click()`); assert.ok(await b.until(`!!document.querySelector('.tip-detailtop')`)); });
   const timer = still([['[data-name="In circle"]{padding-left:9px}', /centre: “30.*min” .*too far right/]]);
   const dot = still([['html .fx-h[data-name="Menu chip"] > .marker.mk-one{align-self:flex-start!important}', /icon: .*too high beside/]]);
-  const whatIf = async (b) => { if (await b.until(`!!document.querySelector('.yr-try')`, 2000)) await b.ev(`document.querySelector('.yr-try').click()`); }; // (none in the year's last week)
+  const whatIf = async (b) => { assert.ok(await b.until(`!!document.querySelector('.yr-ways button')`)); await b.ev(`document.querySelector('.yr-ways button').click()`); }; // by day
   try {
     await Promise.all([
       run({ look: 'mise', width: 402 }, [['/', dot], '/recipe/seared-scallops', '/spirit/gin', '/allergen-guide', ['/tips/owed', owed], '/tips?view=year', ['/tips?view=year', whatIf], '/tips?view=year&details=1']),
