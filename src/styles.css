@@ -2125,6 +2125,7 @@ button.demo-pill:focus-visible { outline: 2px solid var(--copper); outline-offse
 .mg-av { width: 36px; height: 36px; border-radius: 50%; background: var(--tint); color: var(--copper-dk); display: grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
 .mg-av.lg { width: 60px; height: 60px; font-size: 22px; background: var(--copper-lt); color: var(--ink); }
 .mg-status { display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; flex: none; }
+.ink-mid { display: block; text-box: trim-both cap alphabetic; } /* Dec 9: words centred by their capitals, so any look's face sits in the middle of its pill */
 .mg-status.on-track, .mg-status.done { background: #E3EEE4; color: #2F6B3F; }
 .mg-status.behind { background: #F6E1DC; color: #A33B2B; }
 .mg-status.new { background: #E7E2F0; color: #4B3F6B; }
@@ -3980,6 +3981,11 @@ body.eip-lock .em-bar.floating, body.menu-lock .em-bar.floating { display: none;
   .admin-side nav .admin-count { min-width: 20px; height: 20px; padding: 0 5px; font-size: 11.5px; }
   .admin-side nav .admin-count.at { padding: 0 6px; }
   .admin-side nav .admin-strip-only { display: flex; align-items: center; white-space: nowrap; flex: none; }
+  /* Dec 9: the phone's top bar is the logo and nothing else; Dark Mode is an item in the strip (it renders only where a look has dark) */
+  html .theme-toggle.admin-theme { display: none !important; }
+  html .admin-side nav .theme-toggle.admin-strip-theme { display: inline-flex !important; flex-direction: row; align-items: center; gap: 6px; min-height: 0; width: auto; height: auto; padding: 9px 8px; border: 0; border-radius: 10px; background: none !important; box-shadow: none !important;
+    color: inherit; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+  html .admin-side nav .theme-toggle.admin-strip-theme svg { width: 16px; height: 16px; flex: none; }
   .admin-strip-store { color: var(--on-dark-muted); gap: 4px; }
   .admin-strip-store strong { color: var(--on-dark-2); font-weight: 600; }
 }

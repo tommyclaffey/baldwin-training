@@ -143,6 +143,8 @@ function ManagerShell({ user, refresh }: { user: NonNullable<ReturnType<typeof u
           {isSuper && <NavLink to="/admin/super" className="nav-super">Super Admin</NavLink>}
           {/* Phones (Nov 15, audit 16): the store line and the way back fold into the end of the menu strip (styles.css hides these on wider screens) */}
           {!(user.canSwitchStore && (user.stores || []).length > 1) && user.store && <span className="admin-strip-only admin-strip-store">Store: <strong>{user.store.name}</strong></span>}
+          {/* Dec 9 (Tommy: "yes"): on phones, Dark Mode sits in the menu strip, so the top bar is the logo alone, like the rest of the app */}
+          <ThemeToggle className="admin-strip-only admin-strip-theme" words />
           <Link to="/" className="admin-strip-only">← Back to the Book</Link>
         </nav>
         {/* Nov 16: Privacy · Terms · Help, once they're public (phones: on Your Account) */}

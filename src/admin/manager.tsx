@@ -91,7 +91,7 @@ const progressLine = (r: Row) => {
 
 /* ---------- small pieces ---------- */
 const Avatar = ({ initials, size }: { initials: string; size?: 'lg' }) => <span className={'mg-av' + (size ? ' ' + size : '')} aria-hidden="true">{initials}</span>;
-const Pill = ({ status }: { status: Status }) => <span className={'mg-status ' + status}>{STATUS[status]}</span>;
+const Pill = ({ status }: { status: Status }) => <span className={'mg-status ' + status}><span className="ink-mid">{STATUS[status]}</span></span>; // (Dec 9: centred by its capitals, in any look's face)
 const Bar = ({ done, total }: { done: number; total: number }) => <span className="mg-bar" aria-hidden="true"><span style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} /></span>;
 const Label = ({ children, id }: { children: ReactNode; id?: string }) => <p className="mg-label" id={id}>{children}</p>;
 const Icon = ({ d }: { d: string }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;

@@ -71,6 +71,11 @@ test('browser: toggle there and back keeps its icon and the status bar; one ring
     const tools = `[...document.querySelectorAll('.mobile-tools > *')].filter(e=>e.offsetWidth).map(e=>e.className.split(' ')[0]).join()`;
     assert.equal(await ev(tools), 'menu-btn');
     assert.deepEqual(await ev(`(()=>{const s=document.querySelector('.side').getBoundingClientRect();return [...document.querySelectorAll('.side-quick button')].map(b=>[b.textContent,b.scrollWidth<=b.clientWidth&&b.getBoundingClientRect().right<=s.right-12])})()`), [['Dark Mode', true], ['Edit Mode', true]]);
+    // Dec 9: the manager pages' phone bar is the logo alone too; Dark Mode is in the strip
+    await send('Page.navigate', { url: `${base}/admin` }); assert.ok(await until(`!!document.querySelector('.admin-side nav')`));
+    assert.equal(await ev(`[...document.querySelectorAll('.theme-toggle.admin-theme')].filter(e=>e.offsetWidth).length`), 0);
+    assert.ok(await ev(`!!document.querySelector('.admin-strip-theme')?.offsetWidth && /Mode/.test(document.querySelector('.admin-strip-theme').textContent)`));
+    await send('Page.navigate', { url: `${base}/` }); assert.ok(await until(`!!document.querySelector('.tabbar')`));
     // Dec 8: the page fades out behind the tab bar (not in Team Chat, where nothing runs behind it), and the fade never takes a tap
     const fade = `(()=>{const c=getComputedStyle(document.body,'::after');return [c.display!=='none'&&c.content!=='none'&&/gradient/.test(c.backgroundImage),c.pointerEvents].join()})()`;
     await ev(`document.body.classList.remove('menu-lock');document.querySelectorAll('[aria-modal]').forEach(e=>e.removeAttribute('aria-modal'))`); assert.equal(await ev(fade), 'true,none');

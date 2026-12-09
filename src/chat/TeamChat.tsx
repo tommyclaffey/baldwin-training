@@ -1001,7 +1001,7 @@ function PersonCardInner({ person: p }: { person: PersonCard }) {
       <span className="tc-card-tile tc-person-av" aria-hidden="true">{p.initials}</span>
       <span className="tc-card-copy">
         <span className="tc-card-kicker">Progress{p.job ? ' · ' + p.job : ''}</span>
-        <span className="tc-person-name"><strong>{p.name}</strong><span className={'mg-status ' + p.status}>{STATUS[p.status]}</span></span>
+        <span className="tc-person-name"><strong>{p.name}</strong><span className={'mg-status ' + p.status}><span className="ink-mid">{STATUS[p.status]}</span></span></span>
         <span className="tc-person-progress">
           <span className="tc-person-bar" aria-hidden="true"><span style={{ width: pct + '%' }} /></span>
           <span>{p.done} of {p.total} steps{p.week && p.weeks ? ` · Week ${p.week} of ${p.weeks}` : ''}</span>
