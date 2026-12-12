@@ -70,7 +70,7 @@ export function YearHome({ toggles }: { toggles: ReactNode }) {
   const basisPick = <BasisPick value={basis} onChange={(v) => save({ basis: v })} />;
   const asking = !!e && !real && (!guess || editWeek);
   const now = payOf(side.avgWeek), then = payWith(plan, side.avgWeek, side.usual);
-  const pay = ready && !asking && <PayCard now={now} then={then} pick={basisPick} wide={wide} how={guess ? 'Your usual week × 52' : 'Average week × 52'} what={planWords(plan, basis)} />;
+  const pay = ready && !asking && <PayCard now={now} then={then} pick={basisPick} wide={wide} how={guess ? 'Your usual week × 52' : 'Average week this year × 52'} what={planWords(plan, basis)} />;
   const ask = ready && !asking && <WhatIf usual={side.usual} basis={basis} avg={avg} onAvg={save} plan={plan} onPlan={(p) => save({ plan: p })} wide={wide} />;
   const det = data.any && <Details data={data} side={side} wide={wide} />;
   const takeover = e?.ready ? 'Your real shifts take over when you log again' : e?.readyOn ? `Your real shifts take over ${monthDay(e.readyOn)}` : 'Your real shifts take over after 4 weeks';

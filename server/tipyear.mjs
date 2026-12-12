@@ -5,11 +5,12 @@
 //
 // THE AVERAGE WEEK, defined once:
 //   today        the store's Detroit date (tips.mjs dayOf), like every Tips day.
-//   window       the last 8 weeks = the 56 days ending today. Someone who started later than that: the days since their
-//                first shift, that day included. Weeks off inside it count (as weeks with nothing).
-//   avgWeek      the window's tips ÷ (its days ÷ 7).
-//   when         real shifts are used from 28 days after the first shift ever logged (readyOn). Until then, and after 8 weeks
-//                with nothing logged, someone types a usual week (settings.week: shifts a week × tips each, before tip-out).
+//   window       Dec 12 (Tommy: "your YTD weekly average multiplied by 52 weeks for a full calendar projection"): the year to
+//                date = Jan 1 to today. Someone who started this year: the days since their first shift, that day included.
+//                Weeks off inside it count (as weeks with nothing). Was the last 8 weeks until Dec 12.
+//   avgWeek      the year to date's tips ÷ (its days ÷ 7).
+//   when         real shifts are used from 28 days after the first shift ever logged (readyOn). Until then, and when nothing
+//                is logged this year, someone types a usual week (settings.week: shifts a week × tips each, before tip-out).
 //   earned       what was really logged in the year: its own row and the Details. A past year shows only that.
 // Every figure comes twice: `before` tip-out (total tips) and `after` it (total − the tip-out really logged).
 //
@@ -19,14 +20,15 @@ import { TipError, addDays, dayOf, positionsFor, totalOf, yearOwed } from './tip
 
 const no = (status, message) => { throw new TipError(status, message); };
 const between = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
-export const WINDOW = 56, READY = 28;
+export const READY = 28;
 const dow = (iso) => (new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7; // Monday 0 … Sunday 6
 
-/** For a person whose first shift was `first`: which days the average week counts, and when it's theirs to use. */
+/** For a person whose first shift was `first`: which days the average week counts (this year so far), and when it's theirs to use. */
 export function calendar(today, first) {
-  const days = Math.min(WINDOW, between(first, today) + 1);
+  const jan1 = `${today.slice(0, 4)}-01-01`;
+  const from = first > jan1 ? first : jan1;
   const readyOn = addDays(first, READY);
-  return { from: addDays(today, 1 - days), days, readyOn, daysToReady: Math.max(0, between(today, readyOn)) };
+  return { from, days: between(from, today) + 1, readyOn, daysToReady: Math.max(0, between(today, readyOn)) };
 }
 /** The month-by-month trend: a straight line through whole months. Needs three. `per` = cents a month. */
 export function trendOf(points) {

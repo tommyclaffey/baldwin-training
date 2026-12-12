@@ -1,4 +1,4 @@
-// Tips → Year (Dec 8, Figma 55d, approved by Tommy): now next to what if, as a 52-week salary. The average week (server/tipyear.mjs), the What If sums (src/tips/whatif.ts),
+// Tips → Year (Dec 8, Figma 55d, approved by Tommy): now next to what if, as a 52-week salary. The average week (year to date since Dec 12) (server/tipyear.mjs), the What If sums (src/tips/whatif.ts),
 // the privacy rules, and the screens in a browser at 402 and 1440, with their alignment measured.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,17 +22,21 @@ function book(shifts) {
 }
 const weekly = (from, to, dollars, out = 0) => { const a = []; for (let d = from; d <= to; d = addDays(d, 7)) a.push([d, dollars, out]); return a; };
 
-test('the average week’s days: the last 56, or since they started; theirs to use after 28', () => {
-  assert.deepEqual(calendar('2026-08-02', '2025-03-01'), { from: '2026-06-08', days: 56, readyOn: '2025-03-29', daysToReady: 0 });
+test('the average week’s days: this year so far, or since they started; theirs to use after 28', () => {
+  assert.deepEqual(calendar('2026-08-02', '2025-03-01'), { from: '2026-01-01', days: 214, readyOn: '2025-03-29', daysToReady: 0 });
   const early = calendar('2026-08-03', '2026-07-20'); assert.equal(early.days, 15); assert.equal(early.daysToReady, 14); assert.equal(early.readyOn, '2026-08-17');
   assert.equal(calendar('2026-08-17', '2026-07-20').daysToReady, 0);
 });
-test('the average week of the last 8 weeks, before and after tip-out; the days add up to it', () => {
+test('the year-to-date average week, before and after tip-out; the days add up to it', () => {
   const db = book(weekly('2026-01-05', '2026-08-02', 700, 70)); // every Monday
   const y = yearPage(db, U, {}, '2026-08-02');
   const n = weekly('2026-01-05', '2026-08-02', 1).length;
   assert.equal(y.before.earned, n * 70000); assert.equal(y.after.earned, n * 63000);
-  assert.equal(y.before.avgWeek, 70000); assert.equal(y.after.avgWeek, 63000);
+  assert.equal(y.before.avgWeek, 70000); assert.equal(y.after.avgWeek, 63000, 'their tips this year ÷ the weeks since their first shift (Jan 5)');
+  const lastYear = yearPage(book([['2025-11-03', 900], ...weekly('2026-01-05', '2026-08-02', 700)]), U, {}, '2026-08-02'); // worked last year too
+  assert.equal(lastYear.before.avgWeek, Math.round(n * 70000 / (214 / 7)), 'tips this year ÷ the weeks since Jan 1');
+  const full = yearPage(book(weekly('2026-01-01', '2026-12-30', 700)), U, {}, '2026-12-30'); // every Thursday, 52 of them
+  assert.equal(full.before.avgWeek * 52, Math.round(52 * 70000 / (364 / 7)) * 52, '× 52 is the full calendar year');
   assert.deepEqual(y.before.usual, [70000, 0, 0, 0, 0, 0, 0]); assert.equal(y.ownOut, 1000);
   for (const s of [y.before, y.after]) assert.equal(s.months.reduce((a, b) => a + b), s.earned);
   assert.deepEqual(y.breakdown, { total: n * 70000, tipout: n * 7000, stillOwed: 0, walked: n * 63000, shifts: n, minutes: n * 360, hourly: 10500 });
@@ -45,11 +49,11 @@ test('someone new: their own average after 4 weeks; then the weeks they have, no
   const y = yearPage(db, U, {}, '2026-07-05'); // 35 days in
   assert.equal(y.estimate.ready, true); assert.equal(y.estimate.days, 35); assert.equal(y.before.avgWeek, 35000); assert.equal(y.since, '2026-06-01');
 });
-test('time off slows the pace; a window that crosses New Year still counts last year’s weeks', () => {
+test('time off slows the pace; last year’s shifts never count toward this year’s average', () => {
   const off = yearPage(book(weekly('2026-01-05', '2026-06-29', 800)), U, {}, '2026-08-02'); // nothing since June 29
-  assert.equal(off.before.avgWeek, 4 * 80000 / 8);
+  assert.equal(off.before.avgWeek, Math.round(26 * 80000 / (210 / 7)), 'Jan 5 to Aug 2, the 5 weeks off included');
   const jan = yearPage(book(weekly('2025-06-02', '2026-01-05', 500)), U, {}, '2026-01-11');
-  assert.equal(jan.before.earned, 50000, 'one shift this year'); assert.equal(jan.before.avgWeek, 50000, 'eight in the window');
+  assert.equal(jan.before.earned, 50000, 'one shift this year'); assert.equal(jan.before.avgWeek, Math.round(50000 / (11 / 7)), 'Jan 1 to Jan 11 only');
   assert.equal(jan.prev, 2025);
 });
 test('a past year is only what was earned; ‹ › only go to years with shifts; someone else’s shifts never count', () => {
