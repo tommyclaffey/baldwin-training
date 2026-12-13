@@ -7,7 +7,8 @@
 //   today        the store's Detroit date (tips.mjs dayOf), like every Tips day.
 //   window       Dec 12 (Tommy: "your YTD weekly average multiplied by 52 weeks for a full calendar projection"): the year to
 //                date = Jan 1 to today. Someone who started this year: the days since their first shift, that day included.
-//                Weeks off inside it count (as weeks with nothing). Was the last 8 weeks until Dec 12.
+//                Weeks off inside it count (as weeks with nothing). Was the last 8 weeks until Dec 12. Until Jan 28 someone who
+//                worked last year keeps their last 8 weeks (calendar → span 'recent'), so Jan 3 isn't 3 days × 52.
 //   avgWeek      the year to date's tips ÷ (its days ÷ 7).
 //   when         real shifts are used from 28 days after the first shift ever logged (readyOn). Until then, and when nothing
 //                is logged this year, someone types a usual week (settings.week: shifts a week × tips each, before tip-out).
@@ -20,15 +21,22 @@ import { TipError, addDays, dayOf, positionsFor, totalOf, yearOwed } from './tip
 
 const no = (status, message) => { throw new TipError(status, message); };
 const between = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
-export const READY = 28;
+export const WINDOW = 56, READY = 28;
 const dow = (iso) => (new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7; // Monday 0 … Sunday 6
 
-/** For a person whose first shift was `first`: which days the average week counts (this year so far), and when it's theirs to use. */
+/** For a person whose first shift was `first`: which days the average week counts (this year so far), and when it's theirs to use.
+ *  January: a year that's under 4 weeks old is too short to average (Jan 3 would be 3 days), so someone who worked last year
+ *  keeps their last 8 weeks (crossing New Year) until the year is 28 days old. `span` says which: 'year' or 'recent'. */
 export function calendar(today, first) {
   const jan1 = `${today.slice(0, 4)}-01-01`;
-  const from = first > jan1 ? first : jan1;
   const readyOn = addDays(first, READY);
-  return { from, days: between(from, today) + 1, readyOn, daysToReady: Math.max(0, between(today, readyOn)) };
+  const daysToReady = Math.max(0, between(today, readyOn));
+  if (first < jan1 && between(jan1, today) + 1 < READY) {
+    const days = Math.min(WINDOW, between(first, today) + 1);
+    return { from: addDays(today, 1 - days), days, readyOn, daysToReady, span: 'recent' };
+  }
+  const from = first > jan1 ? first : jan1;
+  return { from, days: between(from, today) + 1, readyOn, daysToReady, span: 'year' };
 }
 /** The month-by-month trend: a straight line through whole months. Needs three. `per` = cents a month. */
 export function trendOf(points) {
@@ -99,7 +107,7 @@ export function yearPage(db, u, q = {}, today = dayOf()) {
   return {
     ...base, prev, next,
     since: rows.length && bounds.a > `${year}-01-01` && bounds.a.slice(0, 4) === String(year) ? bounds.a : `${year}-01-01`,
-    estimate: current ? { ready: cal.daysToReady === 0, readyOn: bounds.a ? cal.readyOn : null, daysToReady: cal.daysToReady, days: cal.days } : null,
+    estimate: current ? { ready: cal.daysToReady === 0, readyOn: bounds.a ? cal.readyOn : null, daysToReady: cal.daysToReady, days: cal.days, from: cal.from, span: cal.span } : null,
     before, after,
     ownOut: tips > 0 ? Math.min(6000, Math.round((out / tips) * 100) * 100) : 0, // their own tip-out, whole % of tips, in hundredths of a %
     breakdown: { total: before.earned, tipout, stillOwed, walked: after.earned - stillOwed, shifts: rows.length, minutes, hourly: minutes ? Math.round((timed * 60) / minutes) : null },

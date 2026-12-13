@@ -17,7 +17,7 @@ type Side = { earned: number; avgWeek: number; usual: number[]; months: number[]
 type Settings = { basis: Basis; tipPct: number; guest: number; outPct: number | null; outOf: 'tips' | 'sales'; plan: Plan | null; week: Week | null };
 type YearData = {
   today: string; year: number; current: boolean; prev: number | null; next: number | null; any: boolean; positions: string[]; position: string; settings: Settings;
-  since: string; estimate: { ready: boolean; readyOn: string | null; daysToReady: number; days: number } | null;
+  since: string; estimate: { ready: boolean; readyOn: string | null; daysToReady: number; days: number; from: string; span: 'year' | 'recent' } | null;
   before: Side; after: Side; ownOut: number; breakdown: { total: number; tipout: number; stillOwed: number; walked: number; shifts: number; minutes: number; hourly: number | null };
 };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -70,7 +70,7 @@ export function YearHome({ toggles }: { toggles: ReactNode }) {
   const basisPick = <BasisPick value={basis} onChange={(v) => save({ basis: v })} />;
   const asking = !!e && !real && (!guess || editWeek);
   const now = payOf(side.avgWeek), then = payWith(plan, side.avgWeek, side.usual);
-  const pay = ready && !asking && <PayCard now={now} then={then} pick={basisPick} wide={wide} how={guess ? 'Your usual week × 52' : 'Average week this year × 52'} what={planWords(plan, basis)} />;
+  const pay = ready && !asking && <PayCard now={now} then={then} pick={basisPick} wide={wide} how={guess ? 'Your usual week × 52' : e?.span === 'recent' ? `Average week since ${monthDay(e.from)} × 52` : 'Average week this year × 52'} what={planWords(plan, basis)} />;
   const ask = ready && !asking && <WhatIf usual={side.usual} basis={basis} avg={avg} onAvg={save} plan={plan} onPlan={(p) => save({ plan: p })} wide={wide} />;
   const det = data.any && <Details data={data} side={side} wide={wide} />;
   const takeover = e?.ready ? 'Your real shifts take over when you log again' : e?.readyOn ? `Your real shifts take over ${monthDay(e.readyOn)}` : 'Your real shifts take over after 4 weeks';

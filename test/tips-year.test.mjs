@@ -23,9 +23,18 @@ function book(shifts) {
 const weekly = (from, to, dollars, out = 0) => { const a = []; for (let d = from; d <= to; d = addDays(d, 7)) a.push([d, dollars, out]); return a; };
 
 test('the average week’s days: this year so far, or since they started; theirs to use after 28', () => {
-  assert.deepEqual(calendar('2026-08-02', '2025-03-01'), { from: '2026-01-01', days: 214, readyOn: '2025-03-29', daysToReady: 0 });
+  assert.deepEqual(calendar('2026-08-02', '2025-03-01'), { from: '2026-01-01', days: 214, readyOn: '2025-03-29', daysToReady: 0, span: 'year' });
   const early = calendar('2026-08-03', '2026-07-20'); assert.equal(early.days, 15); assert.equal(early.daysToReady, 14); assert.equal(early.readyOn, '2026-08-17');
   assert.equal(calendar('2026-08-17', '2026-07-20').daysToReady, 0);
+});
+test('January: under 4 weeks into the year, someone from last year keeps their last 8 weeks; then the year takes over', () => {
+  assert.deepEqual(calendar('2027-01-03', '2025-03-01'), { from: '2026-11-09', days: 56, readyOn: '2025-03-29', daysToReady: 0, span: 'recent' });
+  assert.equal(calendar('2027-01-27', '2025-03-01').span, 'recent');
+  assert.deepEqual(calendar('2027-01-28', '2025-03-01'), { from: '2027-01-01', days: 28, readyOn: '2025-03-29', daysToReady: 0, span: 'year' });
+  assert.equal(calendar('2027-01-03', '2027-01-02').span, 'year', 'started this year: their own days, as before');
+  const y = yearPage(book(weekly('2026-10-05', '2027-01-04', 600)), U, {}, '2027-01-10'); // Mondays, last one Jan 4
+  assert.equal(y.estimate.span, 'recent'); assert.equal(y.before.earned, 60000, 'earned is still this year only');
+  assert.equal(y.before.avgWeek, 60000, '8 Mondays in the last 8 weeks');
 });
 test('the year-to-date average week, before and after tip-out; the days add up to it', () => {
   const db = book(weekly('2026-01-05', '2026-08-02', 700, 70)); // every Monday
@@ -49,11 +58,11 @@ test('someone new: their own average after 4 weeks; then the weeks they have, no
   const y = yearPage(db, U, {}, '2026-07-05'); // 35 days in
   assert.equal(y.estimate.ready, true); assert.equal(y.estimate.days, 35); assert.equal(y.before.avgWeek, 35000); assert.equal(y.since, '2026-06-01');
 });
-test('time off slows the pace; last year’s shifts never count toward this year’s average', () => {
+test('time off slows the pace; in the first 4 weeks of a year, last year’s weeks still count', () => {
   const off = yearPage(book(weekly('2026-01-05', '2026-06-29', 800)), U, {}, '2026-08-02'); // nothing since June 29
   assert.equal(off.before.avgWeek, Math.round(26 * 80000 / (210 / 7)), 'Jan 5 to Aug 2, the 5 weeks off included');
   const jan = yearPage(book(weekly('2025-06-02', '2026-01-05', 500)), U, {}, '2026-01-11');
-  assert.equal(jan.before.earned, 50000, 'one shift this year'); assert.equal(jan.before.avgWeek, Math.round(50000 / (11 / 7)), 'Jan 1 to Jan 11 only');
+  assert.equal(jan.before.earned, 50000, 'one shift this year'); assert.equal(jan.before.avgWeek, 50000, 'Jan 11: still the last 8 weeks (8 Mondays)');
   assert.equal(jan.prev, 2025);
 });
 test('a past year is only what was earned; ‹ › only go to years with shifts; someone else’s shifts never count', () => {
