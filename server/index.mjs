@@ -41,6 +41,8 @@ import { initAccounts, accountIds, publicFile } from './account.mjs';
 import { initLawState } from './lawstate.mjs';
 import { getReady } from './signup.mjs';
 import { zip } from './zip.mjs';
+import { migrateBilling, billingFor, startCheckout, portalUrl, verifySignature, applyEvent } from './billing.mjs';
+import { APP_URL } from './mail.mjs';
 import { ownPage, cleanStory, saveStory, cleanFloor, saveOwn, hasFloor, floorSectionNames } from './ownpages.mjs';
 import { accountByLink, accountHtml, miseHtml, linkOf, isReserved, fixAccountSlugs, DEMO_LINKS, SLUG, setDataShare } from './links.mjs';
 import { migrateLooks, yourLookRoutes, lookFileFor, dataShareFor, lookPayload } from './yourlook.mjs';
@@ -54,6 +56,7 @@ initAccounts(db); // Nov 16: account content on the volume (server/account.mjs),
 { const ids = accountIds(); console.log(ids.length ? `Account content: ${ids.map((id) => `company ${id}`).join(', ')}` : 'Account content: none on this volume (every company reads the shared templates)'); }
 initOps(db);
 initCompanyData(db); // Nov 14: data export and delete (company_deletions)
+migrateBilling(db); // Dec 18: companies' Stripe columns (server/billing.mjs; off until the Stripe variables are set)
 initLawState(db); // Nov 21: companies.state, for the Michigan-law note on law lessons (server/lawstate.mjs)
 LoginLimiter.useDb(db); // Nov 10: lockouts survive a redeploy
 captions.migrateCaptions(db); // Nov 14: media.captions (server/captions.mjs)
@@ -332,7 +335,8 @@ async function api(req, res, url) {
 
   // Nov 14 (security review): every write carries X-BT, sign-in and sign-out included. A plain form on another site can't
   // set the header, so it can't sign someone in to an account it chose, or out of theirs. (The app's own calls all send it.)
-  if (m !== 'GET' && m !== 'HEAD' && req.headers['x-bt'] !== '1') fail(403, 'Request blocked.');
+  // Dec 18: Stripe's webhook is the one exception: Stripe can't send the header, and the route checks Stripe's signature instead.
+  if (m !== 'GET' && m !== 'HEAD' && req.headers['x-bt'] !== '1' && p !== '/api/stripe/webhook') fail(403, 'Request blocked.');
 
   // The public demo (Nov 2): /demo starts a private copy; a demo visitor can't change accounts or upload.
   // Nov 4, Tommy: "I need the demo account to be a completely separate account, not changing the Baldwin account."
@@ -1105,6 +1109,26 @@ async function api(req, res, url) {
     const saved = saveOwn(db, { companyId: c.company, storeId: c.store, userId: u.id }, 'floor-plan', floor, hasFloor);
     audit(db, u.id, saved ? 'saved floor plan' : 'cleared floor plan', `${c.storeRow?.name || 'Store'}${saved ? ` · ${saved.tables.length} tables in ${saved.sections.length} sections` : ''}`, c.company);
     return sendJson(res, 200, { floor: saved });
+  }
+  /* Billing (Dec 18, server/billing.mjs): built switched off until the Stripe variables are set. Owners only. */
+  if (p === '/api/billing' && m === 'GET') { needOwner(c, req); return sendJson(res, 200, await billingFor(db, c.company)); }
+  if ((p === '/api/billing/checkout' || p === '/api/billing/portal') && m === 'POST') {
+    const u = needOwner(c, req);
+    if (u.impersonator_id) fail(403, 'Billing stays with the owner, even in a support view.');
+    try {
+      const b = await readJson(req, 2000);
+      const url2 = p.endsWith('checkout') ? await startCheckout(db, { companyId: c.company, user: u, plan: String(b.plan || ''), appUrl: APP_URL }) : await portalUrl(db, { companyId: c.company, appUrl: APP_URL });
+      audit(db, u.id, p.endsWith('checkout') ? 'billing: opened checkout' : 'billing: opened portal', String(b.plan || ''), c.company);
+      return sendJson(res, 200, { url: url2 });
+    } catch (e) { if (e.status) fail(e.status, e.message); throw e; }
+  }
+  if (p === '/api/stripe/webhook' && m === 'POST') {
+    const raw = await new Promise((resolve, reject) => { const ch = []; let n = 0; req.on('data', (d) => { n += d.length; if (n > 1_000_000) { reject(new HttpError(413, 'Too large.')); req.destroy(); } else ch.push(d); }); req.on('end', () => resolve(Buffer.concat(ch).toString('utf8'))); req.on('error', reject); });
+    if (!verifySignature(raw, req.headers['stripe-signature'])) fail(400, 'Bad signature.');
+    let ev; try { ev = JSON.parse(raw); } catch { fail(400, 'Not JSON.'); }
+    const done = applyEvent(db, ev);
+    if (done) audit(db, null, 'super: billing', `${done.what}`, done.company);
+    return sendJson(res, 200, { received: true });
   }
   if (p === '/api/wine-videos' && m === 'GET') {
     const u = needEditor(c, req);

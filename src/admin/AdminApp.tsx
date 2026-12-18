@@ -12,6 +12,7 @@ import { BottleScannerPage } from './scanner';
 import { PhoneScanPage } from '../components/AddBottle';
 import { SuperAdmin } from './super';
 import { CompanyData } from './companydata';
+import { BillingPage } from './BillingPage';
 import { StoresPage } from './stores';
 import { YourLookPage } from './yourlook';
 import { LegalLinks } from '../components/Legal';
@@ -139,6 +140,8 @@ function ManagerShell({ user, refresh }: { user: NonNullable<ReturnType<typeof u
           {owner && <NavLink to="/admin/activity">Activity</NavLink>}
           {/* Nov 14: download or delete the company's data. Owners; in a demo, its manager (the demo has no owner). */}
           {(user.role === 'owner' || (user.demo && user.role === 'manager')) && <NavLink to="/admin/company-data">Company Data</NavLink>}
+          {/* Dec 18: Billing (switched off until Stripe is set up: "free while we set prices"). Owners, not demos. */}
+          {user.role === 'owner' && !user.demo && !user.impersonatedBy && <NavLink to="/admin/billing">Billing</NavLink>}
           <NavLink to="/admin/account">Your Account</NavLink>
           {isSuper && <NavLink to="/admin/super" className="nav-super">Super Admin</NavLink>}
           {/* Phones (Nov 15, audit 16): the store line and the way back fold into the end of the menu strip (styles.css hides these on wider screens) */}
@@ -182,6 +185,7 @@ function ManagerShell({ user, refresh }: { user: NonNullable<ReturnType<typeof u
           <Route path="super/*" element={<SuperAdmin />} />
           <Route path="activity" element={<Activity />} />
           <Route path="company-data" element={<CompanyData />} />
+          <Route path="billing" element={<BillingPage />} />
           <Route path="account" element={<Account />} />
           <Route path="*" element={<div className="admin-page"><h1>Nothing here</h1><Link to="/admin">Go to the overview</Link></div>} />
         </Routes>
