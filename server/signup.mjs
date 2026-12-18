@@ -169,6 +169,17 @@ export function signupRoutes(h) {
       const size = Object.hasOwn(SIZES, String(b.size)) ? String(b.size) : '1';
       const plan = PLANS[b.plan] ? b.plan : 'foundation';
       if (!createLimiter.check(ip(req))) fail(429, 'Too many new restaurants from here today. Write to us and we’ll set it up with you.');
+      // Dec 18 (launch audit): while email is off, sign-up has no email check, so the whole app takes at most
+      // SIGNUP_DAILY_CAP new restaurants a day (default 10). Over it, people are asked to write in, and each refusal is
+      // counted in the Error Log (one line a day) (the nightly check emails Tommy). Off once email is on (the check stops bots).
+      if (!mailConfigured()) {
+        const cap = Math.max(1, Number(process.env.SIGNUP_DAILY_CAP) || 10);
+        const today = db.prepare("SELECT COUNT(*) n FROM companies WHERE signed_up_at > ?").get(new Date(Date.now() - 864e5).toISOString()).n;
+        if (today >= cap) {
+          logError(db, 'server', 'sign-up daily cap', new Error(`Sign-up reached ${cap} new restaurants in 24 hours while email is off; more are being asked to write in.`)); // (one row a day, counted)
+          fail(429, 'We’ve had a lot of new restaurants today. Write to us and we’ll set yours up with you.');
+        }
+      }
       if (!hash) hash = await hashPassword(b.password);
       let companyId, ownerId;
       db.exec('BEGIN');
