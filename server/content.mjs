@@ -30,6 +30,7 @@ import { storeCache, cached, EVERY_STORE } from './cache.mjs';
 import { asVariant, isBrgCompany, variantKey, accountOf } from './variant.mjs';
 import { demoDish, demoMentions } from './demopairs.mjs';
 import { accountFor, accountPage, accountIndex, bookPages } from './account.mjs';
+import { ownPage, hasStory } from './ownpages.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const CONTENT = fs.existsSync(path.join(ROOT, 'dist/content/index.json')) ? path.join(ROOT, 'dist/content') : path.join(ROOT, 'public/content');
@@ -640,7 +641,7 @@ export function assemble(db, file) {
   if (entry && !SHARED.has(entry.collection) && entry.storeId !== SCOPE.store) return null;
   if (entry?.archivedAt) return null; // archived: out of the book until restored
   const page = assembleRaw(db, file);
-  if (page?.empty) return page;
+  if (page?.empty || page?.story) return page;
   if (page) wire(page, { entry, file, slug: baseIndex().find((x) => x.file === file)?.slug, icon: tickIcon(), recipes: ordered(db, 'recipe'), house: ordered(db, 'house'), wines: ordered(db, 'wine'),
     videos: () => libraryVideos({ recipes: ordered(db, 'recipe'), house: ordered(db, 'house'), classics: ordered(db, 'classic'), db }) });
   if (page?.sampleOf) {
@@ -751,6 +752,9 @@ function assembleRaw(db, file) {
     return p2 ? { ...level2OnLevel1(p2, old, { done, ...levelStatus(db, 'somm-2') }), name: page.name } : old;
   }
   if (isGeneric()) {
+    // Dec 17 (Idea Board 57): a store's own Our Story, written by its managers on the page, wins over the starter page
+    // and over Fig & Fire's sample words. The page is drawn by the app (src/components/OwnStory.tsx), not a template.
+    if (slug === 'our-story') { const s = ownPage(db, SCOPE.store, slug); if (hasStory(s)) return { id: file, name: 'Our Story', story: s }; }
     // Nov 17: a store with its own menu loaded gets Home, Quizzes and the Video Library from it (MENU_PAGES)
     if (classify(slug) === 'own' && MENU_PAGES.has(slug) && menuBook(db)) {
       const statics = snapshotShelves(page);
@@ -763,6 +767,25 @@ function assembleRaw(db, file) {
     return Object.assign(filled, { sampleOf: { slug, statics } });
   }
   return linkPairings(db, fullBook(db, file, page));
+}
+
+/** Dec 17 (Idea Board 57, Tommy approved): pages that are empty for this store, so a path step that points at one stays
+ *  hidden from staff until a manager fills it in. Mirrors what assembleRaw/genericPage draw: a self-signed-up store's own
+ *  pages (Our Story, Floor Plan, the libraries…) until it has its own, the Food Matrix with no dishes, the Back Bar with no
+ *  bottles. The Baldwin's designed book and the Fig & Fire sample have none. Call inside withStore. */
+export function hiddenSlugs(db) {
+  const out = new Set();
+  if (!isGeneric() || isSample(db)) return out;
+  for (const e of baseIndex()) {
+    const s = e.slug;
+    if (!s || classify(s) !== 'own') continue;
+    if (MENU_PAGES.has(s) && menuBook(db)) continue;
+    if (s === 'our-story' && hasStory(ownPage(db, SCOPE.store, s))) continue;
+    out.add(s);
+  }
+  if (!ordered(db, 'recipe').length) out.add('food-matrix');
+  if (!ordered(db, 'shelf').length) out.add('the-bar/back-bar');
+  return out;
 }
 
 /** Nov 16, Tommy: "any time you have a pair or suggestion to something else on the app make sure you make it a hyperlink."

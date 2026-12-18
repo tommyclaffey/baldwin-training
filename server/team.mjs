@@ -5,7 +5,7 @@
 //   • Sign-offs waiting on you: steps a person asked you to watch (My Path → Ask for a Sign-Off), signed off or "Not Yet".
 //   • Give More Time moves a late step's due date; Send a Reminder leaves a note on their My Path.
 //   • Everything is per store: a store manager only ever sees and acts on their own store's staff (index.mjs checks that).
-import { fullIndex, withStore, sidebarCounts } from './content.mjs';
+import { fullIndex, withStore, sidebarCounts, hiddenSlugs } from './content.mjs';
 import { catalog as quizCatalog, labelOf, teamSets } from './quiz.mjs';
 import { personPath, JOBS, isPathSignoff, today } from './paths.mjs';
 import { certificatesFor } from './certs.mjs';
@@ -23,7 +23,10 @@ const jobLabel = (jobs) => jobs.map((j) => JOBS.find((x) => x.key === j)?.label 
 /** What a path needs from this store's book: its built-in quizzes and the pages it has. */
 export function pathCtxFor(db, storeRow, user = null) {
   const idx = withStore(storeRow, () => fullIndex(db, { text: false }), user); // addresses and titles only
-  return { quizzes: quizCatalog(db, storeRow?.id ?? 1).quizzes.filter((q) => q.kind === 'builtin'), slugs: new Set(idx.map((e) => e.slug)), titles: new Map(idx.map((e) => [e.slug, e.title])) };
+  // Dec 17 (Idea Board 57): a step that points at a page that's still empty here (Our Story before a manager writes it,
+  // the Floor Plan before it's added) stays out of the path until it has something in it.
+  const hidden = withStore(storeRow, () => hiddenSlugs(db), user);
+  return { quizzes: quizCatalog(db, storeRow?.id ?? 1).quizzes.filter((q) => q.kind === 'builtin'), slugs: new Set(idx.map((e) => e.slug).filter((s) => !hidden.has(s))), titles: new Map(idx.map((e) => [e.slug, e.title])) };
 }
 
 export const staffOf = (db, company, store) => db.prepare("SELECT * FROM users WHERE company_id = ? AND store_id = ? AND role = 'staff' AND deleted_at IS NULL ORDER BY name COLLATE NOCASE").all(company, store);

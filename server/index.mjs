@@ -40,6 +40,7 @@ import { migrateImports, importRoutes } from './menuimport.mjs';
 import { initAccounts, accountIds, publicFile } from './account.mjs';
 import { initLawState } from './lawstate.mjs';
 import { getReady } from './signup.mjs';
+import { ownPage, cleanStory, saveStory } from './ownpages.mjs';
 import { accountByLink, accountHtml, miseHtml, linkOf, isReserved, fixAccountSlugs, DEMO_LINKS, SLUG, setDataShare } from './links.mjs';
 import { migrateLooks, yourLookRoutes, lookFileFor, dataShareFor, lookPayload } from './yourlook.mjs';
 
@@ -1068,6 +1069,22 @@ async function api(req, res, url) {
     else db.prepare('DELETE FROM sections WHERE store_id = ? AND day = ? AND slot = ?').run(c.store, day, slot);
     audit(db, u.id, 'set section', `${day} · ${slot} · ${name || 'Unassigned'}`, c.company);
     return sendJson(res, 200, { ok: true, day, slot, name });
+  }
+  /* Our Story (Dec 17, Idea Board 57): a store's own, written by its managers on the page (server/ownpages.mjs). The
+   * Baldwin's designed book keeps its own Our Story (part of its book), so only the other stores write theirs here. */
+  if (p === '/api/own/our-story' && m === 'GET') {
+    needReader(c, req);
+    return sendJson(res, 200, { story: ownPage(db, c.store, 'our-story') });
+  }
+  if (p === '/api/own/our-story' && m === 'PUT') {
+    const u = needUser(c, req);
+    if (c.storeRow?.book_ready) fail(409, 'This store’s Our Story is part of its designed book. Write to us to change it.');
+    const b = await readJson(req, 40_000);
+    let story;
+    try { story = cleanStory(db, c.company, b?.story || {}); } catch (e) { fail(400, e.message); }
+    const saved = saveStory(db, { companyId: c.company, storeId: c.store, userId: u.id }, story);
+    audit(db, u.id, saved ? 'saved our story' : 'cleared our story', `${c.storeRow?.name || 'Store'}${saved?.headline ? ' · ' + saved.headline : ''}`, c.company);
+    return sendJson(res, 200, { story: saved });
   }
   if (p === '/api/wine-videos' && m === 'GET') {
     const u = needEditor(c, req);

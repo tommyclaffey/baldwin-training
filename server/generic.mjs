@@ -20,7 +20,7 @@ export function classify(slug) {
 
 const OWN = {
   '': { kind: 'home' },
-  'our-story': { title: 'Our Story', body: 'Your restaurant’s story, history and the people behind it go here.' },
+  'our-story': { title: 'Our Story', body: 'Your restaurant’s story, history and the people behind it go here.', edit: 'story' }, // Dec 17: written on the page (server/ownpages.mjs)
   'floor-plan': { title: 'Floor Plan', body: 'Your floor plan, table numbers and sections go here.' },
   'video-library': { title: 'Video Library', body: 'Your training videos go here. Managers add them in Admin → Videos and Photos.', admin: '/admin/media' },
   'photo-library': { title: 'Photo Library', body: 'Your plating references and photos go here. Managers add them in Admin → Videos and Photos.', admin: '/admin/media' },
@@ -31,7 +31,7 @@ const OWN = {
 /** A page that's the store's own and has nothing in it yet. The app shows it as an empty state. */
 export function emptyPage(file, slug, store) {
   const o = OWN[slug] || { title: 'This page', body: 'This part of the book is your restaurant’s own. It shows up once it’s added.' };
-  return { id: file, name: o.title || store?.name || 'Home', empty: { kind: o.kind || 'page', title: o.title || store?.name, body: o.body, admin: o.admin || null, store: store?.name || null } };
+  return { id: file, name: o.title || store?.name || 'Home', empty: { kind: o.kind || 'page', title: o.title || store?.name, body: o.body, admin: o.admin || null, store: store?.name || null, edit: o.edit || null } };
 }
 
 /** Baldwin's names and places, from its own dishes and drinks plus the ones written into the design. */

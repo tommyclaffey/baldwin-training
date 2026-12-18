@@ -148,7 +148,8 @@ test('the Training Acknowledgment is a Day 1 step on every job: the person signs
   assert.ok(two.paths.every((p) => p.stages[0].steps.some((s) => s.id === 'path:ack')));
   await owner2(`/api/path/person/${perrin.id}`, { method: 'PATCH', body: { jobs: ['server'] } });
   const path1 = (await staff2('/api/path')).data;
-  assert.equal(path1.paths[0].next.id, 'page:our-story', 'reading comes first');
+  // Dec 17 (Idea Board 57): this restaurant hasn't written its Our Story, so that step waits; the next reading comes first
+  assert.equal(path1.paths[0].next.id, 'page:steps-of-service', 'reading comes first');
   // Hospitality 101 is still in week 1, The Art of Table Service later
   const ids = (k) => path1.paths[0].stages.find((s) => s.key === k).steps.map((s) => s.id);
   assert.equal(ids('week-1').filter((x) => x.startsWith('lesson:hosp-')).length, 14, 'all of Hospitality 101 in week 1');

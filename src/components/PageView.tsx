@@ -56,11 +56,12 @@ import { COLLECTION_OF } from './EditBar';
 import { PageTools, SendToTeamButton, shareable } from '../chat/SendToTeam';
 import { hasChat } from '../chat/unread';
 import { EditModeBar } from '../edit/EditModeBar';
+import { OwnStory, type Story } from './OwnStory';
 import { PageEditContext, useEditMode, type PageEdit } from '../edit/state';
 import { editView, hasAddRow } from '../edit/view';
 
-type Empty = { kind: 'home' | 'page'; title: string; body: string; admin: string | null; store: string | null };
-type Page = { id: string; name: string; bg?: string; main: FNode; edited?: number; empty?: Empty; edit?: PageEdit };
+type Empty = { kind: 'home' | 'page'; title: string; body: string; admin: string | null; store: string | null; edit?: 'story' | null };
+type Page = { id: string; name: string; bg?: string; main: FNode; edited?: number; empty?: Empty; edit?: PageEdit; story?: Story };
 
 /** The shared library every store has from day one. */
 const LIBRARY = [
@@ -238,7 +239,9 @@ export function PageView() {
   // Edit Mode's button shows where it does something: a page with fields or an Add row, and Home (the way into the book).
   // The person's Edit Mode itself stays as they left it.
   const { setHere } = editMode;
-  const editable = !!entry && !!shown && !shown.page.empty && (shown.page.id === '4:2' || !!shown.page.edit || hasAddRow(shown.page.main));
+  // Dec 17: a store's own Our Story is written on the page (OwnStory), empty or not
+  const ownPage = !!shown && (!!shown.page.story || shown.page.empty?.edit === 'story');
+  const editable = !!entry && !!shown && (ownPage || (!shown.page.empty && (shown.page.id === '4:2' || !!shown.page.edit || hasAddRow(shown.page.main))));
   useLayoutEffect(() => { setHere(editable); return () => setHere(false); }, [editable, setHere]);
 
   // Scroll once the new page is on screen: back to where you were on Back, otherwise to the top.
@@ -305,6 +308,7 @@ export function PageView() {
     );
   }
   if (!shown) return <main ref={ref} className="page page-loading" aria-busy="true"><div className="loader" /></main>;
+  if (shown.page.story || shown.page.empty?.edit === 'story') return <OwnStory story={shown.page.story || null} store={shown.page.empty?.store ?? null} mainRef={ref} />;
   const page = !shown.page.empty ? themed(shown.page) : shown.page;
   if (page.empty) return <EmptyPage e={page.empty} mainRef={ref} />;
 

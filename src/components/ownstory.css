@@ -1,0 +1,105 @@
+/* Our Story, written by the restaurant (Dec 17; Figma 09 · Idea Board → 57). Built on tips.css (theme roles, glass cards in
+   the Mise look), so every look paints it. 44 px targets; one focus ring (the field's own box). */
+.os { --os-accent: var(--c-accent-text); --os-signal: var(--c-progress, #2F6DB0); }
+.os .os-sub { margin: -8px 0 20px; }
+.os .os-accent { color: var(--os-accent); }
+.os h2 { margin: 0; font: 600 24px/1.2 var(--font-body); letter-spacing: -.015em; color: var(--c-ink); }
+
+/* empty (A1) */
+.os-ask { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 48px; padding: 32px 40px; align-items: start; }
+.os-ask-copy { display: flex; flex-direction: column; gap: 16px; }
+.os-ask-copy > p:not(.tip-label) { margin: 0; font-size: 18px; line-height: 1.55; color: var(--c-ink-muted); max-width: 560px; }
+.os-ask-copy .tip-btnrow { padding-top: 12px; }
+.os-goes { background: var(--c-card); border-radius: 18px; padding: 20px 20px 8px; }
+.os-goes .tip-label { margin-bottom: 8px; }
+.os-goes ol { list-style: none; margin: 0; padding: 0; }
+.os-goes li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--c-line); }
+.os-goes li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.os-goes strong { font-size: 16px; font-weight: 600; color: var(--c-ink); }
+.os-goes li > span:last-child > span { font-size: 14px; color: var(--c-ink-muted); }
+.os-num { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c-ink) 30%, transparent);
+  font: 400 13px/1 var(--font-numbers, var(--font-body)); font-variant-numeric: tabular-nums; color: var(--c-ink); }
+.os-note { display: inline-flex; align-items: center; gap: 10px; margin: 20px 0 0; padding: 13px 16px; border-radius: 14px; font-size: 14px; line-height: 1.4; color: var(--c-ink);
+  background: color-mix(in srgb, var(--os-signal) 10%, transparent); }
+.os-note svg { flex: none; color: var(--os-signal); }
+.os-empty-staff { padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.os-empty-staff p { margin: 0; color: var(--c-ink-muted); font-size: 16px; line-height: 1.5; }
+
+/* read */
+/* Dec 17 (Tommy: "flip the image section with the story"): photos and the people on the left, the story on the right; on
+   phones the photos come first too (photo first, Oct 27) */
+.os-read { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
+.os-read.has-side { grid-template-columns: 416px minmax(0, 1fr); }
+.os-read .os-words { max-width: 680px; }
+.os-headline { margin: 0 0 22px; font: 400 52px/1.08 var(--font-page-title); color: var(--c-ink); overflow-wrap: anywhere; }
+.brand-mise .os-headline { font-style: italic; }
+.os-para { margin: 0 0 16px; font-size: 18px; line-height: 1.65; color: var(--c-ink); white-space: pre-line; }
+.os-site { margin: 24px 0 0; }
+.os-site a { display: inline-flex; align-items: center; min-height: 44px; color: var(--os-accent); font-weight: 600; font-size: 16px; }
+.os-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.os-photos { display: grid; gap: 10px; }
+.os-photos.n2, .os-photos.n3 { grid-template-columns: 1fr 1fr; }
+.os-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; display: block; background: var(--c-wash); }
+.os-photos.n1 img { aspect-ratio: 3 / 2; }
+.os-photos.n3 img:first-child { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+.os-people { padding: 22px 22px 8px; }
+.os-people ul, .os-edit-people { list-style: none; margin: 10px 0 0; padding: 0; }
+.os-people li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--c-line); }
+.os-people li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.os-people strong { font-size: 16px; font-weight: 600; color: var(--c-ink); }
+.os-people li > span:last-child > span { font-size: 14px; color: var(--c-ink-muted); }
+.os-av { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 999px; background: color-mix(in srgb, var(--c-ink) 7%, transparent);
+  font: 600 15px/1 var(--font-body); color: var(--c-ink); }
+
+/* writing it (A2, A3): the dark Edit Mode bar, in flow at the top of the page */
+.os .os-bar { position: sticky; top: 12px; z-index: 20; margin: 0 0 24px; }
+.os-editor { display: grid; grid-template-columns: 416px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 4px; }
+.os-editor > .os-side { order: -1; } /* same sides as the page; on phones the words come first (typing starts at the headline) */
+.os-editor .os-words { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.os-editor .tip-field > label { font: 500 12px/1.3 var(--font-label); letter-spacing: .12em; text-transform: uppercase; color: var(--c-ink-muted); font-weight: 500; }
+.os .os-headline-in { align-items: stretch; padding: 8px 14px; }
+.os .os-headline-in textarea { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; resize: none; outline: none; padding: 4px 0; overflow: hidden;
+  font-size: 40px; line-height: 1.15; }
+.os .os-headline-in textarea::placeholder { color: var(--c-ink-muted); opacity: 1; }
+.brand-mise .os .os-headline-in textarea { font-style: italic; }
+.os-area { align-items: stretch; padding: 14px 16px; }
+.os-area textarea { flex: 1; min-width: 0; min-height: 260px; border: 0; background: transparent; color: inherit; resize: vertical; outline: none; padding: 0;
+  font: 400 18px/1.6 var(--font-body); }
+.os-area textarea::placeholder { color: var(--c-ink-muted); opacity: 1; }
+.os-count { text-align: right; }
+.os-card { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.os-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.os-card-head h2 { font-size: 19px; }
+.os-tally { font: 400 14px/1 var(--font-numbers, var(--font-body)); font-variant-numeric: tabular-nums; color: var(--c-ink-muted); }
+.os-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.os-thumb { position: relative; }
+.os-thumb img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
+.os-thumb .os-x { position: absolute; top: 4px; right: 4px; background: var(--c-card); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.os-addphoto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; aspect-ratio: 1; border-radius: 14px; cursor: pointer;
+  border: 1.5px dashed color-mix(in srgb, var(--c-ink) 35%, transparent); background: color-mix(in srgb, var(--c-card) 50%, transparent); color: var(--c-ink); font: 400 14px/1.2 var(--font-body); }
+.os-addphoto:hover { background: var(--c-card); }
+.os-x { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 999px; border: 0; cursor: pointer; color: var(--c-ink-muted);
+  background: color-mix(in srgb, var(--c-ink) 5%, transparent); }
+.os-x:hover { color: var(--c-ink); }
+.os-edit-people li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--c-line); }
+.os-pfields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.os-pfields input { width: 100%; min-height: 30px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--c-ink); padding: 0 8px; margin-left: -8px;
+  font: 600 16px/1.2 var(--font-body); }
+.os-pfields input + input { font-weight: 400; font-size: 14px; color: var(--c-ink-muted); }
+.os-pfields input:hover { border-color: var(--c-line); }
+.os-pfields input:focus { outline: none; border-color: var(--c-ink); box-shadow: 0 0 0 1px var(--c-ink); background: var(--c-card); }
+.os-addperson { align-self: flex-start; border-radius: 999px; }
+.brand-mise .os .tip-btn { border-radius: 999px; }
+
+@media (max-width: 1100px) {
+  .os-ask, .os-read, .os-read.has-side, .os-editor { grid-template-columns: minmax(0, 1fr); }
+  .os-editor > .os-side { order: 0; }
+  .os-ask { gap: 28px; padding: 24px; }
+}
+@media (max-width: 700px) {
+  .os .os-bar { top: auto; position: relative; }
+  .os-headline { font-size: 38px; }
+  .os .os-headline-in textarea { font-size: 30px; }
+  .os-para { font-size: 17px; }
+  .os-ask { padding: 20px; }
+}
