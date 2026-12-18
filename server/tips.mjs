@@ -421,3 +421,40 @@ export function seedDemoTips(db, { company, store, employeeDemo }) {
   if (teddy) owe(teddy, shift(teddy, 2, 'dinner', 6, 49, 160, 21), 2, 'dinner', 'drawer', REASONS.drawer, 25);
   if (quinn) pay(quinn, owe(quinn, shift(quinn, 4, 'dinner', 7.5, 102, 288, 0, null, 'Bartender'), 4, 'dinner', 'card', REASONS.card, 30), 30, 3, rosalind);
 }
+
+/* ---- Your tips, your data (Dec 18; Legal + Trust check items 17 + 18, Dec 13) ------------------------------------------
+ * Tips are private to each person and never in the owner's company export, so the person themselves can download them
+ * and delete them. Delete takes their shifts and their Year settings (What If, averages). What the restaurant owes them
+ * stays on the store's Owed to Staff list until it's settled (that's the restaurant's record too); only their own notes
+ * on those items go. Not logged with any numbers. Closed while a super admin is signed in as someone (needOwnTips). */
+const cell = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csvOf = (head, rows) => [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+const dollars = (c) => (Number(c || 0) / 100).toFixed(2);
+export function exportMine(db, u, zip) {
+  const shifts = db.prepare('SELECT * FROM tip_shifts WHERE user_id = ? ORDER BY day, part').all(u.id);
+  const owed = db.prepare('SELECT * FROM tip_owed WHERE user_id = ? ORDER BY day, id').all(u.id);
+  const pays = db.prepare('SELECT * FROM tip_payments WHERE user_id = ? ORDER BY paid_on, id').all(u.id);
+  const prefs = db.prepare('SELECT * FROM tip_prefs WHERE user_id = ?').get(u.id) || null;
+  const files = [
+    { name: 'shifts.csv', data: csvOf(['day', 'lunch or dinner', 'position', 'total tips', 'tip-out', 'hours', 'note', 'logged at'],
+      shifts.map((s) => [s.day, s.part, s.position || '', dollars(s.total_cents ?? (s.cash_cents + s.card_cents)), dollars(s.tipout_cents), s.minutes ? (s.minutes / 60).toFixed(2) : '', s.note || '', s.created_at])) },
+    { name: 'owed.csv', data: csvOf(['id', 'day', 'what for', 'amount owed', 'paid so far', 'note', 'added at'],
+      owed.map((o) => [o.id, o.day, o.label, dollars(o.amount_cents), dollars(pays.filter((p) => p.owed_id === o.id).reduce((n, p) => n + p.amount_cents, 0)), o.note || '', o.created_at])) },
+    { name: 'owed_payments.csv', data: csvOf(['owed id', 'amount paid', 'paid on', 'marked by', 'at'], pays.map((p) => [p.owed_id, dollars(p.amount_cents), p.paid_on, p.by_name || '', p.at])) },
+    { name: 'year_settings.json', data: JSON.stringify(prefs ? { basis: prefs.basis, tipPercent: prefs.tip_pct / 100, guestAverage: dollars(prefs.guest_cents), tipOutPercent: prefs.out_pct == null ? null : prefs.out_pct / 100, tipOutOf: prefs.out_of, whatIf: prefs.plan ? JSON.parse(prefs.plan) : null, usualWeek: prefs.week_shifts ? { shifts: prefs.week_shifts, eachShift: dollars(prefs.week_each) } : null } : null, null, 2) },
+    { name: 'README.txt', data: [`${u.name}'s tips, downloaded ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC.`, '', 'shifts.csv          every shift you logged', 'owed.csv            money the restaurant owed you, and how much of it was paid', 'owed_payments.csv   each payment marked against it', 'year_settings.json  your Year view settings (What If, averages)', '', 'Only you can download this. It is never in your restaurant’s company export.', ''].join('\r\n') },
+  ];
+  return { name: `my-tips-${dayOf()}.zip`, data: zip(files) };
+}
+export function deleteMine(db, u, b) {
+  if (String(b?.confirm || '').trim().toUpperCase() !== 'DELETE') no(400, 'Type DELETE to confirm.');
+  db.exec('BEGIN');
+  try {
+    const shifts = db.prepare('DELETE FROM tip_shifts WHERE user_id = ?').run(u.id).changes;
+    db.prepare('DELETE FROM tip_prefs WHERE user_id = ?').run(u.id);
+    db.prepare('UPDATE tip_owed SET note = NULL, shift_id = NULL WHERE user_id = ?').run(u.id);
+    db.exec('COMMIT');
+    audit(db, u.id, 'deleted their own tips', 'Tip Tracker: their shifts and Year settings', u.company_id);
+    return { shifts };
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}

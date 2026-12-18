@@ -40,6 +40,7 @@ import { migrateImports, importRoutes } from './menuimport.mjs';
 import { initAccounts, accountIds, publicFile } from './account.mjs';
 import { initLawState } from './lawstate.mjs';
 import { getReady } from './signup.mjs';
+import { zip } from './zip.mjs';
 import { ownPage, cleanStory, saveStory, cleanFloor, saveOwn, hasFloor, floorSectionNames } from './ownpages.mjs';
 import { accountByLink, accountHtml, miseHtml, linkOf, isReserved, fixAccountSlugs, DEMO_LINKS, SLUG, setDataShare } from './links.mjs';
 import { migrateLooks, yourLookRoutes, lookFileFor, dataShareFor, lookPayload } from './yourlook.mjs';
@@ -825,6 +826,9 @@ async function api(req, res, url) {
       if (sm && m === 'GET') return sendJson(res, 200, tips.shiftDetail(db, u, sm[1]));
       if (sm && m === 'PATCH') { tips.editShift(db, u, sm[1], await readJson(req, 8000)); return sendJson(res, 200, tips.shiftDetail(db, u, sm[1])); }
       if (sm && m === 'DELETE') { tips.deleteShift(db, u, sm[1]); return sendJson(res, 200, { ok: true }); }
+      // Dec 18: Download My Tips (a ZIP) and Delete My Tips (type DELETE), the person's own only
+      if (p === '/api/tips/export' && m === 'GET') { const f = tips.exportMine(db, u, zip); res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${f.name}"`, 'Cache-Control': 'no-store' }); return res.end(f.data); }
+      if (p === '/api/tips/delete-mine' && m === 'POST') return sendJson(res, 200, tips.deleteMine(db, u, await readJson(req, 2000)));
       if (p === '/api/tips/owed' && m === 'GET') return sendJson(res, 200, tips.myOwed(db, u));
       if (p === '/api/tips/owed' && m === 'POST') return sendJson(res, 200, { id: tips.addOwed(db, u, c.store, await readJson(req, 8000)) });
       const om = /^\/api\/tips\/owed\/(\d+)(\/settle)?$/.exec(p);

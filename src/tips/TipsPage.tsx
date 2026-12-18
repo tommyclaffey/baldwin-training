@@ -130,6 +130,7 @@ function TipsList() {
         </Link>
       </div>
       <p className="tip-foot">{FOOTNOTE}</p>
+      <MyTipsData onDone={(m) => { setToast(m); void load(); }} />
       <div className="tip-dock">{logBtn('wide')}</div>
       {sheets}
     </div>
@@ -174,6 +175,7 @@ function TipsList() {
         </table>
       </div>
       <p className="tip-foot">{FOOTNOTE}</p>
+      <MyTipsData onDone={(m) => { setToast(m); void load(); }} />
       {sheets}
     </div>
   );
@@ -545,5 +547,44 @@ function EditOwed({ item, onClose, onDone }: { item: Owed; onClose: () => void; 
         ) : <button type="button" className="tip-btn ghost danger" onClick={() => setConfirm(true)}>Delete Item</button>}
       </form>
     </Sheet>
+  );
+}
+
+/* ---- Your tips, your data (Dec 18; Legal + Trust items 17 + 18) ----
+ * Download My Tips: a ZIP of their shifts, what they were owed and their Year settings (GET /api/tips/export).
+ * Delete My Tips: their shifts and Year settings go; what the restaurant still owes them stays on its list until settled. */
+function MyTipsData({ onDone }: { onDone: (msg: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [word, setWord] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const go = async (e: FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr('');
+    try { await api('/api/tips/delete-mine', { method: 'POST', body: { confirm: word } }); setOpen(false); setWord(''); onDone('Your tips are deleted.'); }
+    catch (x) { setErr((x as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <section className="tip-mydata" aria-labelledby="tip-mydata-h">
+      <h2 id="tip-mydata-h" className="tip-label">Your tips, your data</h2>
+      <p className="tip-hint">Only you can see these numbers. Take a copy any time, or delete them.</p>
+      <div className="tip-btnrow">
+        <a className="tip-btn sm" href="/api/tips/export" download>Download My Tips</a>
+        <button type="button" className="tip-btn sm ghost tip-deletemine" onClick={() => setOpen(true)}>Delete My Tips</button>
+      </div>
+      {open && (
+        <Sheet title="Delete your tips?" onClose={() => setOpen(false)}
+          sub="Every shift you logged and your Year settings go, for good. What the restaurant still owes you stays on its list until it’s settled; your notes on it go.">
+          <form onSubmit={(e) => void go(e)} className="tip-form">
+            <TextField label="Type DELETE to confirm" name="confirm" value={word} onChange={setWord} max={10} required />
+            {err && <p className="tip-err" role="alert">{err}</p>}
+            <div className="tip-btnrow">
+              <button type="button" className="tip-btn grow" onClick={() => setOpen(false)}>Keep Them</button>
+              <button type="submit" className="tip-btn primary grow" disabled={busy || word.trim().toUpperCase() !== 'DELETE'}>{busy ? 'Deleting…' : 'Delete My Tips'}</button>
+            </div>
+          </form>
+        </Sheet>
+      )}
+    </section>
   );
 }
