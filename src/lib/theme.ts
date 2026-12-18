@@ -836,8 +836,9 @@ const cssName = (r: string) => '--c-' + r.replace(/[A-Z]/g, (m) => '-' + m.toLow
  *  Grandeur both sites use (Tommy: Bigelow Rules was "too cartoony"). Swapping in the real face is one place: point
  *  ACCENT_FACE at a new entry here (its stack, and a Google Fonts family or a self-hosted @font-face in styles.css). */
 export const FONTS: Record<string, { css: string; google?: string; data?: boolean }> = {
-  Archivo: { css: "'Archivo', system-ui, sans-serif" }, 'DM Serif Display': { css: "'DM Serif Display', Georgia, serif" },
-  'DM Mono': { css: "'DM Mono', ui-monospace, monospace" }, 'Pinyon Script': { css: "'Pinyon Script', cursive" }, 'Reenie Beanie': { css: "'Reenie Beanie', cursive" },
+  // Dec 18: DM Serif Display and DM Mono (Mise's faces before Espresso Glass) load only when a look uses them
+  Archivo: { css: "'Archivo', system-ui, sans-serif" }, 'DM Serif Display': { css: "'DM Serif Display', Georgia, serif", google: 'DM+Serif+Display:ital@0;1' },
+  'DM Mono': { css: "'DM Mono', ui-monospace, monospace", google: 'DM+Mono:wght@400;500' }, 'Pinyon Script': { css: "'Pinyon Script', cursive" }, 'Reenie Beanie': { css: "'Reenie Beanie', cursive" },
   'Bebas Neue': { css: "'Bebas Neue', 'Archivo Narrow', sans-serif", google: 'Bebas+Neue' },
   Cinzel: { css: "'Cinzel', Georgia, serif", google: 'Cinzel:wght@400;600;700' },
   Montserrat: { css: "'Montserrat', system-ui, sans-serif", google: 'Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400' },
