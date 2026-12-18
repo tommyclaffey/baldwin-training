@@ -21,7 +21,7 @@ export function classify(slug) {
 const OWN = {
   '': { kind: 'home' },
   'our-story': { title: 'Our Story', body: 'Your restaurant’s story, history and the people behind it go here.', edit: 'story' }, // Dec 17: written on the page (server/ownpages.mjs)
-  'floor-plan': { title: 'Floor Plan', body: 'Your floor plan, table numbers and sections go here.' },
+  'floor-plan': { title: 'Floor Plan', body: 'Your floor plan, table numbers and sections go here.', edit: 'floor' }, // Dec 18: built on the page (server/ownpages.mjs)
   'video-library': { title: 'Video Library', body: 'Your training videos go here. Managers add them in Admin → Videos and Photos.', admin: '/admin/media' },
   'photo-library': { title: 'Photo Library', body: 'Your plating references and photos go here. Managers add them in Admin → Videos and Photos.', admin: '/admin/media' },
   quizzes: { title: 'Quizzes & Sign-Offs', body: 'Quizzes come from your own menu. They show up here once your dishes and drinks are in.' },

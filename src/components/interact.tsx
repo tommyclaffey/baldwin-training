@@ -162,21 +162,22 @@ export function TableMarker({ at, label }: { at: [number, number]; label: string
 }
 
 /* ---- Floor Plan: tonight's sections ---- */
-type Sections = { names: Record<string, string>; save: (slot: string, name: string) => Promise<void>; ready: boolean };
+type Sections = { names: Record<string, string>; save: (slot: string, name: string) => Promise<void>; ready: boolean; day: string };
 let sectionsCache: Promise<{ day: string; names: Record<string, string> }> | null = null;
 export function useSections(): Sections {
   const [names, setNames] = useState<Record<string, string>>({});
+  const [day, setDay] = useState('');
   const [ready, setReady] = useState(false);
   useEffect(() => {
     sectionsCache ??= api<{ day: string; names: Record<string, string> }>('/api/sections');
-    sectionsCache.then((r) => { setNames(r.names); setReady(true); }).catch(() => setReady(true));
+    sectionsCache.then((r) => { setNames(r.names); setDay(r.day); setReady(true); }).catch(() => setReady(true));
   }, []);
   const save = useCallback(async (slot: string, name: string) => {
     setNames((n) => ({ ...n, [slot]: name }));
     await api('/api/sections', { method: 'PUT', body: { slot, name } });
     sectionsCache = null;
   }, []);
-  return { names, save, ready };
+  return { names, save, ready, day };
 }
 
 /** One section row's name: plain text for staff, a box a signed-in manager types into. */

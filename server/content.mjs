@@ -30,7 +30,7 @@ import { storeCache, cached, EVERY_STORE } from './cache.mjs';
 import { asVariant, isBrgCompany, variantKey, accountOf } from './variant.mjs';
 import { demoDish, demoMentions } from './demopairs.mjs';
 import { accountFor, accountPage, accountIndex, bookPages } from './account.mjs';
-import { ownPage, hasStory } from './ownpages.mjs';
+import { ownPage, hasStory, hasFloor } from './ownpages.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const CONTENT = fs.existsSync(path.join(ROOT, 'dist/content/index.json')) ? path.join(ROOT, 'dist/content') : path.join(ROOT, 'public/content');
@@ -641,7 +641,7 @@ export function assemble(db, file) {
   if (entry && !SHARED.has(entry.collection) && entry.storeId !== SCOPE.store) return null;
   if (entry?.archivedAt) return null; // archived: out of the book until restored
   const page = assembleRaw(db, file);
-  if (page?.empty || page?.story) return page;
+  if (page?.empty || page?.story || page?.floor) return page;
   if (page) wire(page, { entry, file, slug: baseIndex().find((x) => x.file === file)?.slug, icon: tickIcon(), recipes: ordered(db, 'recipe'), house: ordered(db, 'house'), wines: ordered(db, 'wine'),
     videos: () => libraryVideos({ recipes: ordered(db, 'recipe'), house: ordered(db, 'house'), classics: ordered(db, 'classic'), db }) });
   if (page?.sampleOf) {
@@ -755,6 +755,8 @@ function assembleRaw(db, file) {
     // Dec 17 (Idea Board 57): a store's own Our Story, written by its managers on the page, wins over the starter page
     // and over Fig & Fire's sample words. The page is drawn by the app (src/components/OwnStory.tsx), not a template.
     if (slug === 'our-story') { const s = ownPage(db, SCOPE.store, slug); if (hasStory(s)) return { id: file, name: 'Our Story', story: s }; }
+    // Dec 18 (Idea Board 57 B): its own Floor Plan, built on the page (src/components/OwnFloor.tsx)
+    if (slug === 'floor-plan') { const f = ownPage(db, SCOPE.store, slug); if (hasFloor(f)) return { id: file, name: 'Floor Plan', floor: f }; }
     // Nov 17: a store with its own menu loaded gets Home, Quizzes and the Video Library from it (MENU_PAGES)
     if (classify(slug) === 'own' && MENU_PAGES.has(slug) && menuBook(db)) {
       const statics = snapshotShelves(page);
@@ -781,6 +783,7 @@ export function hiddenSlugs(db) {
     if (!s || classify(s) !== 'own') continue;
     if (MENU_PAGES.has(s) && menuBook(db)) continue;
     if (s === 'our-story' && hasStory(ownPage(db, SCOPE.store, s))) continue;
+    if (s === 'floor-plan' && hasFloor(ownPage(db, SCOPE.store, s))) continue;
     out.add(s);
   }
   if (!ordered(db, 'recipe').length) out.add('food-matrix');

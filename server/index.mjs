@@ -40,7 +40,7 @@ import { migrateImports, importRoutes } from './menuimport.mjs';
 import { initAccounts, accountIds, publicFile } from './account.mjs';
 import { initLawState } from './lawstate.mjs';
 import { getReady } from './signup.mjs';
-import { ownPage, cleanStory, saveStory } from './ownpages.mjs';
+import { ownPage, cleanStory, saveStory, cleanFloor, saveOwn, hasFloor, floorSectionNames } from './ownpages.mjs';
 import { accountByLink, accountHtml, miseHtml, linkOf, isReserved, fixAccountSlugs, DEMO_LINKS, SLUG, setDataShare } from './links.mjs';
 import { migrateLooks, yourLookRoutes, lookFileFor, dataShareFor, lookPayload } from './yourlook.mjs';
 
@@ -1063,7 +1063,8 @@ async function api(req, res, url) {
     const u = needUser(c, req);
     const b = await readJson(req);
     const slot = str(b.slot, 40), name = str(b.name, 60).trim();
-    if (!/^(Servers|Bar|Support) \d$/.test(slot)) fail(400, 'We couldn’t find that section.');
+    // Dec 18: a store's own floor plan names its own sections (server/ownpages.mjs); the designed books keep theirs
+    if (!/^(Servers|Bar|Support) \d$/.test(slot) && !floorSectionNames(db, c.store).includes(slot)) fail(400, 'We couldn’t find that section.');
     const day = restaurantDay();
     if (name) db.prepare('INSERT OR REPLACE INTO sections(company_id,store_id,day,slot,name,by_user,at) VALUES (?,?,?,?,?,?,?)').run(c.company, c.store, day, slot, name, u.id, now());
     else db.prepare('DELETE FROM sections WHERE store_id = ? AND day = ? AND slot = ?').run(c.store, day, slot);
@@ -1085,6 +1086,21 @@ async function api(req, res, url) {
     const saved = saveStory(db, { companyId: c.company, storeId: c.store, userId: u.id }, story);
     audit(db, u.id, saved ? 'saved our story' : 'cleared our story', `${c.storeRow?.name || 'Store'}${saved?.headline ? ' · ' + saved.headline : ''}`, c.company);
     return sendJson(res, 200, { story: saved });
+  }
+  /* The Floor Plan (Dec 18, Idea Board 57 B): a store's own plan photo, its tables and sections (server/ownpages.mjs) */
+  if (p === '/api/own/floor-plan' && m === 'GET') {
+    needReader(c, req);
+    return sendJson(res, 200, { floor: ownPage(db, c.store, 'floor-plan') });
+  }
+  if (p === '/api/own/floor-plan' && m === 'PUT') {
+    const u = needUser(c, req);
+    if (c.storeRow?.book_ready) fail(409, 'This store’s Floor Plan is part of its designed book. Write to us to change it.');
+    const b = await readJson(req, 200_000);
+    let floor;
+    try { floor = await cleanFloor(db, c.company, b?.floor || {}, { mediaDir: MEDIA_DIR, size: async (f) => (await import('sharp')).default(f).metadata() }); } catch (e) { fail(400, e.message); }
+    const saved = saveOwn(db, { companyId: c.company, storeId: c.store, userId: u.id }, 'floor-plan', floor, hasFloor);
+    audit(db, u.id, saved ? 'saved floor plan' : 'cleared floor plan', `${c.storeRow?.name || 'Store'}${saved ? ` · ${saved.tables.length} tables in ${saved.sections.length} sections` : ''}`, c.company);
+    return sendJson(res, 200, { floor: saved });
   }
   if (p === '/api/wine-videos' && m === 'GET') {
     const u = needEditor(c, req);

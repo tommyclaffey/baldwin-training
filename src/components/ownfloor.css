@@ -1,0 +1,81 @@
+/* The Floor Plan, built by the restaurant (Dec 18; Figma 09 · Idea Board → 57 B). On top of ownstory.css + tips.css. */
+.of-ask { grid-template-columns: minmax(0, 1fr) 360px; padding: 32px; gap: 32px; }
+.of-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 380px; padding: 32px 40px; text-align: center; border-radius: 20px;
+  border: 1.5px dashed color-mix(in srgb, var(--c-ink) 32%, transparent); background: color-mix(in srgb, var(--c-card) 60%, transparent); }
+.of-drop.over { border-color: var(--c-ink); background: var(--c-card); }
+.of-drop > p { margin: 0; max-width: 420px; color: var(--c-ink-muted); font-size: 16px; line-height: 1.5; }
+.of-drop .tip-btnrow { padding-top: 8px; flex-wrap: wrap; justify-content: center; }
+.of-drop-ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; color: var(--c-accent-text);
+  background: color-mix(in srgb, var(--c-accent-text) 12%, transparent); }
+.of-progress { font-weight: 600; color: var(--c-ink) !important; }
+.of-how { padding-top: 6px; }
+.of-how ol { list-style: none; margin: 10px 0 0; padding: 0; }
+.of-how li { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; border-top: 1px solid var(--c-line); }
+.of-how li > span:last-child { display: flex; flex-direction: column; gap: 3px; }
+.of-how strong { font-size: 16px; font-weight: 600; color: var(--c-ink); }
+.of-how li > span:last-child > span { font-size: 14px; color: var(--c-ink-muted); line-height: 1.4; }
+
+/* the plan and its tables */
+.of-card { padding: 20px; }
+.of-plan { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #FBFAF8; touch-action: manipulation; }
+.of-plan.editing { cursor: crosshair; }
+.of-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; user-select: none; -webkit-user-drag: none; }
+.of-pin { position: absolute; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; transform: translate(-50%, -50%); border-radius: 999px; border: 2px solid #fff;
+  background: #151211; color: #fff; font: 500 13px/1 var(--font-numbers, var(--font-body)); font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px rgba(0,0,0,.22); z-index: 1; }
+.of-pin.none { background: #fff; color: #151211; border: 2px dashed #151211; }
+.of-pin.found { z-index: 3; box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--c-ink); transform: translate(-50%, -50%) scale(1.15); }
+.of-pin.ghost { background: #fff; color: var(--c-accent-text); border: 2px dashed var(--c-accent-text); box-shadow: none; z-index: 2; pointer-events: none; }
+button.of-pin { cursor: grab; touch-action: none; }
+button.of-pin:active { cursor: grabbing; }
+button.of-pin:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 3px; }
+.of-dot { flex: none; width: 12px; height: 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--c-ink); }
+.of-dot.sm { width: 8px; height: 8px; }
+.of-nums { font: 400 13px/1.3 var(--font-numbers, var(--font-body)); font-variant-numeric: tabular-nums; color: var(--c-ink-muted); white-space: pre-wrap; }
+
+/* read */
+.of-read { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.of-find { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+.of-find .tip-input { width: 220px; }
+.of-find .tip-hint { margin: 0; }
+.of-tonight { display: flex; flex-direction: column; gap: 6px; padding: 22px; }
+.of-tonight h2 { font-size: 19px; }
+.of-tonight ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.of-tonight li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--c-line); }
+.of-sec { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.of-sec strong { font-size: 16px; font-weight: 600; color: var(--c-ink); }
+.of-who { font-size: 15px; color: var(--c-ink); text-align: right; }
+.of-who.none { color: var(--c-ink-muted); }
+.of-assign { width: 132px; min-height: 40px; padding: 0 10px; border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-card); color: var(--c-ink); font: 400 15px var(--font-body); }
+.of-assign:focus { outline: none; border-color: var(--c-ink); box-shadow: 0 0 0 1px var(--c-ink); }
+
+/* building it */
+.of-build { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 24px; align-items: start; margin-top: 4px; }
+.of-canvas { position: relative; }
+.of-hint { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 9px 14px; border-radius: 999px; background: var(--c-card); color: var(--c-ink); font-size: 14px; }
+.of-seclist { list-style: none; margin: 0; padding: 0; }
+.of-seclist li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--c-line); }
+.of-pop { position: absolute; z-index: 5; width: 300px; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: var(--c-card);
+  color: var(--c-ink); box-shadow: 0 12px 32px rgba(21,18,17,.2); cursor: default; }
+.of-pop-row { display: flex; flex-direction: column; gap: 12px; }
+.of-pop:not(.sheet) { width: 384px; }
+.of-pop:not(.sheet) .of-pop-row { flex-direction: row; align-items: flex-start; gap: 14px; }
+.of-pop:not(.sheet) .of-num .tip-input { width: 96px; }
+.of-pop:not(.sheet) .of-secs { flex: 1; min-width: 0; }
+.of-num .tip-input { width: 110px; }
+.of-num input { font-family: var(--font-numbers, var(--font-body)); font-variant-numeric: tabular-nums; }
+.of-secs legend { margin-bottom: 6px; }
+.of-secs .tip-chip { gap: 6px; min-height: 40px; padding: 0 12px; font-size: 14px; }
+.of-pop .tip-btn.danger { align-self: flex-start; }
+.of-sheet-back { position: fixed; inset: 0; z-index: 1000; background: rgba(21,18,17,.28); display: flex; align-items: flex-end; }
+.of-pop.sheet { position: static; width: 100%; border-radius: 28px 28px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); }
+.of-pop.sheet .of-pop-row { gap: 14px; }
+
+@media (max-width: 1100px) {
+  .of-ask, .of-read, .of-build { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .of-card { padding: 12px; }
+  .of-drop { min-height: 300px; padding: 24px 18px; }
+  .of-find .tip-input { width: 100%; }
+  .of-pin { min-width: 28px; height: 28px; font-size: 12px; }
+}

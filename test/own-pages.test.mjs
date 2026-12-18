@@ -108,3 +108,59 @@ test('The Baldwin’s designed book keeps its own Our Story', async () => {
   const r = await o.call('/api/own/our-story', { method: 'PUT', body: { story: good } });
   if (st?.book_ready) assert.equal(r.status, 409); else assert.equal(r.status, 200, 'a store without a designed book writes its own');
 });
+
+/* ---- The Floor Plan (Dec 18, Idea Board 57 B) ---- */
+const png = async (w = 800, h = 600) => (await import('sharp')).default({ create: { width: w, height: h, channels: 3, background: '#F4F1ED' } }).png().toBuffer();
+const plan = async (p, name, w, h) => { const r = await p.call('/api/media/upload', { method: 'POST', raw: await png(w, h), headers: { 'Content-Type': 'image/png', 'X-Filename': name } }); assert.equal(r.status, 200, JSON.stringify(r.data)); return r.data.url; };
+const room = (image) => ({ image, sections: [{ id: 's1', name: 'Servers 1' }, { id: 's2', name: 'Bar' }], tables: [{ n: '1', x: 0.2, y: 0.3, s: 's1' }, { n: '2', x: 0.4, y: 0.3, s: 's1' }, { n: '21', x: 0.7, y: 0.8, s: 's2' }, { n: '9', x: 0.5, y: 0.5, s: null }] });
+
+test('Floor Plan: empty to start (a way in for managers), hidden from the path', async () => {
+  const pg = await pageFor(owner, 'floor-plan');
+  assert.ok(pg.empty); assert.equal(pg.empty.edit, 'floor'); assert.equal(pg.floor, undefined);
+  assert.ok(!(await pathIds(staff)).includes('page:floor-plan'));
+  assert.equal((await staff.call('/api/own/floor-plan')).data.floor, null);
+});
+
+test('Floor Plan: only managers build it, and what they send is checked', async () => {
+  const mine = await plan(owner, 'room.png', 800, 600);
+  assert.equal((await staff.call('/api/own/floor-plan', { method: 'PUT', body: { floor: room(mine) } })).status, 403, 'staff');
+  assert.equal((await person().call('/api/own/floor-plan', { method: 'PUT', body: { floor: room(mine) } })).status, 401, 'signed out');
+  const bad = async (floor, re) => { const r = await owner.call('/api/own/floor-plan', { method: 'PUT', body: { floor } }); assert.equal(r.status, 400, JSON.stringify(floor).slice(0, 120)); assert.match(r.data.error, re); };
+  await bad(room(await plan(other, 'theirs.png')), /couldn’t be found/);
+  await bad(room('/media/../../baldwin.db'), /couldn’t be found/);
+  const video = (await owner.call('/api/media/upload', { method: 'POST', raw: Buffer.from('not a video'), headers: { 'Content-Type': 'video/mp4', 'X-Filename': 'v.mp4' } })).data.url;
+  await bad(room(video), /couldn’t be found/, 'a video isn’t a plan');
+  await bad({ ...room(mine), tables: [{ n: '1', x: 0.1, y: 0.1, s: 's1' }, { n: '1', x: 0.2, y: 0.2, s: 's1' }] }, /on the plan twice/);
+  await bad({ ...room(mine), tables: [{ n: '1', x: 1.4, y: 0.1, s: 's1' }] }, /off the plan/);
+  await bad({ ...room(mine), tables: [{ n: '1', x: 0.1, y: 0.1, s: 'zz' }] }, /section is gone/);
+  await bad({ ...room(mine), tables: [{ n: 'table twelve', x: 0.1, y: 0.1, s: null }] }, /up to 6 letters or numbers/);
+  await bad({ ...room(mine), sections: [{ id: 's1', name: 'Bar' }, { id: 's2', name: 'bar' }], tables: [] }, /two sections called/);
+  await bad({ ...room(mine), sections: [{ id: 's1', name: '' }], tables: [] }, /needs a name/);
+});
+
+test('Floor Plan: saved, it shows to staff with its size read from the photo; the path brings it back; Tonight’s Sections takes its sections', async () => {
+  const mine = await plan(owner, 'room.png', 1200, 800);
+  const r = await owner.call('/api/own/floor-plan', { method: 'PUT', body: { floor: room(mine) } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.deepEqual([r.data.floor.w, r.data.floor.h, r.data.floor.tables.length, r.data.floor.sections.length], [1200, 800, 4, 2]);
+  const pg = await pageFor(staff, 'floor-plan');
+  assert.equal(pg.empty, undefined); assert.equal(pg.floor.image, mine);
+  assert.ok((await pathIds(staff)).includes('page:floor-plan'), 'the step is back');
+  const d = db(); const log = d.prepare("SELECT detail FROM audit WHERE action = 'saved floor plan' ORDER BY id DESC").get(); d.close();
+  assert.match(log.detail, /4 tables in 2 sections/);
+  // Tonight's Sections: the store's own section names; anything else is refused; staff read it
+  assert.equal((await owner.call('/api/sections', { method: 'PUT', body: { slot: 'Servers 1', name: 'Rafe Lindqvist' } })).status, 200);
+  assert.equal((await owner.call('/api/sections', { method: 'PUT', body: { slot: 'Patio 9', name: 'Nobody' } })).status, 400);
+  assert.equal((await staff.call('/api/sections')).data.names['Servers 1'], 'Rafe Lindqvist');
+  assert.equal((await staff.call('/api/sections', { method: 'PUT', body: { slot: 'Servers 1', name: 'Me' } })).status, 403);
+  // another company: still empty, and its sections can't use this store's names
+  assert.ok((await pageFor(other, 'floor-plan')).empty);
+  assert.equal((await other.call('/api/sections', { method: 'PUT', body: { slot: 'Bar', name: 'X' } })).status, 400);
+});
+
+test('Floor Plan: no photo empties it again', async () => {
+  const r = await owner.call('/api/own/floor-plan', { method: 'PUT', body: { floor: { image: '' } } });
+  assert.equal(r.status, 200); assert.equal(r.data.floor, null);
+  assert.ok((await pageFor(owner, 'floor-plan')).empty);
+  assert.ok(!(await pathIds(staff)).includes('page:floor-plan'));
+});

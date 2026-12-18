@@ -97,7 +97,10 @@
   .os-ask { gap: 28px; padding: 24px; }
 }
 @media (max-width: 700px) {
-  .os .os-bar { top: auto; position: relative; }
+  .os .os-bar { top: auto; position: relative; flex-wrap: wrap; row-gap: 12px; }
+  .os .os-bar .em-copy { flex: 1 1 100%; min-width: 0; }
+  .os .os-bar .em-spacer { display: none; }
+  .os .os-bar .em-actions { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; }
   .os-headline { font-size: 38px; }
   .os .os-headline-in textarea { font-size: 30px; }
   .os-para { font-size: 17px; }
